@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="EdUHK GPA">
+<meta name="theme-color" content="#006633">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23006633'/%3E%3Ctext x='50' y='44' font-family='sans-serif' font-size='22' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3EEdUHK%3C/text%3E%3Ctext x='50' y='74' font-family='sans-serif' font-size='26' font-weight='bold' fill='%23f26b1d' text-anchor='middle'%3EGPA%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23006633'/%3E%3Ctext x='50' y='44' font-family='sans-serif' font-size='22' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3EEdUHK%3C/text%3E%3Ctext x='50' y='74' font-family='sans-serif' font-size='26' font-weight='bold' fill='%23f26b1d' text-anchor='middle'%3EGPA%3C/text%3E%3C/svg%3E">
+<title>EdUHK GPA &amp; Distinction Calculator</title>
+<style>
+  :root {
+    --eduhk-green: #006633;
+    --eduhk-green-dark: #004d26;
+    --eduhk-green-light: #ecfdf5;
+    --eduhk-orange: #f26b1d;
+    --eduhk-orange-hover: #d95a12;
+    --whatif-purple: #6d28d9;
+    --whatif-bg: #f5f3ff;
+    --bg-page: #f3f6f4;
+    --bg-card: #ffffff;
+    --text-main: #1f2937;
+    --text-muted: #6b7280;
+    --border-color: #e5e7eb;
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Noto Sans TC", "PingFang HK", "Microsoft JhengHei", sans-serif;
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    margin: 0;
+    padding: 16px 12px 48px;
+    line-height: 1.5;
+    transition: background-color 0.25s ease;
+  }
+
+  body.whatif-active {
+    background-color: #ede9fe;
+  }
+
+  .container {
+    max-width: 780px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* Header */
+  .header-card {
+    background: var(--bg-card);
+    padding: 18px 20px;
+    border-radius: var(--radius-lg);
+    border-left: 5px solid var(--eduhk-green);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .header-title h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--eduhk-green);
+    letter-spacing: -0.01em;
+  }
+
+  .header-title p {
+    margin: 2px 0 0;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  #saveStatus {
+    font-size: 12px;
+    font-weight: 600;
+    color: #059669;
+    min-width: 80px;
+    text-align: right;
+  }
+
+  /* What-If Mode Toggle Pill */
+  .whatif-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid #ddd6fe;
+    background: #f5f3ff;
+    color: var(--whatif-purple);
+    transition: all 0.2s;
+  }
+
+  .whatif-toggle.active {
+    background: var(--whatif-purple);
+    color: #fff;
+    border-color: var(--whatif-purple);
+    box-shadow: 0 2px 8px rgba(109, 40, 217, 0.3);
+  }
+
+  /* What-If Banner */
+  .whatif-banner {
+    display: none;
+    background: var(--whatif-purple);
+    color: #fff;
+    padding: 12px 16px;
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    box-shadow: 0 4px 12px rgba(109, 40, 217, 0.2);
+  }
+
+  body.whatif-active .whatif-banner {
+    display: flex;
+  }
+
+  /* Card Base */
+  .card {
+    background: var(--bg-card);
+    padding: 18px 20px;
+    border-radius: var(--radius-lg);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .card-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #f3f4f6;
+  }
+
+  .card-header h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--eduhk-green);
+  }
+
+  .card-subtitle {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* Buttons */
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 8px 14px;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  button:active {
+    transform: scale(0.98);
+  }
+
+  .btn-green {
+    background: var(--eduhk-green);
+    color: #fff;
+  }
+  .btn-green:hover { background: var(--eduhk-green-dark); }
+
+  .btn-orange {
+    background: var(--eduhk-orange);
+    color: #fff;
+  }
+  .btn-orange:hover { background: var(--eduhk-orange-hover); }
+
+  .btn-gray {
+    background: #f3f4f6;
+    color: #374151;
+  }
+  .btn-gray:hover { background: #e5e7eb; }
+
+  .btn-outline-green {
+    background: var(--eduhk-green-light);
+    color: var(--eduhk-green);
+    border: 1px solid #a7f3d0;
+  }
+  .btn-outline-green:hover { background: #d1fae5; }
+
+  .btn-danger {
+    background: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+  }
+  .btn-danger:hover { background: #fee2e2; }
+
+  .btn-white {
+    background: #fff;
+    color: var(--whatif-purple);
+    padding: 6px 12px;
+    font-size: 12.5px;
+  }
+
+  /* Live Dashboard */
+  .dashboard {
+    background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 100%);
+    border: 1px solid #bbf7d0;
+    border-radius: var(--radius-md);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  body.whatif-active .dashboard {
+    background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
+    border-color: #c4b5fd;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+
+  @media (max-width: 640px) {
+    .stats-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .stat-item {
+    background: rgba(255, 255, 255, 0.85);
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(0, 102, 51, 0.08);
+  }
+
+  .stat-label {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    display: block;
+  }
+
+  .stat-val {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--eduhk-green);
+    line-height: 1.2;
+    margin-top: 2px;
+    display: block;
+  }
+
+  body.whatif-active .stat-val.primary-gpa {
+    color: var(--whatif-purple);
+  }
+
+  .stat-val.secondary {
+    color: #0369a1;
+  }
+
+  .stat-val.honour {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #b45309;
+    margin-top: 5px;
+  }
+
+  /* Graduation Progress Bar */
+  .progress-box {
+    background: rgba(255, 255, 255, 0.85);
+    padding: 10px 12px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .progress-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12.5px;
+  }
+
+  .target-cred-input {
+    width: 64px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    color: var(--eduhk-green);
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 8px;
+    background: #e5e7eb;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--eduhk-green);
+    width: 0%;
+    border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+
+  .dashboard-actions {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  /* Semester Block */
+  .sem-card {
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    background: #fafafa;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .sem-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .sem-title-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex: 1;
+  }
+
+  .sem-title-input {
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-main);
+    background: #fff;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    padding: 6px 10px;
+    width: 170px;
+    max-width: 100%;
+  }
+
+  .sem-title-input:focus {
+    outline: none;
+    border-color: var(--eduhk-green);
+  }
+
+  .badge-sgpa {
+    font-size: 12px;
+    font-weight: 700;
+    background: #d1fae5;
+    color: var(--eduhk-green);
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .badge-deans {
+    font-size: 11.5px;
+    font-weight: 700;
+    background: #fef3c7;
+    color: #b45309;
+    border: 1px solid #fde68a;
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .sem-btns {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-sm {
+    padding: 5px 10px;
+    font-size: 12.5px;
+    border-radius: 8px;
+  }
+
+  .btn-icon-del {
+    background: transparent;
+    color: #9ca3af;
+    padding: 5px 8px;
+    font-size: 14px;
+  }
+  .btn-icon-del:hover {
+    color: #dc2626;
+    background: #fee2e2;
+  }
+
+  /* Course Row */
+  .course-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .course-row {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .course-name {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 9px;
+    font-size: 13.5px;
+    border: 1px solid #e5e7eb;
+    border-radius: 7px;
+    font-family: inherit;
+  }
+
+  .course-name:focus, .course-cred:focus, .course-grade:focus, .form-input:focus {
+    outline: none;
+    border-color: var(--eduhk-green);
+  }
+
+  .course-name.excluded {
+    text-decoration: line-through;
+    color: #9ca3af;
+    background: #f9fafb;
+  }
+
+  .course-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  /* Major Toggle Button */
+  .major-btn {
+    padding: 5px 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    border-radius: 7px;
+    border: 1px solid #d1d5db;
+    background: #f9fafb;
+    color: #6b7280;
+  }
+
+  .major-btn.active {
+    background: #e0f2fe;
+    color: #0369a1;
+    border-color: #7dd3fc;
+  }
+
+  .course-cred {
+    width: 54px;
+    padding: 6px 4px;
+    font-size: 13.5px;
+    text-align: center;
+    border: 1px solid #e5e7eb;
+    border-radius: 7px;
+    font-family: inherit;
+  }
+
+  .course-grade {
+    padding: 6px 6px;
+    font-size: 13.5px;
+    font-weight: 600;
+    border: 1px solid #e5e7eb;
+    border-radius: 7px;
+    background: #fff;
+    font-family: inherit;
+    color: var(--text-main);
+  }
+
+  .course-grade.excluded {
+    color: #9ca3af;
+  }
+
+  @media (max-width: 600px) {
+    .course-row {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .course-controls {
+      justify-content: space-between;
+    }
+  }
+
+  /* Form Grid (Section 2) */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  @media (max-width: 540px) {
+    .form-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #4b5563;
+    margin-bottom: 4px;
+  }
+
+  .form-input {
+    width: 100%;
+    padding: 9px 12px;
+    font-size: 15px;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    background: #fff;
+    font-family: inherit;
+  }
+
+  /* Table */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    text-align: left;
+  }
+
+  th {
+    background: #f9fafb;
+    color: #4b5563;
+    font-weight: 700;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border-color);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #f3f4f6;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  .text-center { text-align: center; }
+
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    margin-right: 4px;
+  }
+  .pill-red { background: #fef2f2; color: #dc2626; }
+  .pill-green { background: #ecfdf5; color: #059669; }
+  .pill-amber { background: #fffbeb; color: #d97706; }
+
+  .summary-bar {
+    margin-top: 10px;
+    background: #f9fafb;
+    padding: 10px 14px;
+    border-radius: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13.5px;
+  }
+
+  .hint-text {
+    margin: 0;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .footer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .ml-auto {
+    margin-left: auto;
+  }
+
+  /* Toast Notification */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    left: 20px;
+    max-width: 400px;
+    margin: 0 auto;
+    background: #111827;
+    color: #fff;
+    padding: 12px 16px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    font-size: 13.5px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    z-index: 1000;
+  }
+
+  .toast.show {
+    display: flex;
+  }
+
+  .toast-btns {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Header -->
+  <header class="header-card">
+    <div class="header-title">
+      <h1>EdUHK GPA &amp; Distinction Calculator</h1>
+      <p>香港教育大學 GPA、Major GPA 及榮譽等級規劃工具 (100% 離線可用)</p>
+    </div>
+    <div class="header-controls">
+      <button type="button" id="whatIfBtn" class="whatif-toggle" onclick="toggleWhatIf()">
+        <span>🔮</span> <span id="whatIfBtnText">開啟模擬模式</span>
+      </button>
+      <div id="saveStatus"></div>
+    </div>
+  </header>
+
+  <!-- What-If Mode Banner -->
+  <div class="whatif-banner" id="whatIfBanner">
+    <div>
+      <strong>🔮 模擬模式 (What-If) 運作中：</strong>隨意修改成績預測結果，不會覆蓋你原本的真實紀錄。
+    </div>
+    <div style="display:flex; gap:6px;">
+      <button type="button" class="btn-white" onclick="applyWhatIfToReal()">套用為真實成績</button>
+      <button type="button" class="btn-white" onclick="toggleWhatIf()">結束並還原</button>
+    </div>
+  </div>
+
+  <!-- Toast Box -->
+  <div id="toastBox" class="toast">
+    <span id="toastMsg"></span>
+    <div id="toastActions" class="toast-btns"></div>
+  </div>
+
+  <!-- Section 1: GPA Calculator -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2>1. 累積、學期及 Major GPA 計算機</h2>
+        <p class="card-subtitle">點按「Major」標記主修科目；每學期 SGPA ≥ 3.50 自動顯示 Dean's List 提示</p>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn-green" onclick="addSemester()">+ 新增學期</button>
+        <button type="button" class="btn-gray" onclick="promptReset()">重設</button>
+      </div>
+    </div>
+
+    <!-- Live Summary Dashboard -->
+    <div class="dashboard">
+      <div class="stats-grid">
+        <div class="stat-item">
+          <span class="stat-label">累積 CGPA</span>
+          <span id="liveCGPA" class="stat-val primary-gpa">0.00</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Major GPA</span>
+          <span id="liveMajorGPA" class="stat-val secondary">—</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">已修有效學分</span>
+          <span id="liveCredits" class="stat-val">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">目前預計等級 (UG)</span>
+          <span id="liveHonour" class="stat-val honour">—</span>
+        </div>
+      </div>
+
+      <!-- Graduation Credit Progress Bar -->
+      <div class="progress-box">
+        <div class="progress-top">
+          <span>
+            畢業學分進度：<strong id="progText">0 / 120 學分 (0%)</strong>
+          </span>
+          <span>
+            畢業總學分要求：
+            <input type="number" id="gradReqCred" class="target-cred-input" min="1" max="300" step="1" value="120" title="例如 4年制 120 或 5年制 BEd 150">
+            學分
+          </span>
+        </div>
+        <div class="progress-track">
+          <div id="progFill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="dashboard-actions">
+        <button type="button" class="btn-orange" onclick="syncToPlanner()">
+          代入 CGPA 及剩餘學分至下方規劃 ↓
+        </button>
+      </div>
+    </div>
+
+    <!-- Semesters List -->
+    <div id="semestersContainer" style="display:flex; flex-direction:column; gap:12px;"></div>
+
+    <p class="hint-text">
+      提示：成績選為 <strong>IP / W / 不計入 (重修舊成績)</strong> 時，該科不會計入 GPA 及已修學分。F = 0.00（計入學分）。支援 0.5 學分。
+    </p>
+  </section>
+
+  <!-- Section 2: Honours / Distinction Planner -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2>2. 畢業榮譽 / Distinction 目標規劃</h2>
+        <p class="card-subtitle">自動計算剩餘學分所需均分，並換算成具體科數組合建議</p>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="curGPA">目前累積 GPA (CGPA)</label>
+        <input id="curGPA" class="form-input" type="number" step="0.01" min="0" max="4.33" placeholder="例如 3.35">
+      </div>
+      <div class="form-group">
+        <label for="curCred">已完成有效學分</label>
+        <input id="curCred" class="form-input" type="number" step="0.5" min="0" placeholder="例如 90">
+      </div>
+      <div class="form-group">
+        <label for="remCred">剩餘未修學分</label>
+        <input id="remCred" class="form-input" type="number" step="0.5" min="0.5" placeholder="例如 30">
+      </div>
+      <div class="form-group">
+        <label for="progType">課程類別</label>
+        <select id="progType" class="form-input">
+          <option value="ug">Undergraduate Degree (Honours Classification)</option>
+          <option value="pg">Postgraduate Diploma / Master / Sub-Degree</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="targetResult"></div>
+
+    <p class="hint-text">
+      註：最高平均 GPA 以 4.33（全 A+）計算。實際榮譽等級亦須符合 Field Experience (FE)、Major GPA 及畢業總學分要求。
+    </p>
+  </section>
+
+  <!-- Section 3: Data Backup & Export -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2>3. 資料管理與匯出</h2>
+        <p class="card-subtitle">無需網路即可運作；建議定期匯出 JSON 備份以防清除瀏覽器快取</p>
+      </div>
+    </div>
+    <div class="footer-actions">
+      <button type="button" class="btn-outline-green" onclick="exportCSV()">匯出 Excel (CSV)</button>
+      <button type="button" class="btn-gray" onclick="exportJSON()">備份 JSON</button>
+      <button type="button" class="btn-gray" onclick="document.getElementById('importFile').click()">還原 JSON</button>
+      <button type="button" class="btn-danger ml-auto" onclick="promptClearAll()">清除全部紀錄</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
+    </div>
+  </section>
+</div>
+
+<script>
+const STORAGE_KEY_V3 = "eduhk_gpa_calc_v3";
+const STORAGE_KEY_V2 = "eduhk_gpa_calc_v2";
+const STORAGE_KEY_V1 = "eduhk_gpa_calc_v1";
+
+const GRADES = {
+  "A+": 4.33,
+  "A": 4.00,
+  "A-": 3.67,
+  "B+": 3.33,
+  "B": 3.00,
+  "B-": 2.67,
+  "C+": 2.33,
+  "C": 2.00,
+  "C-": 1.67,
+  "D": 1.00,
+  "F": 0.00,
+  "IP / W / 不計入": null
+};
+
+const UG_CLASSES = [
+  ["First Class Honours", 3.40],
+  ["Second Class (Division I)", 3.00],
+  ["Second Class (Division II)", 2.50],
+  ["Third Class Honours", 2.20],
+  ["Pass", 2.00]
+];
+
+const PG_CLASSES = [
+  ["Distinction", 3.40],
+  ["Credit", 2.70],
+  ["Pass", 2.00]
+];
+
+const MAX_GPA = 4.33;
+const $ = id => document.getElementById(id);
+
+// Core Application State
+let state = {
+  semesters: [],
+  gradReqCred: 120,
+  planner: {
+    curGPA: "",
+    curCred: "",
+    remCred: "",
+    progType: "ug"
+  }
+};
+
+// What-If Simulation State
+let isWhatIf = false;
+let backupRealState = null;
+
+// Toast Notification Helper
+let toastTimer = null;
+function showToast(msg, actions = []) {
+  const box = $("toastBox");
+  $("toastMsg").textContent = msg;
+  const actEl = $("toastActions");
+  actEl.innerHTML = "";
+
+  actions.forEach(act => {
+    const btn = document.createElement("button");
+    btn.textContent = act.label;
+    btn.className = act.primary ? "btn-danger btn-sm" : "btn-gray btn-sm";
+    btn.onclick = () => {
+      hideToast();
+      if (act.onClick) act.onClick();
+    };
+    actEl.appendChild(btn);
+  });
+
+  box.classList.add("show");
+  clearTimeout(toastTimer);
+  if (actions.length === 0) {
+    toastTimer = setTimeout(hideToast, 2800);
+  }
+}
+
+function hideToast() {
+  $("toastBox").classList.remove("show");
+}
+
+function uid() {
+  return Math.random().toString(36).substring(2, 9);
+}
+
+function createDefaultSemester(title = "Year 1 Sem 1") {
+  return {
+    id: uid(),
+    title: title,
+    courses: [
+      { id: uid(), name: "", cred: 3, grade: "A", isMajor: true },
+      { id: uid(), name: "", cred: 3, grade: "A-", isMajor: true },
+      { id: uid(), name: "", cred: 3, grade: "B+", isMajor: false }
+    ]
+  };
+}
+
+// Toggle What-If Mode
+function toggleWhatIf() {
+  if (!isWhatIf) {
+    // Enter What-If Mode: Snapshot real state
+    backupRealState = JSON.parse(JSON.stringify(state));
+    isWhatIf = true;
+    document.body.classList.add("whatif-active");
+    $("whatIfBtn").classList.add("active");
+    $("whatIfBtnText").textContent = "模擬模式中";
+    $("saveStatus").textContent = "🔮 模擬不儲存";
+    showToast("已進入模擬模式：可隨意改分測試結果");
+  } else {
+    // Exit What-If Mode: Restore real state
+    if (backupRealState) {
+      state = backupRealState;
+      backupRealState = null;
+    }
+    isWhatIf = false;
+    document.body.classList.remove("whatif-active");
+    $("whatIfBtn").classList.remove("active");
+    $("whatIfBtnText").textContent = "開啟模擬模式";
+    applyPlannerToInputs();
+    renderSemesters();
+    updateAllCalculations();
+    $("saveStatus").textContent = "✓ 已還原真實紀錄";
+    showToast("已結束模擬並還原真實紀錄");
+  }
+}
+
+function applyWhatIfToReal() {
+  if (!isWhatIf) return;
+  backupRealState = null;
+  isWhatIf = false;
+  document.body.classList.remove("whatif-active");
+  $("whatIfBtn").classList.remove("active");
+  $("whatIfBtnText").textContent = "開啟模擬模式";
+  saveState();
+  showToast("✓ 已將模擬成績儲存為真實紀錄");
+}
+
+// Render Semesters & Courses
+function renderSemesters() {
+  const container = $("semestersContainer");
+  container.innerHTML = "";
+
+  state.semesters.forEach((sem, sIdx) => {
+    const semCard = document.createElement("div");
+    semCard.className = "sem-card";
+
+    // Header
+    const header = document.createElement("div");
+    header.className = "sem-header";
+    header.innerHTML = `
+      <div class="sem-title-group">
+        <input type="text" value="${escapeHtml(sem.title)}" placeholder="學期名稱 (如 Sem 1)" class="sem-title-input">
+        <span class="badge-sgpa">SGPA: 0.00</span>
+        <span class="badge-deans" style="display:none;">🌟 Dean's List 達標</span>
+      </div>
+      <div class="sem-btns">
+        <button type="button" class="btn-gray btn-sm add-course-btn">+ 加科目</button>
+        ${state.semesters.length > 1 ? `<button type="button" class="btn-icon-del del-sem-btn" title="刪除此學期">✕</button>` : ""}
+      </div>
+    `;
+
+    header.querySelector(".sem-title-input").addEventListener("input", e => {
+      sem.title = e.target.value;
+      saveState();
+    });
+
+    header.querySelector(".add-course-btn").onclick = () => {
+      sem.courses.push({ id: uid(), name: "", cred: 3, grade: "A", isMajor: false });
+      renderSemesters();
+      updateAllCalculations();
+      saveState();
+    };
+
+    const delSemBtn = header.querySelector(".del-sem-btn");
+    if (delSemBtn) {
+      delSemBtn.onclick = () => {
+        state.semesters.splice(sIdx, 1);
+        renderSemesters();
+        updateAllCalculations();
+        saveState();
+      };
+    }
+
+    semCard.appendChild(header);
+
+    // Courses
+    const courseList = document.createElement("div");
+    courseList.className = "course-list";
+
+    sem.courses.forEach((course, cIdx) => {
+      const row = document.createElement("div");
+      row.className = "course-row";
+
+      const isExcluded = GRADES[course.grade] === null;
+      const gradeOptions = Object.keys(GRADES).map(g =>
+        `<option value="${g}" ${course.grade === g ? "selected" : ""}>${g}</option>`
+      ).join("");
+
+      row.innerHTML = `
+        <input type="text" value="${escapeHtml(course.name)}" placeholder="科目編號 / 名稱 (選填)"
+          class="course-name ${isExcluded ? "excluded" : ""}">
+        <div class="course-controls">
+          <button type="button" class="major-btn ${course.isMajor ? "active" : ""}" title="標記為主修 (Major) 科目">
+            Major
+          </button>
+          <div style="display:flex; align-items:center; gap:4px;">
+            <input type="number" min="0" max="30" step="0.5" value="${course.cred}" class="course-cred" title="學分">
+            <span style="font-size:12px; color:#6b7280;">學分</span>
+          </div>
+          <select class="course-grade ${isExcluded ? "excluded" : ""}">
+            ${gradeOptions}
+          </select>
+          <button type="button" class="btn-icon-del del-c-btn" title="刪除科目">✕</button>
+        </div>
+      `;
+
+      row.querySelector(".course-name").addEventListener("input", e => {
+        course.name = e.target.value;
+        saveState();
+      });
+
+      row.querySelector(".major-btn").onclick = () => {
+        course.isMajor = !course.isMajor;
+        renderSemesters();
+        updateAllCalculations();
+        saveState();
+      };
+
+      row.querySelector(".course-cred").addEventListener("input", e => {
+        course.cred = parseFloat(e.target.value) || 0;
+        updateAllCalculations();
+        saveState();
+      });
+
+      row.querySelector(".course-grade").addEventListener("change", e => {
+        course.grade = e.target.value;
+        renderSemesters();
+        updateAllCalculations();
+        saveState();
+      });
+
+      row.querySelector(".del-c-btn").onclick = () => {
+        sem.courses.splice(cIdx, 1);
+        renderSemesters();
+        updateAllCalculations();
+        saveState();
+      };
+
+      courseList.appendChild(row);
+    });
+
+    semCard.appendChild(courseList);
+    container.appendChild(semCard);
+  });
+}
+
+function addSemester() {
+  const nextNum = state.semesters.length + 1;
+  state.semesters.push(createDefaultSemester(`學期 ${nextNum}`));
+  renderSemesters();
+  updateAllCalculations();
+  saveState();
+}
+
+function classifyGPA(gpa, list) {
+  for (const [name, min] of list) {
+    if (gpa >= min - 1e-9) return name;
+  }
+  return "未達最低等級 (< 2.00)";
+}
+
+// Update SGPA, CGPA, Major GPA, Dean's List & Progress Bar
+function updateAllCalculations() {
+  let totalPts = 0;
+  let totalCreds = 0;
+  let majorPts = 0;
+  let majorCreds = 0;
+
+  const semCards = $("semestersContainer").children;
+
+  state.semesters.forEach((sem, idx) => {
+    let semPts = 0;
+    let semCreds = 0;
+
+    sem.courses.forEach(c => {
+      const gp = GRADES[c.grade];
+      const cr = parseFloat(c.cred) || 0;
+      if (gp !== null && gp !== undefined && cr > 0) {
+        semPts += cr * gp;
+        semCreds += cr;
+        if (c.isMajor) {
+          majorPts += cr * gp;
+          majorCreds += cr;
+        }
+      }
+    });
+
+    totalPts += semPts;
+    totalCreds += semCreds;
+
+    if (semCards[idx]) {
+      const sgpaVal = semCreds > 0 ? (semPts / semCreds) : 0;
+      const badge = semCards[idx].querySelector(".badge-sgpa");
+      const deansBadge = semCards[idx].querySelector(".badge-deans");
+      badge.textContent = `SGPA: ${sgpaVal.toFixed(2)} (${semCreds} 學分)`;
+
+      // EdUHK Dean's List heuristic: SGPA >= 3.50 with at least 12 credits in the semester
+      if (semCreds >= 12 && sgpaVal >= 3.50 - 1e-9) {
+        deansBadge.style.display = "inline-block";
+      } else {
+        deansBadge.style.display = "none";
+      }
+    }
+  });
+
+  // Overall CGPA & Major GPA
+  const cgpa = totalCreds > 0 ? (totalPts / totalCreds) : 0;
+  $("liveCGPA").textContent = cgpa.toFixed(2);
+  $("liveMajorGPA").textContent = majorCreds > 0 ? (majorPts / majorCreds).toFixed(2) : "—";
+  $("liveCredits").textContent = totalCreds;
+  $("liveHonour").textContent = totalCreds > 0 ? classifyGPA(cgpa, UG_CLASSES) : "—";
+
+  // Graduation Progress Bar
+  const reqCred = parseFloat($("gradReqCred").value) || 120;
+  const pct = Math.min(100, Math.round((totalCreds / reqCred) * 100));
+  $("progText").textContent = `${totalCreds} / ${reqCred} 學分 (${pct}%)`;
+  $("progFill").style.width = `${pct}%`;
+
+  calcTarget();
+}
+
+// Sync CGPA, Completed Credits, and Auto-calculated Remaining Credits to Section 2
+function syncToPlanner() {
+  const cgpa = $("liveCGPA").textContent;
+  const creds = parseFloat($("liveCredits").textContent) || 0;
+  const reqCred = parseFloat($("gradReqCred").value) || 120;
+
+  if (creds <= 0) {
+    showToast("請先在上方輸入有效科目及學分");
+    return;
+  }
+
+  const rem = Math.max(0, reqCred - creds);
+  $("curGPA").value = cgpa;
+  $("curCred").value = creds;
+  if (rem > 0) {
+    $("remCred").value = rem;
+  }
+
+  calcTarget();
+  saveState();
+  showToast(`已代入 CGPA ${cgpa}、已修 ${creds} 學分${rem > 0 ? `及剩餘 ${rem} 學分` : ""}`);
+}
+
+function getGradeMixSuggestion(needGPA, remCred) {
+  if (needGPA <= 0) return "保持及格即可";
+  if (needGPA > MAX_GPA) return "—";
+
+  const numCourses = Math.round(remCred / 3);
+  if (numCourses < 1 || Math.abs(numCourses * 3 - remCred) > 0.1) {
+    const entries = Object.entries(GRADES).filter(([, v]) => v !== null).reverse();
+    for (const [g, v] of entries) {
+      if (v >= needGPA - 1e-9) return `平均約 ${g} 或以上`;
+    }
+    return "全 A+";
+  }
+
+  const validGrades = Object.entries(GRADES).filter(([, v]) => v !== null);
+  for (let i = 0; i < validGrades.length - 1; i++) {
+    const [highG, highV] = validGrades[i];
+    const [lowG, lowV] = validGrades[i + 1];
+    if (needGPA <= highV + 1e-9 && needGPA >= lowV - 1e-9) {
+      if (Math.abs(needGPA - lowV) < 0.01) return `全 ${lowG} (${numCourses} 科)`;
+      const highCount = Math.ceil(((needGPA - lowV) * numCourses) / (highV - lowV) - 1e-9);
+      const lowCount = numCourses - highCount;
+      if (lowCount === 0) return `全 ${highG} (${numCourses} 科)`;
+      return `${highCount} 科 ${highG} + ${lowCount} 科 ${lowG}`;
+    }
+  }
+  return `全 A+ (${numCourses} 科)`;
+}
+
+function calcTarget() {
+  const g = parseFloat($("curGPA").value);
+  const c = parseFloat($("curCred").value);
+  const r = parseFloat($("remCred").value);
+  const list = $("progType").value === "ug" ? UG_CLASSES : PG_CLASSES;
+  const out = $("targetResult");
+
+  if (isNaN(g) || isNaN(c) || isNaN(r) || r <= 0 || c < 0) {
+    out.innerHTML = `<div style="font-size:13px; color:#9ca3af; background:#f9fafb; padding:14px; border-radius:10px; text-align:center;">請輸入目前 GPA、已完成學分及剩餘學分以查看規劃表</div>`;
+    return;
+  }
+
+  const maxPossible = (g * c + MAX_GPA * r) / (c + r);
+
+  let html = `
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>目標等級</th>
+            <th class="text-center">要求 GPA</th>
+            <th class="text-center">剩餘所需均分</th>
+            <th>參考成績組合 (每科3學分計)</th>
+          </tr>
+        </thead>
+        <tbody>
+  `;
+
+  for (const [name, min] of list) {
+    const need = (min * (c + r) - g * c) / r;
+    let needText, badge, suggestion;
+
+    if (need > MAX_GPA + 1e-9) {
+      needText = `<strong style="color:#dc2626;">${need.toFixed(2)}</strong>`;
+      badge = `<span class="pill pill-red">無法達到</span>`;
+      suggestion = "—";
+    } else if (need <= 0) {
+      needText = `<strong style="color:#059669;">已達標</strong>`;
+      badge = `<span class="pill pill-green">已穩奪</span>`;
+      suggestion = "保持及格即可";
+    } else {
+      needText = `<strong>${need.toFixed(2)}</strong>`;
+      badge = `<span class="pill pill-amber">可爭取</span>`;
+      suggestion = getGradeMixSuggestion(need, r);
+    }
+
+    html += `
+      <tr>
+        <td style="font-weight:600;">${name}</td>
+        <td class="text-center" style="color:#4b5563;">${min.toFixed(2)}</td>
+        <td class="text-center">${needText}</td>
+        <td style="font-size:12.5px; color:#4b5563;">${badge}${suggestion}</td>
+      </tr>
+    `;
+  }
+
+  html += `
+        </tbody>
+      </table>
+    </div>
+    <div class="summary-bar">
+      <span>畢業總學分：<strong>${c + r}</strong> 學分</span>
+      <span style="color:var(--eduhk-green); font-weight:700;">理論最高可達 CGPA：${maxPossible.toFixed(2)}</span>
+    </div>
+  `;
+
+  out.innerHTML = html;
+}
+
+// Save State (Disabled while in What-If Simulation Mode)
+function saveState() {
+  if (isWhatIf) return;
+
+  state.gradReqCred = parseFloat($("gradReqCred").value) || 120;
+  state.planner = {
+    curGPA: $("curGPA").value,
+    curCred: $("curCred").value,
+    remCred: $("remCred").value,
+    progType: $("progType").value
+  };
+
+  try {
+    localStorage.setItem(STORAGE_KEY_V3, JSON.stringify(state));
+    const el = $("saveStatus");
+    el.textContent = "✓ 已自動儲存";
+    clearTimeout(saveState.t);
+    saveState.t = setTimeout(() => { if (!isWhatIf) el.textContent = ""; }, 1500);
+  } catch (e) {
+    $("saveStatus").textContent = "⚠ 無法儲存";
+  }
+}
+
+// Load State with seamless migration from v1 & v2
+function loadState() {
+  try {
+    const rawV3 = localStorage.getItem(STORAGE_KEY_V3);
+    if (rawV3) {
+      const parsed = JSON.parse(rawV3);
+      if (parsed && Array.isArray(parsed.semesters) && parsed.semesters.length > 0) {
+        state = parsed;
+        applyPlannerToInputs();
+        return;
+      }
+    }
+
+    const rawV2 = localStorage.getItem(STORAGE_KEY_V2);
+    if (rawV2) {
+      const parsed = JSON.parse(rawV2);
+      if (parsed && Array.isArray(parsed.semesters) && parsed.semesters.length > 0) {
+        state = {
+          semesters: parsed.semesters.map(s => ({
+            ...s,
+            courses: (s.courses || []).map(c => ({ ...c, isMajor: !!c.isMajor }))
+          })),
+          gradReqCred: 120,
+          planner: parsed.planner || { curGPA: "", curCred: "", remCred: "", progType: "ug" }
+        };
+        applyPlannerToInputs();
+        saveState();
+        return;
+      }
+    }
+
+    const rawV1 = localStorage.getItem(STORAGE_KEY_V1);
+    if (rawV1) {
+      const v1 = JSON.parse(rawV1);
+      if (v1 && typeof v1 === "object") {
+        const migratedCourses = (v1.courses || []).map(c => ({
+          id: uid(),
+          name: c.name || "",
+          cred: parseFloat(c.cred) || 3,
+          grade: GRADES[c.grade] !== undefined ? c.grade : "A",
+          isMajor: false
+        }));
+        state.semesters = [{
+          id: uid(),
+          title: "已匯入紀錄 (學期 1)",
+          courses: migratedCourses.length ? migratedCourses : createDefaultSemester().courses
+        }];
+        state.planner = {
+          curGPA: v1.curGPA || "",
+          curCred: v1.curCred || "",
+          remCred: v1.remCred || "",
+          progType: v1.progType || "ug"
+        };
+        applyPlannerToInputs();
+        saveState();
+        return;
+      }
+    }
+  } catch (e) {
+    console.warn("Load failed:", e);
+  }
+
+  state.semesters = [createDefaultSemester("Year 1 Sem 1")];
+  applyPlannerToInputs();
+}
+
+function applyPlannerToInputs() {
+  $("gradReqCred").value = state.gradReqCred || 120;
+  const p = state.planner || {};
+  $("curGPA").value = p.curGPA || "";
+  $("curCred").value = p.curCred || "";
+  $("remCred").value = p.remCred || "";
+  $("progType").value = p.progType || "ug";
+}
+
+function promptReset() {
+  showToast("確定要重設所有學期與科目嗎？", [
+    { label: "取消" },
+    {
+      label: "確定重設",
+      primary: true,
+      onClick: () => {
+        state.semesters = [createDefaultSemester("Year 1 Sem 1")];
+        renderSemesters();
+        updateAllCalculations();
+        saveState();
+        showToast("已重設科目列表");
+      }
+    }
+  ]);
+}
+
+function promptClearAll() {
+  showToast("確定清除所有本地儲存紀錄？此動作無法復原。", [
+    { label: "取消" },
+    {
+      label: "全部清除",
+      primary: true,
+      onClick: () => {
+        if (isWhatIf) toggleWhatIf();
+        try {
+          localStorage.removeItem(STORAGE_KEY_V3);
+          localStorage.removeItem(STORAGE_KEY_V2);
+          localStorage.removeItem(STORAGE_KEY_V1);
+        } catch (e) {}
+        state = {
+          semesters: [createDefaultSemester("Year 1 Sem 1")],
+          gradReqCred: 120,
+          planner: { curGPA: "", curCred: "", remCred: "", progType: "ug" }
+        };
+        applyPlannerToInputs();
+        renderSemesters();
+        updateAllCalculations();
+        showToast("已清除全部紀錄");
+      }
+    }
+  ]);
+}
+
+function exportJSON() {
+  saveState();
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  downloadBlob(blob, `eduhk-gpa-backup-${new Date().toISOString().slice(0, 10)}.json`);
+  showToast("已匯出 JSON 備份檔");
+}
+
+function exportCSV() {
+  let csv = "\uFEFF學期,科目名稱,類別,學分,等級,積點\n";
+  state.semesters.forEach(sem => {
+    sem.courses.forEach(c => {
+      const gp = GRADES[c.grade];
+      const gpStr = gp !== null && gp !== undefined ? gp.toFixed(2) : "不計入";
+      const safeSem = `"${(sem.title || "").replace(/"/g, '""')}"`;
+      const safeName = `"${(c.name || "未命名科目").replace(/"/g, '""')}"`;
+      const typeStr = c.isMajor ? "Major" : "其他";
+      csv += `${safeSem},${safeName},${typeStr},${c.cred},${c.grade},${gpStr}\n`;
+    });
+  });
+  csv += `\n總計 CGPA,${$("liveCGPA").textContent},Major GPA,${$("liveMajorGPA").textContent},總有效學分,${$("liveCredits").textContent}\n`;
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  downloadBlob(blob, `eduhk-gpa-records-${new Date().toISOString().slice(0, 10)}.csv`);
+  showToast("已匯出 Excel (CSV) 檔案");
+}
+
+function downloadBlob(blob, filename) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function importJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!data || typeof data !== "object") throw new Error("Invalid JSON");
+
+      if (isWhatIf) toggleWhatIf();
+
+      if (Array.isArray(data.semesters)) {
+        state = {
+          semesters: data.semesters.map(s => ({
+            ...s,
+            courses: (s.courses || []).map(c => ({ ...c, isMajor: !!c.isMajor }))
+          })),
+          gradReqCred: data.gradReqCred || 120,
+          planner: data.planner || { curGPA: "", curCred: "", remCred: "", progType: "ug" }
+        };
+      } else if (Array.isArray(data.courses)) {
+        state.semesters = [{
+          id: uid(),
+          title: "匯入的學期",
+          courses: data.courses.map(c => ({
+            id: uid(),
+            name: c.name || "",
+            cred: parseFloat(c.cred) || 3,
+            grade: GRADES[c.grade] !== undefined ? c.grade : "A",
+            isMajor: false
+          }))
+        }];
+        state.planner = {
+          curGPA: data.curGPA || "",
+          curCred: data.curCred || "",
+          remCred: data.remCred || "",
+          progType: data.progType || "ug"
+        };
+      } else {
+        throw new Error("Unrecognized format");
+      }
+
+      applyPlannerToInputs();
+      renderSemesters();
+      updateAllCalculations();
+      saveState();
+      showToast("✓ 成功還原備份紀錄");
+    } catch (err) {
+      showToast("⚠ 檔案格式不正確，無法匯入");
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = "";
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+$("gradReqCred").addEventListener("input", () => {
+  updateAllCalculations();
+  saveState();
+});
+
+["curGPA", "curCred", "remCred", "progType"].forEach(id => {
+  $(id).addEventListener("input", () => {
+    calcTarget();
+    saveState();
+  });
+  $(id).addEventListener("change", () => {
+    calcTarget();
+    saveState();
+  });
+});
+
+// Initialize
+loadState();
+renderSemesters();
+updateAllCalculations();
+</script>
+</body>
+</html>
