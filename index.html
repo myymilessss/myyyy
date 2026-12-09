@@ -15,6 +15,7 @@
   .row{display:flex;gap:8px;margin-bottom:8px}
   .row input,.row select{flex:1;padding:8px;font-size:16px;border:1px solid #ccc;border-radius:8px;min-width:0}
   button{background:#f26b1d;color:#fff;border:0;border-radius:8px;padding:10px 14px;font-size:16px;cursor:pointer;margin:0 6px 6px 0}
+  button:disabled{opacity:.5;cursor:not-allowed}
   button.sec{background:#888}
   button.green{background:#006633}
   button.del{background:#c33;padding:8px 10px}
@@ -54,6 +55,11 @@
   .week td{vertical-align:top;text-align:left;border:1px solid #e3e3e3;padding:4px;font-size:12px}
   .chip{border-left:4px solid #006633;background:#f2f6f4;border-radius:4px;padding:3px 4px;margin-bottom:4px;word-break:break-word}
   .tdy{background:#fff4ec}
+
+  .ocrrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid #ddd;border-radius:8px;padding:8px;margin-bottom:8px;background:#fafafa}
+  .ocrrow input[type=text],.ocrrow input[type=time],.ocrrow select{padding:6px;font-size:15px;border:1px solid #ccc;border-radius:6px;min-width:0}
+  .ocrrow .tt{flex:1 1 140px}
+  pre{white-space:pre-wrap;font-size:12px;background:#f4f4f4;padding:8px;border-radius:6px}
 </style>
 </head>
 <body>
@@ -145,6 +151,19 @@
     <button class="green" id="evSaveBtn" onclick="saveEvent()">新增行程</button>
     <button class="sec" id="evCancelBtn" onclick="cancelEdit()" style="display:none">取消編輯</button>
     <div id="evMsg" class="bad"></div>
+  </div>
+
+  <div class="card">
+    <h2>📷 截圖自動輸入</h2>
+    <small>上載時間表截圖,系統會用 OCR 辨識日子、時間同行程名稱,你確認後先會加入。首次使用要連網下載 OCR 元件同中英文語言包。</small>
+    <br><br>
+    <input type="file" id="ocrFile" accept="image/*" onchange="ocrPick(event)">
+    <img id="ocrImg" alt="" style="max-width:100%;display:none;margin-top:8px;border-radius:8px">
+    <br><br>
+    <button class="green" id="ocrBtn" onclick="runOCR()" disabled>開始辨識</button>
+    <div id="ocrStatus"><small></small></div>
+    <div id="ocrResult"></div>
+    <details style="margin-top:8px"><summary>辨識出嚟嘅原文</summary><pre id="ocrRaw"></pre></details>
   </div>
 
   <div class="card">
@@ -477,6 +496,177 @@ function importTT(e){
 function clearTT(){
   if(!confirm("確定清除全部行程?"))return;
   tt={events:[]};saveTT();cancelEdit();renderTT();
+}
+
+/* =====================================================
+   📷 截圖自動輸入(OCR)
+   ===================================================== */
+let ocrFileObj=null, ocrItems=[];
+
+function ocrPick(e){
+  const f=e.target.files[0];if(!f)return;
+  ocrFileObj=f;
+  const img=$("ocrImg");img.src=URL.createObjectURL(f);img.style.display="block";
+  $("ocrBtn").disabled=false;$("ocrResult").innerHTML="";$("ocrStatus").textContent="";$("ocrRaw").textContent="";
+}
+
+function loadTess(){
+  return new Promise((res,rej)=>{
+    if(window.Tesseract)return res();
+    const s=document.createElement("script");
+    s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+    s.onload=res;
+    s.onerror=()=>rej(new Error("載入 OCR 元件失敗,請檢查網絡"));
+    document.head.appendChild(s);
+  });
+}
+
+async function runOCR(){
+  if(!ocrFileObj)return;
+  const st=$("ocrStatus"),btn=$("ocrBtn");
+  btn.disabled=true;$("ocrResult").innerHTML="";
+  let worker=null;
+  try{
+    st.textContent="載入 OCR 元件…(首次要下載語言包,請耐心等候)";
+    await loadTess();
+    worker=await Tesseract.createWorker(["eng","chi_tra"],1,{
+      logger:m=>{if(m.status)st.textContent=m.status+(typeof m.progress==="number"?" "+Math.round(m.progress*100)+"%":"");}
+    });
+    const ret=await worker.recognize(ocrFileObj,{},{blocks:true,text:true});
+    const lines=getLines(ret.data);
+    $("ocrRaw").textContent=lines.map(l=>l.text).join("\n")||(ret.data.text||"");
+    ocrItems=parseOCR(lines);
+    st.textContent=ocrItems.length?`辨識完成,搵到 ${ocrItems.length} 個行程,請檢查後再匯入。`:"辨識完成,但搵唔到有時間範圍(例如 09:00-10:30)嘅行程。";
+    renderOcrItems();
+  }catch(err){
+    st.textContent="辨識失敗:"+(err&&err.message?err.message:err);
+  }finally{
+    try{if(worker)await worker.terminate();}catch(e){}
+    btn.disabled=false;
+  }
+}
+
+function cleanText(s){
+  return String(s||"").replace(/\s+/g," ").trim()
+    .replace(/([\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])/g,"$1");
+}
+
+function getLines(data){
+  let raw=[];
+  if(Array.isArray(data.lines)&&data.lines.length)raw=data.lines;
+  else if(Array.isArray(data.blocks))data.blocks.forEach(b=>(b.paragraphs||[]).forEach(p=>(p.lines||[]).forEach(l=>raw.push(l))));
+  let out=raw.filter(l=>l&&l.bbox).map(l=>({
+    text:cleanText(l.text),
+    x0:l.bbox.x0,x1:l.bbox.x1,y0:l.bbox.y0,y1:l.bbox.y1,
+    words:(l.words||[]).filter(w=>w.bbox).map(w=>({text:String(w.text||"").trim(),cx:(w.bbox.x0+w.bbox.x1)/2}))
+  })).filter(l=>l.text);
+  if(!out.length&&data.text){
+    out=data.text.split("\n").map(t=>({text:cleanText(t),x0:0,x1:0,y0:0,y1:0,words:[]})).filter(l=>l.text);
+  }
+  return out;
+}
+
+const EN_DAY=/\b(mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)\b/i;
+const EN_DAY_FULL=/^(mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)$/i;
+const ZH_DAY=/(?:星期|週|周|禮拜)([一二三四五六日天])/;
+const EN_IDX={mon:0,tue:1,wed:2,thu:3,fri:4,sat:5,sun:6};
+function dayOf(text,strict){
+  const z=text.replace(/\s+/g,"");
+  let m=ZH_DAY.exec(z);
+  if(m&&(!strict||z===m[0])){const i="一二三四五六日天".indexOf(m[1]);return i===7?6:i;}
+  m=(strict?EN_DAY_FULL:EN_DAY).exec(text.trim());
+  if(m)return EN_IDX[m[1].slice(0,3).toLowerCase()];
+  return -1;
+}
+
+const TIME_RE=/(\d{1,2})\s*[:：.]\s*(\d{2})\s*(am|pm|a\.m\.|p\.m\.)?\s*[-–—~〜至到]+\s*(\d{1,2})\s*[:：.]\s*(\d{2})\s*(am|pm|a\.m\.|p\.m\.)?/i;
+function to24(h,m,ap){
+  h=+h;m=+m;
+  if(ap){ap=ap.toLowerCase();if(ap[0]==="p"&&h<12)h+=12;if(ap[0]==="a"&&h===12)h=0;}
+  if(h>23||m>59)return null;
+  return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0");
+}
+function stripDay(t){
+  return t.replace(/(?:星期|週|周|禮拜)\s*[一二三四五六日天]/g,"")
+          .replace(/\b(mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)\b/ig,"")
+          .replace(/^[\s,:;|·\-–—]+|[\s,:;|·\-–—]+$/g,"").trim();
+}
+
+function parseOCR(lines){
+  const heads=[];
+  lines.forEach(l=>l.words.forEach(w=>{const d=dayOf(w.text,true);if(d>=0)heads.push({day:d,cx:w.cx});}));
+  const distinct=new Set(heads.map(h=>h.day));
+  const grid=distinct.size>=3;
+  const items=[];let curD=0;
+  for(let i=0;i<lines.length;i++){
+    const L=lines[i];
+    const m=TIME_RE.exec(L.text);
+    if(!m){
+      const d=dayOf(L.text,false);
+      if(d>=0&&L.text.length<=14)curD=d;
+      continue;
+    }
+    const start=to24(m[1],m[2],m[3]),end=to24(m[4],m[5],m[6]||m[3]);
+    if(!start||!end||toMin(end)<=toMin(start))continue;
+    let day=dayOf(L.text,false);
+    if(day<0){
+      if(grid&&L.x1>L.x0){
+        const cx=(L.x0+L.x1)/2;
+        let best=null;
+        heads.forEach(h=>{if(!best||Math.abs(h.cx-cx)<Math.abs(best.cx-cx))best=h;});
+        day=best.day;
+      }else day=curD;
+    }else curD=day;
+    let title=stripDay(L.text.replace(m[0]," ").replace(/\s+/g," ").trim());
+    let place="",k=i+1;
+    const usable=x=>x&&!TIME_RE.test(x.text)&&dayOf(x.text,false)<0;
+    if(title.length<2){
+      if(usable(lines[k])){title=lines[k].text;k++;}
+      else if(usable(lines[i-1])){title=lines[i-1].text;}
+      else title="行程";
+    }
+    if(usable(lines[k])&&lines[k].text.length<=30)place=lines[k].text;
+    items.push({ok:true,day,title,start,end,place});
+  }
+  const seen=new Set();
+  return items.filter(x=>{const key=[x.day,x.start,x.end,x.title].join("|");if(seen.has(key))return false;seen.add(key);return true;});
+}
+
+function renderOcrItems(){
+  const box=$("ocrResult");box.innerHTML="";
+  if(!ocrItems.length)return;
+  ocrItems.forEach((it,idx)=>{
+    const r=document.createElement("div");r.className="ocrrow";
+    const ck=document.createElement("input");ck.type="checkbox";ck.checked=it.ok;ck.onchange=()=>it.ok=ck.checked;
+    const sel=document.createElement("select");
+    DAYS.forEach((n,i)=>{const o=document.createElement("option");o.value=i;o.textContent=n;if(i===it.day)o.selected=true;sel.appendChild(o);});
+    sel.onchange=()=>it.day=+sel.value;
+    const s=document.createElement("input");s.type="time";s.value=it.start;s.onchange=()=>it.start=s.value;
+    const e=document.createElement("input");e.type="time";e.value=it.end;e.onchange=()=>it.end=e.value;
+    const t=document.createElement("input");t.type="text";t.className="tt";t.value=it.title;t.placeholder="名稱";t.oninput=()=>it.title=t.value;
+    const p=document.createElement("input");p.type="text";p.className="tt";p.value=it.place;p.placeholder="地點";p.oninput=()=>it.place=p.value;
+    const d=document.createElement("button");d.className="del";d.textContent="✕";
+    d.onclick=()=>{ocrItems.splice(idx,1);renderOcrItems();};
+    r.append(ck,sel,s,e,t,p,d);
+    box.appendChild(r);
+  });
+  const b=document.createElement("button");b.className="green";b.textContent="匯入已剔選嘅行程";
+  b.onclick=importOcr;
+  box.appendChild(b);
+}
+
+function importOcr(){
+  let n=0,bad=0,first=null;
+  ocrItems.forEach(it=>{
+    if(!it.ok)return;
+    const title=(it.title||"").trim();
+    if(!title||!it.start||!it.end||toMin(it.end)<=toMin(it.start)){bad++;return;}
+    tt.events.push({id:uid(),day:it.day,title,start:it.start,end:it.end,place:(it.place||"").trim(),note:"",color:"#006633"});
+    if(first===null)first=it.day;
+    n++;
+  });
+  if(n){saveTT();curDay=first;resetForm();renderTT();$("ocrResult").innerHTML="";ocrItems=[];}
+  $("ocrStatus").textContent=n?`已匯入 ${n} 個行程${bad?`,另有 ${bad} 個因資料不完整被略過`:""}。`:"冇可以匯入嘅行程,請檢查名稱同時間。";
 }
 
 /* ---------- 啟動 ---------- */
