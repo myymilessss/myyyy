@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EdUHK GPA & Distinction Calculator</title>
+<title>EdUHK GPA & 時間表</title>
 <style>
   body{font-family:-apple-system,"Noto Sans TC",sans-serif;background:#f3f6f4;margin:0;padding:16px;color:#222}
   .wrap{max-width:760px;margin:auto}
@@ -29,11 +29,44 @@
   small{color:#666}
   #saveStatus{font-size:13px;color:#080;height:16px}
   .chk{display:flex;align-items:center;gap:6px;margin:8px 0}
+
+  .tabs{display:flex;gap:8px;margin-bottom:12px}
+  .tabs button{flex:1;background:#ddd;color:#333;margin:0}
+  .tabs button.active{background:#006633;color:#fff}
+  .page{display:none}.page.active{display:block}
+
+  .days{display:flex;gap:4px;margin-bottom:12px}
+  .days button{flex:1;padding:10px 0;margin:0;background:#e3e8e5;color:#333;font-size:15px;position:relative}
+  .days button.active{background:#006633;color:#fff}
+  .days button.today::after{content:"";position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:#f26b1d}
+  .ev{display:flex;gap:10px;border-left:6px solid #006633;background:#f8faf9;border-radius:8px;padding:10px;margin-bottom:8px}
+  .ev .time{min-width:96px;font-weight:600}
+  .ev .info{flex:1;min-width:0}
+  .ev .t{font-weight:600}
+  .ev .m{font-size:13px;color:#555;word-break:break-word}
+  .ev .act button{padding:6px 9px;font-size:14px;margin:0 0 4px 0;display:block}
+  .conflict{outline:2px solid #c33}
+  .warn{color:#c33;font-size:13px;font-weight:600}
+  .daychk{display:flex;flex-wrap:wrap;gap:8px}
+  .daychk label{display:flex;align-items:center;gap:4px;margin:0;font-size:15px;color:#222}
+  .week{overflow-x:auto}
+  .week table{min-width:640px;table-layout:fixed}
+  .week td{vertical-align:top;text-align:left;border:1px solid #e3e3e3;padding:4px;font-size:12px}
+  .chip{border-left:4px solid #006633;background:#f2f6f4;border-radius:4px;padding:3px 4px;margin-bottom:4px;word-break:break-word}
+  .tdy{background:#fff4ec}
 </style>
 </head>
 <body>
 <div class="wrap">
-<h1>EdUHK GPA &amp; Distinction Calculator</h1>
+<h1>EdUHK GPA &amp; 時間表</h1>
+
+<div class="tabs">
+  <button id="tabGpa" class="active" onclick="showPage('gpa')">GPA 計算器</button>
+  <button id="tabTt" onclick="showPage('tt')">每週時間表</button>
+</div>
+
+<!-- ========== 頁面 1:GPA ========== -->
+<div id="pageGpa" class="page active">
 <div id="saveStatus"></div>
 
 <div class="card">
@@ -76,13 +109,82 @@
 </div>
 </div>
 
+<!-- ========== 頁面 2:時間表 ========== -->
+<div id="pageTt" class="page">
+  <div class="days" id="dayBar"></div>
+
+  <div class="card">
+    <h2 id="dayTitle">星期一</h2>
+    <div id="dayEvents"></div>
+  </div>
+
+  <div class="card">
+    <h2 id="formTitle">新增行程</h2>
+    <label>行程名稱</label>
+    <input id="evTitle" class="full" placeholder="例如:EDUC1234 Lecture">
+    <div class="row" style="margin-top:8px">
+      <div style="flex:1"><label>開始</label><input id="evStart" class="full" type="time" value="09:00"></div>
+      <div style="flex:1"><label>結束</label><input id="evEnd" class="full" type="time" value="10:00"></div>
+    </div>
+    <label>地點(可留空)</label>
+    <input id="evPlace" class="full" placeholder="例如:D3-1/F-12">
+    <label>備註(可留空)</label>
+    <input id="evNote" class="full" placeholder="例如:帶筆電">
+    <label>顏色</label>
+    <select id="evColor" class="full">
+      <option value="#006633">綠</option>
+      <option value="#f26b1d">橙</option>
+      <option value="#1e6fd9">藍</option>
+      <option value="#8e44ad">紫</option>
+      <option value="#c0392b">紅</option>
+      <option value="#555555">灰</option>
+    </select>
+    <label>適用日子(可多選)</label>
+    <div class="daychk" id="evDays"></div>
+    <br>
+    <button class="green" id="evSaveBtn" onclick="saveEvent()">新增行程</button>
+    <button class="sec" id="evCancelBtn" onclick="cancelEdit()" style="display:none">取消編輯</button>
+    <div id="evMsg" class="bad"></div>
+  </div>
+
+  <div class="card">
+    <h2>本週總覽</h2>
+    <div class="week" id="weekView"></div>
+  </div>
+
+  <div class="card">
+    <h2>時間表資料</h2>
+    <button class="sec" onclick="exportTT()">匯出 JSON</button>
+    <button class="sec" onclick="document.getElementById('ttImport').click()">匯入 JSON</button>
+    <button class="del" onclick="clearTT()">清除全部行程</button>
+    <input type="file" id="ttImport" accept=".json" style="display:none" onchange="importTT(event)">
+    <br><small>行程自動儲存喺呢部裝置嘅瀏覽器,同 GPA 資料分開。</small>
+  </div>
+</div>
+</div>
+
 <script>
+const $=id=>document.getElementById(id);
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+
+/* ---------- 分頁 ---------- */
+function showPage(p){
+  $("pageGpa").classList.toggle("active",p==="gpa");
+  $("pageTt").classList.toggle("active",p==="tt");
+  $("tabGpa").classList.toggle("active",p==="gpa");
+  $("tabTt").classList.toggle("active",p==="tt");
+  try{localStorage.setItem("eduhk_last_page",p);}catch(e){}
+  window.scrollTo(0,0);
+}
+
+/* =====================================================
+   GPA 部分
+   ===================================================== */
 const KEY="eduhk_gpa_calc_v2", OLD_KEY="eduhk_gpa_calc_v1";
 const GRADES={"A+":4.33,"A":4.00,"A-":3.67,"B+":3.33,"B":3.00,"B-":2.67,"C+":2.33,"C":2.00,"C-":1.67,"D":1.00,"F":0.00};
 const UG=[["First",3.40],["Second (Division I)",3.00],["Second (Division II)",2.50],["Third",2.20],["Pass",2.00]];
 const PG=[["Distinction",3.40],["Credit",2.70],["Pass",2.00]];
 const MAX=4.33;
-const $=id=>document.getElementById(id);
 let state={sems:[],curGPA:"",curCred:"",remCred:"",progType:"ug",autoFill:true};
 
 const blankCourse=()=>({name:"",cred:3,grade:"A"});
@@ -169,7 +271,6 @@ function refresh(){
     $("curGPA").value=state.curGPA;$("curCred").value=state.curCred;
   }
 }
-function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 
 function addSem(){state.sems.push(newSem(state.sems.length+1));render();refresh();save();}
 
@@ -218,7 +319,7 @@ function load(){
   state=normalize(d);
 }
 function clearAll(){
-  if(!confirm("確定清除全部已儲存紀錄?"))return;
+  if(!confirm("確定清除全部 GPA 紀錄?"))return;
   try{localStorage.removeItem(KEY);localStorage.removeItem(OLD_KEY);}catch(e){}
   state=normalize(null);$("targetResult").innerHTML="";render();refresh();
 }
@@ -234,7 +335,154 @@ function importData(e){
   rd.readAsText(f);e.target.value="";
 }
 
+/* =====================================================
+   時間表部分(星期一 = 0 … 星期日 = 6)
+   ===================================================== */
+const TT_KEY="eduhk_timetable_v1";
+const DAYS=["星期一","星期二","星期三","星期四","星期五","星期六","星期日"];
+const DAYS_S=["一","二","三","四","五","六","日"];
+let tt={events:[]};
+let curDay=0, editId=null;
+const todayIdx=(new Date().getDay()+6)%7;
+
+function saveTT(){try{localStorage.setItem(TT_KEY,JSON.stringify(tt));}catch(e){$("evMsg").textContent="無法儲存(瀏覽器可能封鎖咗儲存功能)";}}
+function loadTT(){
+  try{const d=JSON.parse(localStorage.getItem(TT_KEY)||"null");tt=normTT(d);}catch(e){tt={events:[]};}
+}
+function normTT(d){
+  const out={events:[]};
+  if(d&&Array.isArray(d.events)){
+    d.events.forEach(e=>{
+      if(e&&e.day>=0&&e.day<=6&&e.title&&e.start&&e.end)
+        out.events.push({id:e.id||uid(),day:+e.day,title:String(e.title),start:e.start,end:e.end,
+          place:e.place||"",note:e.note||"",color:e.color||"#006633"});
+    });
+  }
+  return out;
+}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+const toMin=t=>{const [h,m]=t.split(":").map(Number);return h*60+m;};
+function overlap(a,b){return a.day===b.day&&a.id!==b.id&&toMin(a.start)<toMin(b.end)&&toMin(b.start)<toMin(a.end);}
+function dayEvents(d){return tt.events.filter(e=>e.day===d).sort((a,b)=>toMin(a.start)-toMin(b.start));}
+
+function buildDayBar(){
+  $("dayBar").innerHTML="";
+  DAYS_S.forEach((n,i)=>{
+    const b=document.createElement("button");
+    b.textContent=n;
+    if(i===curDay)b.classList.add("active");
+    if(i===todayIdx)b.classList.add("today");
+    b.onclick=()=>{curDay=i;renderTT();};
+    $("dayBar").appendChild(b);
+  });
+  $("evDays").innerHTML="";
+  DAYS.forEach((n,i)=>{
+    const l=document.createElement("label");
+    l.innerHTML=`<input type="checkbox" value="${i}"> ${n}`;
+    $("evDays").appendChild(l);
+  });
+}
+function setDayChecks(arr){
+  document.querySelectorAll("#evDays input").forEach(c=>c.checked=arr.includes(+c.value));
+}
+function getDayChecks(){
+  return [...document.querySelectorAll("#evDays input")].filter(c=>c.checked).map(c=>+c.value);
+}
+
+function renderTT(){
+  [...$("dayBar").children].forEach((b,i)=>b.classList.toggle("active",i===curDay));
+  $("dayTitle").textContent=DAYS[curDay]+(curDay===todayIdx?"(今日)":"");
+  const list=dayEvents(curDay);
+  const box=$("dayEvents");box.innerHTML="";
+  if(!list.length){box.innerHTML="<small>呢日未有行程,喺下面新增。</small>";}
+  list.forEach(e=>{
+    const clash=tt.events.some(o=>overlap(e,o));
+    const d=document.createElement("div");d.className="ev"+(clash?" conflict":"");
+    d.style.borderLeftColor=e.color;
+    d.innerHTML=`<div class="time">${e.start}<br>– ${e.end}</div>
+      <div class="info"><div class="t">${esc(e.title)}</div>
+      ${e.place?`<div class="m">📍 ${esc(e.place)}</div>`:""}
+      ${e.note?`<div class="m">📝 ${esc(e.note)}</div>`:""}
+      ${clash?'<div class="warn">⚠ 同其他行程時間重疊</div>':""}</div>
+      <div class="act"></div>`;
+    const ed=document.createElement("button");ed.className="sec";ed.textContent="編輯";
+    ed.onclick=()=>startEdit(e.id);
+    const de=document.createElement("button");de.className="del";de.textContent="刪除";
+    de.onclick=()=>{if(confirm("刪除「"+e.title+"」?")){tt.events=tt.events.filter(x=>x.id!==e.id);if(editId===e.id)cancelEdit();saveTT();renderTT();}};
+    d.querySelector(".act").append(ed,de);
+    box.appendChild(d);
+  });
+  renderWeek();
+}
+
+function renderWeek(){
+  let h="<table><tr>"+DAYS.map((n,i)=>`<th class="${i===todayIdx?"tdy":""}">${n}</th>`).join("")+"</tr><tr>";
+  for(let i=0;i<7;i++){
+    h+=`<td class="${i===todayIdx?"tdy":""}">`;
+    const l=dayEvents(i);
+    if(!l.length)h+="<small>—</small>";
+    l.forEach(e=>{h+=`<div class="chip" style="border-left-color:${e.color}"><b>${e.start}-${e.end}</b><br>${esc(e.title)}${e.place?"<br>📍"+esc(e.place):""}</div>`;});
+    h+="</td>";
+  }
+  $("weekView").innerHTML=h+"</tr></table>";
+}
+
+function resetForm(){
+  $("evTitle").value="";$("evStart").value="09:00";$("evEnd").value="10:00";
+  $("evPlace").value="";$("evNote").value="";$("evColor").value="#006633";
+  setDayChecks([curDay]);
+  $("formTitle").textContent="新增行程";$("evSaveBtn").textContent="新增行程";
+  $("evCancelBtn").style.display="none";$("evMsg").textContent="";
+}
+function startEdit(id){
+  const e=tt.events.find(x=>x.id===id);if(!e)return;
+  editId=id;
+  $("evTitle").value=e.title;$("evStart").value=e.start;$("evEnd").value=e.end;
+  $("evPlace").value=e.place;$("evNote").value=e.note;$("evColor").value=e.color;
+  setDayChecks([e.day]);
+  $("formTitle").textContent="編輯行程";$("evSaveBtn").textContent="儲存修改";
+  $("evCancelBtn").style.display="inline-block";$("evMsg").textContent="";
+  $("evTitle").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function cancelEdit(){editId=null;resetForm();}
+
+function saveEvent(){
+  const title=$("evTitle").value.trim(),start=$("evStart").value,end=$("evEnd").value;
+  const days=getDayChecks(),msg=$("evMsg");
+  if(!title){msg.textContent="請輸入行程名稱";return;}
+  if(!start||!end){msg.textContent="請選擇開始同結束時間";return;}
+  if(toMin(end)<=toMin(start)){msg.textContent="結束時間要遲過開始時間";return;}
+  if(!days.length){msg.textContent="請至少揀一日";return;}
+  const base={title,start,end,place:$("evPlace").value.trim(),note:$("evNote").value.trim(),color:$("evColor").value};
+  if(editId){
+    tt.events=tt.events.filter(x=>x.id!==editId);
+  }
+  days.forEach(d=>tt.events.push({id:uid(),day:d,...base}));
+  editId=null;saveTT();
+  curDay=days[0];
+  resetForm();renderTT();
+}
+
+function exportTT(){
+  const blob=new Blob([JSON.stringify(tt,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="timetable.json";a.click();
+  URL.revokeObjectURL(a.href);
+}
+function importTT(e){
+  const f=e.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{try{tt=normTT(JSON.parse(rd.result));saveTT();cancelEdit();renderTT();}catch(err){alert("檔案格式不正確");}};
+  rd.readAsText(f);e.target.value="";
+}
+function clearTT(){
+  if(!confirm("確定清除全部行程?"))return;
+  tt={events:[]};saveTT();cancelEdit();renderTT();
+}
+
+/* ---------- 啟動 ---------- */
 load();render();refresh();
+loadTT();curDay=todayIdx;buildDayBar();resetForm();renderTT();
+try{const p=localStorage.getItem("eduhk_last_page");if(p==="tt")showPage("tt");}catch(e){}
 </script>
 </body>
 </html>
