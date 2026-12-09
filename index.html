@@ -30,10 +30,12 @@
   small{color:#666}
   #saveStatus{font-size:13px;color:#080;height:16px}
   .chk{display:flex;align-items:center;gap:6px;margin:8px 0}
+
   .tabs{display:flex;gap:6px;margin-bottom:12px}
   .tabs button{flex:1;background:#ddd;color:#333;margin:0;padding:10px 4px;font-size:15px}
   .tabs button.active{background:#006633;color:#fff}
   .page{display:none}.page.active{display:block}
+
   .days{display:flex;gap:4px;margin-bottom:12px}
   .days button{flex:1;padding:10px 0;margin:0;background:#e3e8e5;color:#333;font-size:15px;position:relative}
   .days button.active{background:#006633;color:#fff}
@@ -53,12 +55,14 @@
   .week td{vertical-align:top;text-align:left;border:1px solid #e3e3e3;padding:4px;font-size:12px}
   .chip{border-left:4px solid #006633;background:#f2f6f4;border-radius:4px;padding:3px 4px;margin-bottom:4px;word-break:break-word}
   .tdy{background:#fff4ec}
+
   .ocrrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid #ddd;border-radius:8px;padding:8px;margin-bottom:8px;background:#fafafa}
   .ocrrow input[type=text],.ocrrow input[type=time],.ocrrow select{padding:6px;font-size:15px;border:1px solid #ccc;border-radius:6px;min-width:0}
-  .ocrrow input[type=color]{width:36px;height:34px;padding:0;border:1px solid #ccc;border-radius:6px;background:#fff}
   .ocrrow .tt{flex:1 1 140px}
+  .ocrrow input[type=color]{width:36px;height:34px;padding:0;border:1px solid #ccc;border-radius:6px;background:#fff}
   .ocrrow .wn{flex:1 1 100%;color:#c33;font-size:13px;font-weight:600}
   pre{white-space:pre-wrap;font-size:12px;background:#f4f4f4;padding:8px;border-radius:6px}
+
   #gpaChart{width:100%;display:block}
   .datebar{display:flex;gap:6px;align-items:center;margin-bottom:10px}
   .datebar .dt{flex:1;text-align:center;font-weight:700;font-size:17px}
@@ -86,31 +90,32 @@
 <div class="wrap">
 <h1>EdUHK GPA、時間表 &amp; 每日事項</h1>
 
-<div id="jsWarn" style="background:#fff3cd;border:2px solid #f2a900;padding:12px;border-radius:10px;margin-bottom:12px;font-size:15px">
-⚠ 如果你仍然睇到呢個黃色提示,代表呢個頁面嘅 JavaScript 冇執行(例如喺 iPhone「檔案」App 預覽入面打開),所有掣都會冇反應。請改用 Safari 網址連結、Documents by Readdle App,或者放上網站(例如 Netlify Drop)再打開。
-</div>
-
 <div class="tabs">
   <button id="tabGpa" class="active" onclick="showPage('gpa')">GPA</button>
   <button id="tabTt" onclick="showPage('tt')">時間表</button>
   <button id="tabTodo" onclick="showPage('todo')">每日事項</button>
 </div>
 
+<!-- ========== 頁面 1:GPA ========== -->
 <div id="pageGpa" class="page active">
 <div id="saveStatus"></div>
+
 <div class="card">
   <h2>累積 GPA(Cumulative)</h2>
   <div class="result" id="cumResult">—</div>
   <table id="semTable"></table>
 </div>
+
 <div class="card">
   <h2>📈 GPA 趨勢圖</h2>
   <canvas id="gpaChart" height="260"></canvas>
   <small id="chartNote"></small>
 </div>
+
 <div id="semesters"></div>
 <button class="green" onclick="addSem()">+ 新增 Semester</button>
 <br><br>
+
 <div class="card">
   <h2>Distinction / Honours Calculator</h2>
   <div class="chk"><input type="checkbox" id="autoFill" checked><span>自動由學期紀錄帶入目前 GPA 同已完成學分</span></div>
@@ -130,6 +135,7 @@
   <div id="targetResult"></div>
   <small>剩餘科目最高平均 GPA 以 4.33(全 A+)計算。Field Experience 須達相應要求。</small>
 </div>
+
 <div class="card">
   <h2>資料管理</h2>
   <button class="sec" onclick="exportData()">匯出 JSON</button>
@@ -140,12 +146,15 @@
 </div>
 </div>
 
+<!-- ========== 頁面 2:時間表 ========== -->
 <div id="pageTt" class="page">
   <div class="days" id="dayBar"></div>
+
   <div class="card">
     <h2 id="dayTitle">星期一</h2>
     <div id="dayEvents"></div>
   </div>
+
   <div class="card">
     <h2 id="formTitle">新增行程</h2>
     <label>行程名稱</label>
@@ -174,9 +183,10 @@
     <button class="sec" id="evCancelBtn" onclick="cancelEdit()" style="display:none">取消編輯</button>
     <div id="evMsg" class="bad"></div>
   </div>
+
   <div class="card">
     <h2>📷 截圖自動輸入</h2>
-    <small>支援兩種截圖:① 文字列出時間(例如 09:00-10:30);② e-SIS 嗰類格仔課表(顏色方塊 + 左邊 8am、9am 時間軸,上面有 Sunday…Saturday)。首次使用要連網下載 OCR 元件。</small>
+    <small>支援兩種截圖:① 文字列出時間(例如 09:00-10:30);② e-SIS 嗰類格仔課表(顏色方塊 + 左邊 8am、9am 時間軸,上面有 Sunday…Saturday)。系統會辨識日子、時間同行程名稱,你確認後先會加入。首次使用要連網下載 OCR 元件同中英文語言包。</small>
     <br><br>
     <input type="file" id="ocrFile" accept="image/*" onchange="ocrPick(event)">
     <img id="ocrImg" alt="" style="max-width:100%;display:none;margin-top:8px;border-radius:8px">
@@ -199,6 +209,13 @@
     <div id="ocrResult"></div>
     <details style="margin-top:8px"><summary>辨識出嚟嘅原文</summary><pre id="ocrRaw"></pre></details>
   </div>
+
   <div class="card">
     <h2>本週總覽</h2>
-    <div class="week" id="
+    <div class="week" id="weekView"></div>
+  </div>
+
+  <div class="card">
+    <h2>時間表資料</h2>
+    <button class="sec" onclick="exportTT()">匯出 JSON</button>
+    <button class="sec" onclick="
