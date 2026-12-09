@@ -58,7 +58,9 @@
 
   .ocrrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid #ddd;border-radius:8px;padding:8px;margin-bottom:8px;background:#fafafa}
   .ocrrow input[type=text],.ocrrow input[type=time],.ocrrow select{padding:6px;font-size:15px;border:1px solid #ccc;border-radius:6px;min-width:0}
+  .ocrrow input[type=color]{width:36px;height:34px;padding:0;border:1px solid #ccc;border-radius:6px;background:#fff}
   .ocrrow .tt{flex:1 1 140px}
+  .ocrrow .wn{flex:1 1 100%;color:#c33;font-size:13px;font-weight:600}
   pre{white-space:pre-wrap;font-size:12px;background:#f4f4f4;padding:8px;border-radius:6px}
 
   #gpaChart{width:100%;display:block}
@@ -184,13 +186,26 @@
 
   <div class="card">
     <h2>📷 截圖自動輸入</h2>
-    <small>上載時間表截圖,系統會用 OCR 辨識日子、時間同行程名稱,你確認後先會加入。首次使用要連網下載 OCR 元件同中英文語言包。</small>
+    <small>支援兩種截圖:① 文字列出時間(例如 09:00-10:30);② e-SIS 嗰類格仔課表(顏色方塊 + 左邊 8am、9am 時間軸,上面有 Sunday…Saturday)。首次使用要連網下載 OCR 元件。</small>
     <br><br>
     <input type="file" id="ocrFile" accept="image/*" onchange="ocrPick(event)">
     <img id="ocrImg" alt="" style="max-width:100%;display:none;margin-top:8px;border-radius:8px">
     <br><br>
     <button class="green" id="ocrBtn" onclick="runOCR()" disabled>開始辨識</button>
     <div id="ocrStatus"><small></small></div>
+    <div id="ocrAdjust" style="display:none;margin:8px 0">
+      <small>格仔課表模式:時間由方塊位置推算,請核對。</small>
+      <div class="row" style="margin-top:6px">
+        <div style="flex:1"><label>取整到</label>
+          <select id="ocrRound" class="full">
+            <option value="0">不取整</option><option value="5" selected>5 分鐘</option>
+            <option value="10">10 分鐘</option><option value="15">15 分鐘</option>
+          </select></div>
+        <div style="flex:1"><label>整體偏移(分鐘)</label>
+          <input id="ocrShift" class="full" type="number" step="5" value="0"></div>
+      </div>
+      <button class="sec" onclick="applyGrid()">重新計算時間</button>
+    </div>
     <div id="ocrResult"></div>
     <details style="margin-top:8px"><summary>辨識出嚟嘅原文</summary><pre id="ocrRaw"></pre></details>
   </div>
@@ -610,7 +625,11 @@ function startEdit(id){
   const e=tt.events.find(x=>x.id===id);if(!e)return;
   editId=id;
   $("evTitle").value=e.title;$("evStart").value=e.start;$("evEnd").value=e.end;
-  $("evPlace").value=e.place;$("evNote").value=e.note;$("evColor").value=e.color;
+  $("evPlace").value=e.place;$("evNote").value=e.note;
+  if(![...$("evColor").options].some(o=>o.value===e.color)){
+    const o=document.createElement("option");o.value=e.color;o.textContent="自訂色";$("evColor").appendChild(o);
+  }
+  $("evColor").value=e.color;
   setDayChecks([e.day]);
   $("formTitle").textContent="編輯行程";$("evSaveBtn").textContent="儲存修改";
   $("evCancelBtn").style.display="inline-block";$("evMsg").textContent="";
@@ -652,15 +671,17 @@ function clearTT(){
 }
 
 /* =====================================================
-   📷 截圖自動輸入(OCR)
+   📷 截圖自動輸入(OCR + 格仔課表分析)
    ===================================================== */
-let ocrFileObj=null, ocrItems=[];
+let ocrFileObj=null, ocrItems=[], ocrGrid=null;
+const LABEL_OFF=0.28; // 時間標籤中心位於整點線之下約 0.28 小時(按 e-SIS 版面)
 
 function ocrPick(e){
   const f=e.target.files[0];if(!f)return;
   ocrFileObj=f;
   const img=$("ocrImg");img.src=URL.createObjectURL(f);img.style.display="block";
   $("ocrBtn").disabled=false;$("ocrResult").innerHTML="";$("ocrStatus").textContent="";$("ocrRaw").textContent="";
+  $("ocrAdjust").style.display="none";ocrGrid=null;ocrItems=[];
 }
 
 function loadTess(){
@@ -674,10 +695,19 @@ function loadTess(){
   });
 }
 
+function loadImg(file){
+  return new Promise((res,rej)=>{
+    const im=new Image();
+    im.onload=()=>res(im);
+    im.onerror=()=>rej(new Error("讀取圖片失敗"));
+    im.src=URL.createObjectURL(file);
+  });
+}
+
 async function runOCR(){
   if(!ocrFileObj)return;
   const st=$("ocrStatus"),btn=$("ocrBtn");
-  btn.disabled=true;$("ocrResult").innerHTML="";
+  btn.disabled=true;$("ocrResult").innerHTML="";$("ocrAdjust").style.display="none";ocrGrid=null;
   let worker=null;
   try{
     st.textContent="載入 OCR 元件…(首次要下載語言包,請耐心等候)";
@@ -688,8 +718,17 @@ async function runOCR(){
     const ret=await worker.recognize(ocrFileObj,{},{blocks:true,text:true});
     const lines=getLines(ret.data);
     $("ocrRaw").textContent=lines.map(l=>l.text).join("\n")||(ret.data.text||"");
-    ocrItems=parseOCR(lines);
-    st.textContent=ocrItems.length?`辨識完成,搵到 ${ocrItems.length} 個行程,請檢查後再匯入。`:"辨識完成,但搵唔到有時間範圍(例如 09:00-10:30)嘅行程。";
+    let items=parseOCR(lines),mode="text";
+    if(!items.length){
+      st.textContent="冇搵到文字時間,改用格仔課表分析…";
+      ocrGrid=await analyzeGrid(ocrFileObj,lines,worker,st);
+      items=gridToItems();mode="grid";
+      $("ocrAdjust").style.display="block";
+    }
+    ocrItems=items;
+    st.textContent=items.length
+      ?`辨識完成(${mode==="grid"?"格仔課表模式":"文字時間模式"}),搵到 ${items.length} 個行程,請檢查後再匯入。`
+      :"辨識完成,但搵唔到行程。";
     renderOcrItems();
   }catch(err){
     st.textContent="辨識失敗:"+(err&&err.message?err.message:err);
@@ -711,7 +750,10 @@ function getLines(data){
   let out=raw.filter(l=>l&&l.bbox).map(l=>({
     text:cleanText(l.text),
     x0:l.bbox.x0,x1:l.bbox.x1,y0:l.bbox.y0,y1:l.bbox.y1,
-    words:(l.words||[]).filter(w=>w.bbox).map(w=>({text:String(w.text||"").trim(),cx:(w.bbox.x0+w.bbox.x1)/2}))
+    words:(l.words||[]).filter(w=>w.bbox).map(w=>({
+      text:String(w.text||"").trim(),
+      cx:(w.bbox.x0+w.bbox.x1)/2,cy:(w.bbox.y0+w.bbox.y1)/2,
+      x0:w.bbox.x0,x1:w.bbox.x1,y0:w.bbox.y0,y1:w.bbox.y1}))
   })).filter(l=>l.text);
   if(!out.length&&data.text){
     out=data.text.split("\n").map(t=>({text:cleanText(t),x0:0,x1:0,y0:0,y1:0,words:[]})).filter(l=>l.text);
@@ -745,6 +787,7 @@ function stripDay(t){
           .replace(/^[\s,:;|·\-–—]+|[\s,:;|·\-–—]+$/g,"").trim();
 }
 
+/* ---- 模式 A:文字列出時間 ---- */
 function parseOCR(lines){
   const heads=[];
   lines.forEach(l=>l.words.forEach(w=>{const d=dayOf(w.text,true);if(d>=0)heads.push({day:d,cx:w.cx});}));
@@ -779,10 +822,178 @@ function parseOCR(lines){
       else title="行程";
     }
     if(usable(lines[k])&&lines[k].text.length<=30)place=lines[k].text;
-    items.push({ok:true,day,title,start,end,place});
+    items.push({ok:true,day,title,start,end,place,color:"#006633",warn:""});
   }
   const seen=new Set();
   return items.filter(x=>{const key=[x.day,x.start,x.end,x.title].join("|");if(seen.has(key))return false;seen.add(key);return true;});
+}
+
+/* ---- 模式 B:格仔課表(e-SIS)---- */
+function rgb2hsv(r,g,b){
+  const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;
+  let h=0;
+  if(d>0){
+    if(mx===r)h=60*(((g-b)/d)%6);
+    else if(mx===g)h=60*((b-r)/d+2);
+    else h=60*((r-g)/d+4);
+    if(h<0)h+=360;
+  }
+  return {h,s:mx?d/mx:0,v:mx/255};
+}
+const hex2=n=>Math.max(0,Math.min(255,Math.round(n))).toString(16).padStart(2,"0");
+
+async function analyzeGrid(file,lines,worker,st){
+  const words=[];lines.forEach(l=>l.words.forEach(w=>words.push(w)));
+
+  let heads=words.filter(w=>dayOf(w.text,true)>=0).map(w=>({day:dayOf(w.text,true),cx:w.cx,cy:w.cy,y1:w.y1}));
+  if(heads.length){const ref=Math.min(...heads.map(h=>h.cy));heads=heads.filter(h=>Math.abs(h.cy-ref)<40);}
+  const byDay={};heads.forEach(h=>{if(!byDay[h.day])byDay[h.day]=h;});
+  heads=Object.values(byDay);
+  if(heads.length<3)throw new Error("認唔到星期標題(Sunday、Monday…),請截圖時包括課表最上面嘅星期列");
+  const minHeadCx=Math.min(...heads.map(h=>h.cx));
+  const startY=Math.max(...heads.map(h=>h.y1))+2;
+
+  const labs={};
+  words.forEach(w=>{
+    const m=/^(\d{1,2})(am|pm)$/i.exec(w.text.toLowerCase().replace(/[\s.]/g,""));
+    if(!m||w.cx>=minHeadCx||w.cy<startY)return;
+    let h=+m[1];const ap=m[2].toLowerCase();
+    if(ap==="pm"&&h<12)h+=12;if(ap==="am"&&h===12)h=0;
+    if(h>23)return;
+    if(!labs[h])labs[h]={hr:h,cy:w.cy};
+  });
+  const L=Object.values(labs);
+  if(L.length<2)throw new Error("認唔到左邊時間(8am、9am…),請截圖時包括時間欄");
+  const n=L.length,mh=L.reduce((a,x)=>a+x.hr,0)/n,my=L.reduce((a,x)=>a+x.cy,0)/n;
+  let cov=0,vr=0;L.forEach(x=>{cov+=(x.hr-mh)*(x.cy-my);vr+=(x.hr-mh)**2;});
+  const k=cov/vr,b=my-k*mh;
+  if(!(k>10))throw new Error("時間軸辨識有誤,請重試或換一張更清晰嘅截圖");
+  const lastLabelCy=Math.max(...L.map(x=>x.cy));
+
+  st.textContent="分析顏色方塊…";
+  const im=await loadImg(file);
+  const W=im.naturalWidth,H=im.naturalHeight;
+  const cv=document.createElement("canvas");cv.width=W;cv.height=H;
+  const cx=cv.getContext("2d",{willReadFrequently:true});cx.drawImage(im,0,0);
+  const px=cx.getImageData(0,0,W,H).data;
+
+  const c=Math.max(3,Math.round(W/220));
+  const gw=Math.ceil(W/c),gh=Math.ceil(H/c),N=gw*gh;
+  const R=new Float32Array(N),G=new Float32Array(N),B=new Float32Array(N),CT=new Float32Array(N);
+  for(let y=0;y<H;y++){
+    const row=((y/c)|0)*gw;
+    for(let x=0;x<W;x++){
+      const i=(y*W+x)*4,ci=row+((x/c)|0);
+      R[ci]+=px[i];G[ci]+=px[i+1];B[ci]+=px[i+2];CT[ci]++;
+    }
+  }
+  const HUE=new Float32Array(N),SAT=new Float32Array(N),VAL=new Float32Array(N),mask=new Uint8Array(N);
+  const startCy=Math.ceil(startY/c);
+  for(let i=0;i<N;i++){
+    R[i]/=CT[i];G[i]/=CT[i];B[i]/=CT[i];
+    const o=rgb2hsv(R[i],G[i],B[i]);
+    HUE[i]=o.h;SAT[i]=o.s;VAL[i]=o.v;
+    const cyc=(i/gw)|0;
+    mask[i]=(cyc>=startCy&&o.s>0.22&&o.v>0.25)?1:0;
+  }
+  const hd=(a,b2)=>{const d=Math.abs(a-b2)%360;return d>180?360-d:d;};
+  const seen=new Uint8Array(N),comps=[],queue=new Int32Array(N);
+  for(let s=0;s<N;s++){
+    if(!mask[s]||seen[s])continue;
+    const sh=HUE[s];let qh=0,qt=0;queue[qt++]=s;seen[s]=1;
+    let minx=1e9,maxx=-1,miny=1e9,maxy=-1;const cells=[];
+    while(qh<qt){
+      const i=queue[qh++],x=i%gw,y=(i/gw)|0;
+      cells.push(i);
+      if(x<minx)minx=x;if(x>maxx)maxx=x;if(y<miny)miny=y;if(y>maxy)maxy=y;
+      const nb=[x>0?i-1:-1,x<gw-1?i+1:-1,y>0?i-gw:-1,y<gh-1?i+gw:-1];
+      for(const j of nb){
+        if(j<0||seen[j]||!mask[j])continue;
+        if(hd(HUE[j],sh)<9){seen[j]=1;queue[qt++]=j;}
+      }
+    }
+    const x0=minx*c,x1=(maxx+1)*c,y0=miny*c,y1=(maxy+1)*c;
+    if(x1-x0>=28&&y1-y0>=28&&(x1-x0)<W*0.85)comps.push({x0,x1,y0,y1,cells});
+  }
+  if(!comps.length)throw new Error("搵唔到顏色方塊,請確認截圖包括課表");
+
+  comps.sort((p,q)=>p.x0-q.x0||p.y0-q.y0);
+  await worker.setParameters({tessedit_pageseg_mode:"6"});
+  const blocks=[];
+  for(let bi=0;bi<comps.length;bi++){
+    const cp=comps[bi];
+    st.textContent=`讀取課堂名稱 ${bi+1} / ${comps.length}…`;
+    const cells=cp.cells.slice().sort((p,q)=>VAL[q]-VAL[p]);
+    const top=cells.slice(0,Math.max(1,Math.round(cells.length*0.3)));
+    let rr=0,gg=0,bb=0;top.forEach(i=>{rr+=R[i];gg+=G[i];bb+=B[i];});
+    rr/=top.length;gg/=top.length;bb/=top.length;
+    const color="#"+hex2(rr)+hex2(gg)+hex2(bb);
+    const blockLum=0.299*rr+0.587*gg+0.114*bb;
+
+    const sx=cp.x0+2,sy=cp.y0+2,sw=Math.max(8,cp.x1-cp.x0-4),sh=Math.max(8,Math.min(cp.y1-cp.y0-4,260));
+    const sc=Math.min(4,Math.max(2,Math.ceil(400/sw)));
+    const tmp=document.createElement("canvas");
+    tmp.width=sw*sc+40;tmp.height=sh*sc+40;
+    const tx=tmp.getContext("2d",{willReadFrequently:true});
+    tx.fillStyle="#fff";tx.fillRect(0,0,tmp.width,tmp.height);
+    tx.imageSmoothingEnabled=true;
+    tx.drawImage(cv,sx,sy,sw,sh,20,20,sw*sc,sh*sc);
+    const id=tx.getImageData(20,20,sw*sc,sh*sc),d=id.data,thr=blockLum*0.55;
+    for(let i=0;i<d.length;i+=4){
+      const lum=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
+      const v=lum<thr?0:255;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255;
+    }
+    tx.putImageData(id,20,20);
+    let title="";
+    try{
+      const r=await worker.recognize(tmp);
+      title=cleanTitle(r.data.text);
+    }catch(e){title="";}
+
+    const bcx=(cp.x0+cp.x1)/2;
+    let best=heads[0];
+    heads.forEach(h=>{if(Math.abs(h.cx-bcx)<Math.abs(best.cx-bcx))best=h;});
+    const trunc=cp.y1>=lastLabelCy+0.25*k||cp.y0<=startY+c*1.5;
+    blocks.push({x0:cp.x0,x1:cp.x1,y0:cp.y0,y1:cp.y1,day:best.day,title:title||"未命名課堂",color,trunc});
+  }
+  return {blocks,k,b};
+}
+
+function cleanTitle(t){
+  let s=String(t||"").replace(/[\r\n]+/g," ").replace(/[|_\[\]{}©®✓✔@~`]/g," ").replace(/\s+/g," ").trim();
+  s=s.replace(/^[^A-Za-z0-9\u4e00-\u9fff]+/,"");
+  s=s.replace(/^(?:[a-z]{1,2}|[A-Z]\b)\s+(?=[A-Z]{3,})/,"");
+  return s.trim();
+}
+
+function minToStr(m){
+  m=Math.max(0,Math.min(1439,Math.round(m)));
+  return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+}
+function gridTimes(bk){
+  const shift=parseInt($("ocrShift").value)||0,step=parseInt($("ocrRound").value)||0;
+  const conv=y=>{
+    let m=((y-ocrGrid.b)/ocrGrid.k+LABEL_OFF)*60+shift;
+    if(step>0)m=Math.round(m/step)*step;
+    return minToStr(m);
+  };
+  return {start:conv(bk.y0),end:conv(bk.y1)};
+}
+function gridToItems(){
+  return ocrGrid.blocks.map((bk,gi)=>{
+    const t=gridTimes(bk);
+    return {ok:true,gi,day:bk.day,title:bk.title,start:t.start,end:t.end,place:"",color:bk.color,
+      warn:bk.trunc?"⚠ 呢個方塊貼近截圖邊緣,可能被截斷,請核對時間(尤其結束時間)":""};
+  });
+}
+function applyGrid(){
+  if(!ocrGrid)return;
+  ocrItems.forEach(it=>{
+    if(it.gi===undefined)return;
+    const t=gridTimes(ocrGrid.blocks[it.gi]);
+    it.start=t.start;it.end=t.end;
+  });
+  renderOcrItems();
 }
 
 function renderOcrItems(){
@@ -798,183 +1009,11 @@ function renderOcrItems(){
     const e=document.createElement("input");e.type="time";e.value=it.end;e.onchange=()=>it.end=e.value;
     const t=document.createElement("input");t.type="text";t.className="tt";t.value=it.title;t.placeholder="名稱";t.oninput=()=>it.title=t.value;
     const p=document.createElement("input");p.type="text";p.className="tt";p.value=it.place;p.placeholder="地點";p.oninput=()=>it.place=p.value;
+    const co=document.createElement("input");co.type="color";co.value=/^#[0-9a-f]{6}$/i.test(it.color)?it.color:"#006633";co.oninput=()=>it.color=co.value;
     const d=document.createElement("button");d.className="del";d.textContent="✕";
     d.onclick=()=>{ocrItems.splice(idx,1);renderOcrItems();};
-    r.append(ck,sel,s,e,t,p,d);
+    r.append(ck,sel,s,e,t,p,co,d);
+    if(it.warn){const w=document.createElement("div");w.className="wn";w.textContent=it.warn;r.appendChild(w);}
     box.appendChild(r);
   });
-  const b=document.createElement("button");b.className="green";b.textContent="匯入已剔選嘅行程";
-  b.onclick=importOcr;
-  box.appendChild(b);
-}
-
-function importOcr(){
-  let n=0,bad=0,first=null;
-  ocrItems.forEach(it=>{
-    if(!it.ok)return;
-    const title=(it.title||"").trim();
-    if(!title||!it.start||!it.end||toMin(it.end)<=toMin(it.start)){bad++;return;}
-    tt.events.push({id:uid(),day:it.day,title,start:it.start,end:it.end,place:(it.place||"").trim(),note:"",color:"#006633"});
-    if(first===null)first=it.day;
-    n++;
-  });
-  if(n){saveTT();curDay=first;resetForm();renderTT();$("ocrResult").innerHTML="";ocrItems=[];}
-  $("ocrStatus").textContent=n?`已匯入 ${n} 個行程${bad?`,另有 ${bad} 個因資料不完整被略過`:""}。`:"冇可以匯入嘅行程,請檢查名稱同時間。";
-}
-
-/* =====================================================
-   ✅ 每日事項 & 🎯 目標
-   ===================================================== */
-const TODO_KEY="eduhk_todo_v1";
-let todo={todos:[],goals:[],gpaTarget:""};
-let selDate=new Date();selDate.setHours(0,0,0,0);
-
-const pad=n=>String(n).padStart(2,"0");
-const ds=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
-function parseDs(s){const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d);}
-const todayStr=()=>{const d=new Date();return ds(d);};
-
-function saveTodo(){try{localStorage.setItem(TODO_KEY,JSON.stringify(todo));}catch(e){}}
-function normTodo(d){
-  const o={todos:[],goals:[],gpaTarget:""};
-  if(!d)return o;
-  if(Array.isArray(d.todos))d.todos.forEach(t=>{
-    if(t&&t.text&&/^\d{4}-\d{2}-\d{2}$/.test(t.date||""))o.todos.push({id:t.id||uid(),text:String(t.text),date:t.date,done:!!t.done,star:!!t.star});});
-  if(Array.isArray(d.goals))d.goals.forEach(g=>{
-    if(g&&g.title)o.goals.push({id:g.id||uid(),title:String(g.title),deadline:g.deadline||"",progress:Math.max(0,Math.min(100,+g.progress||0)),done:!!g.done});});
-  o.gpaTarget=d.gpaTarget||"";
-  return o;
-}
-function loadTodo(){
-  try{todo=normTodo(JSON.parse(localStorage.getItem(TODO_KEY)||"null"));}catch(e){todo=normTodo(null);}
-}
-
-function shiftDay(n){selDate.setDate(selDate.getDate()+n);renderTodo();}
-function goToday(){selDate=new Date();selDate.setHours(0,0,0,0);renderTodo();}
-
-function streakCount(){
-  let n=0;const d=new Date();d.setHours(0,0,0,0);
-  for(let i=0;i<365;i++){
-    const key=ds(d),list=todo.todos.filter(t=>t.date===key);
-    const allDone=list.length>0&&list.every(t=>t.done);
-    if(i===0&&!allDone){d.setDate(d.getDate()-1);continue;}
-    if(allDone){n++;d.setDate(d.getDate()-1);}else break;
-  }
-  return n;
-}
-
-function updateGpaTargetText(){
-  const el=$("gpaTargetText");if(!el)return;
-  const tgt=parseFloat(todo.gpaTarget),cum=cumStats();
-  if(isNaN(tgt)){el.innerHTML="<small>設定目標後,GPA 趨勢圖會畫出橙色目標線。</small>";return;}
-  if(cum.gpa===null){el.innerHTML=`<small>目標 ${tgt.toFixed(2)}。輸入成績後會顯示差距。</small>`;return;}
-  const diff=tgt-cum.gpa;
-  el.innerHTML=diff<=0
-    ?`<span class="ok">目前 ${cum.gpa.toFixed(2)},已達目標 ${tgt.toFixed(2)} 🎉</span>`
-    :`<span>目前 ${cum.gpa.toFixed(2)},距離目標 ${tgt.toFixed(2)} 仲差 <b>${diff.toFixed(2)}</b></span>`;
-}
-
-function renderTodo(){
-  const key=ds(selDate),isToday=key===todayStr();
-  $("todoDate").textContent=`${selDate.getMonth()+1}月${selDate.getDate()}日 ${DAYS[(selDate.getDay()+6)%7]}${isToday?"(今日)":""}`;
-
-  const list=todo.todos.filter(t=>t.date===key).sort((a,b)=>(a.done-b.done)||(b.star-a.star));
-  const done=list.filter(t=>t.done).length;
-  const pct=list.length?Math.round(done/list.length*100):0;
-  $("todoProgText").innerHTML=list.length?`<small>已完成 ${done} / ${list.length}(${pct}%)</small>`:"<small>呢日未有事項</small>";
-  $("todoBar").style.width=pct+"%";
-  const sk=streakCount();
-  $("streakText").innerHTML=sk>0?`<small>🔥 連續 ${sk} 日完成所有事項</small>`:"<small>當日事項全部完成就會累積連續日數</small>";
-
-  const evs=dayEvents((selDate.getDay()+6)%7);
-  $("todoTT").innerHTML=evs.length
-    ?evs.map(e=>`<div class="chip" style="border-left-color:${e.color}"><b>${e.start}-${e.end}</b> ${esc(e.title)}${e.place?" 📍"+esc(e.place):""}</div>`).join("")
-    :"<small>呢日冇行程</small>";
-
-  const box=$("todoList");box.innerHTML="";
-  list.forEach(t=>{
-    const r=document.createElement("div");r.className="todo"+(t.done?" done":"");
-    const ck=document.createElement("input");ck.type="checkbox";ck.checked=t.done;
-    ck.onchange=()=>{t.done=ck.checked;saveTodo();renderTodo();};
-    const tx=document.createElement("span");tx.className="tx";tx.textContent=t.text;
-    const st=document.createElement("button");st.className="star"+(t.star?" on":"");st.textContent="★";
-    st.onclick=()=>{t.star=!t.star;saveTodo();renderTodo();};
-    const d=document.createElement("button");d.className="del";d.textContent="✕";
-    d.onclick=()=>{todo.todos=todo.todos.filter(x=>x.id!==t.id);saveTodo();renderTodo();};
-    r.append(ck,tx,st,d);box.appendChild(r);
-  });
-
-  const gb=$("goalList");gb.innerHTML="";
-  if(!todo.goals.length)gb.innerHTML="<small>未有目標,喺下面新增。</small>";
-  todo.goals.forEach(g=>{
-    const el=document.createElement("div");el.className="goal"+(g.done?" done":"");
-    let dl="";
-    if(g.deadline){
-      const days=Math.round((parseDs(g.deadline)-parseDs(todayStr()))/86400000);
-      dl=g.done?`期限 ${g.deadline}`:days<0?`<span class="bad">已逾期 ${-days} 日(${g.deadline})</span>`
-        :days===0?`<span class="bad">今日到期</span>`:`期限 ${g.deadline}(尚餘 ${days} 日)`;
-    }
-    el.innerHTML=`<div class="gt"><input type="checkbox" ${g.done?"checked":""}><b>${esc(g.title)}</b></div>
-      <div style="font-size:13px;color:#555;margin:4px 0">${dl} ・ 進度 ${g.progress}%</div>
-      <input type="range" min="0" max="100" step="5" value="${g.progress}">
-      <div class="bar"><div style="width:${g.progress}%"></div></div>`;
-    const ck=el.querySelector("input[type=checkbox]"),rg=el.querySelector("input[type=range]");
-    ck.onchange=()=>{g.done=ck.checked;if(g.done)g.progress=100;saveTodo();renderTodo();};
-    rg.onchange=()=>{g.progress=+rg.value;g.done=g.progress>=100;saveTodo();renderTodo();};
-    const d=document.createElement("button");d.className="del";d.textContent="刪除";
-    d.onclick=()=>{if(confirm("刪除目標「"+g.title+"」?")){todo.goals=todo.goals.filter(x=>x.id!==g.id);saveTodo();renderTodo();}};
-    el.appendChild(d);gb.appendChild(el);
-  });
-
-  $("gpaTarget").value=todo.gpaTarget;
-  updateGpaTargetText();
-}
-
-function addTodo(){
-  const v=$("todoInput").value.trim();if(!v)return;
-  todo.todos.push({id:uid(),text:v,date:ds(selDate),done:false,star:false});
-  $("todoInput").value="";saveTodo();renderTodo();
-}
-function carryOver(){
-  const t=todayStr();let n=0;
-  todo.todos.forEach(x=>{if(!x.done&&x.date<t){x.date=t;n++;}});
-  if(n){saveTodo();goToday();alert("已將 "+n+" 項未完成事項移到今日");}
-  else alert("冇過往未完成事項");
-}
-function clearDone(){
-  const key=ds(selDate);
-  todo.todos=todo.todos.filter(t=>!(t.date===key&&t.done));
-  saveTodo();renderTodo();
-}
-function addGoal(){
-  const v=$("goalInput").value.trim();if(!v)return;
-  todo.goals.push({id:uid(),title:v,deadline:$("goalDate").value||"",progress:0,done:false});
-  $("goalInput").value="";$("goalDate").value="";saveTodo();renderTodo();
-}
-$("gpaTarget").addEventListener("input",()=>{todo.gpaTarget=$("gpaTarget").value;saveTodo();updateGpaTargetText();drawChart();});
-
-function exportTodo(){
-  const blob=new Blob([JSON.stringify(todo,null,2)],{type:"application/json"});
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="todo-goals.json";a.click();
-  URL.revokeObjectURL(a.href);
-}
-function importTodo(e){
-  const f=e.target.files[0];if(!f)return;
-  const rd=new FileReader();
-  rd.onload=()=>{try{todo=normTodo(JSON.parse(rd.result));saveTodo();renderTodo();drawChart();}catch(err){alert("檔案格式不正確");}};
-  rd.readAsText(f);e.target.value="";
-}
-function clearTodo(){
-  if(!confirm("確定清除全部事項同目標?"))return;
-  todo=normTodo(null);saveTodo();renderTodo();drawChart();
-}
-
-/* ---------- 啟動 ---------- */
-loadTodo();
-load();render();refresh();
-loadTT();curDay=todayIdx;buildDayBar();resetForm();renderTT();
-renderTodo();
-try{const p=localStorage.getItem("eduhk_last_page");if(p==="tt"||p==="todo")showPage(p);}catch(e){}
-</script>
-</body>
-</html>
+  const b=document.createElement("button
