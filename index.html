@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EdUHK GPA & 時間表</title>
+<title>EdUHK GPA、時間表 & 每日事項</title>
 <style>
   body{font-family:-apple-system,"Noto Sans TC",sans-serif;background:#f3f6f4;margin:0;padding:16px;color:#222}
   .wrap{max-width:760px;margin:auto}
@@ -31,8 +31,8 @@
   #saveStatus{font-size:13px;color:#080;height:16px}
   .chk{display:flex;align-items:center;gap:6px;margin:8px 0}
 
-  .tabs{display:flex;gap:8px;margin-bottom:12px}
-  .tabs button{flex:1;background:#ddd;color:#333;margin:0}
+  .tabs{display:flex;gap:6px;margin-bottom:12px}
+  .tabs button{flex:1;background:#ddd;color:#333;margin:0;padding:10px 4px;font-size:15px}
   .tabs button.active{background:#006633;color:#fff}
   .page{display:none}.page.active{display:block}
 
@@ -60,15 +60,38 @@
   .ocrrow input[type=text],.ocrrow input[type=time],.ocrrow select{padding:6px;font-size:15px;border:1px solid #ccc;border-radius:6px;min-width:0}
   .ocrrow .tt{flex:1 1 140px}
   pre{white-space:pre-wrap;font-size:12px;background:#f4f4f4;padding:8px;border-radius:6px}
+
+  #gpaChart{width:100%;display:block}
+  .datebar{display:flex;gap:6px;align-items:center;margin-bottom:10px}
+  .datebar .dt{flex:1;text-align:center;font-weight:700;font-size:17px}
+  .datebar button{margin:0;padding:8px 12px}
+  .bar{height:12px;background:#e3e8e5;border-radius:6px;overflow:hidden;margin:6px 0}
+  .bar>div{height:100%;background:#006633;transition:width .25s}
+  .todo{display:flex;align-items:center;gap:8px;padding:8px;border-bottom:1px solid #eee}
+  .todo input[type=checkbox]{width:20px;height:20px;flex:none}
+  .todo .tx{flex:1;word-break:break-word}
+  .todo.done .tx{text-decoration:line-through;color:#999}
+  .star{background:none;color:#ccc;padding:4px 6px;margin:0;font-size:20px}
+  .star.on{color:#f2a900}
+  .todo .del{padding:4px 9px;margin:0}
+  .goal{border:1px solid #ddd;border-radius:10px;padding:10px;margin-bottom:10px;background:#fafafa}
+  .goal .gt{display:flex;gap:8px;align-items:center}
+  .goal .gt b{flex:1;word-break:break-word}
+  .goal.done b{text-decoration:line-through;color:#999}
+  .goal input[type=range]{width:100%}
+  .addrow{display:flex;gap:6px;margin-top:10px}
+  .addrow input{flex:1;padding:8px;font-size:16px;border:1px solid #ccc;border-radius:8px;min-width:0}
+  .addrow button{margin:0}
 </style>
 </head>
 <body>
 <div class="wrap">
-<h1>EdUHK GPA &amp; 時間表</h1>
+<h1>EdUHK GPA、時間表 &amp; 每日事項</h1>
 
 <div class="tabs">
-  <button id="tabGpa" class="active" onclick="showPage('gpa')">GPA 計算器</button>
-  <button id="tabTt" onclick="showPage('tt')">每週時間表</button>
+  <button id="tabGpa" class="active" onclick="showPage('gpa')">GPA</button>
+  <button id="tabTt" onclick="showPage('tt')">時間表</button>
+  <button id="tabTodo" onclick="showPage('todo')">每日事項</button>
 </div>
 
 <!-- ========== 頁面 1:GPA ========== -->
@@ -79,6 +102,12 @@
   <h2>累積 GPA(Cumulative)</h2>
   <div class="result" id="cumResult">—</div>
   <table id="semTable"></table>
+</div>
+
+<div class="card">
+  <h2>📈 GPA 趨勢圖</h2>
+  <canvas id="gpaChart" height="260"></canvas>
+  <small id="chartNote"></small>
 </div>
 
 <div id="semesters"></div>
@@ -180,6 +209,61 @@
     <br><small>行程自動儲存喺呢部裝置嘅瀏覽器,同 GPA 資料分開。</small>
   </div>
 </div>
+
+<!-- ========== 頁面 3:每日事項 ========== -->
+<div id="pageTodo" class="page">
+  <div class="card">
+    <div class="datebar">
+      <button class="sec" onclick="shiftDay(-1)">◀</button>
+      <div class="dt" id="todoDate">—</div>
+      <button class="sec" onclick="shiftDay(1)">▶</button>
+      <button class="green" onclick="goToday()">今日</button>
+    </div>
+    <div id="todoProgText"><small>—</small></div>
+    <div class="bar"><div id="todoBar" style="width:0%"></div></div>
+    <div id="streakText"><small></small></div>
+  </div>
+
+  <div class="card">
+    <h2>📅 當日時間表</h2>
+    <div id="todoTT"></div>
+  </div>
+
+  <div class="card">
+    <h2>✅ 每日要做事項</h2>
+    <div id="todoList"></div>
+    <div class="addrow">
+      <input id="todoInput" placeholder="新增事項,例如:交 EDUC 功課" onkeydown="if(event.key==='Enter')addTodo()">
+      <button class="green" onclick="addTodo()">新增</button>
+    </div>
+    <br>
+    <button class="sec" onclick="carryOver()">將過往未完成事項移到今日</button>
+    <button class="sec" onclick="clearDone()">清除當日已完成</button>
+    <br><small>★ 標記重要事項,重要事項會排喺最前。</small>
+  </div>
+
+  <div class="card">
+    <h2>🎯 目標</h2>
+    <label>目標累積 GPA(會顯示喺 GPA 趨勢圖)</label>
+    <input id="gpaTarget" class="full" type="number" step="0.01" min="0" max="4.33" placeholder="例如 3.40">
+    <div id="gpaTargetText" style="margin:6px 0 14px"><small></small></div>
+    <div id="goalList"></div>
+    <div class="addrow">
+      <input id="goalInput" placeholder="新增目標,例如:完成教育實習報告">
+      <input id="goalDate" type="date" style="max-width:150px">
+      <button class="green" onclick="addGoal()">新增</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>每日事項資料</h2>
+    <button class="sec" onclick="exportTodo()">匯出 JSON</button>
+    <button class="sec" onclick="document.getElementById('todoImport').click()">匯入 JSON</button>
+    <button class="del" onclick="clearTodo()">清除全部事項同目標</button>
+    <input type="file" id="todoImport" accept=".json" style="display:none" onchange="importTodo(event)">
+    <br><small>事項同目標自動儲存喺呢部裝置嘅瀏覽器,同其他資料分開。</small>
+  </div>
+</div>
 </div>
 
 <script>
@@ -190,10 +274,14 @@ function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;","
 function showPage(p){
   $("pageGpa").classList.toggle("active",p==="gpa");
   $("pageTt").classList.toggle("active",p==="tt");
+  $("pageTodo").classList.toggle("active",p==="todo");
   $("tabGpa").classList.toggle("active",p==="gpa");
   $("tabTt").classList.toggle("active",p==="tt");
+  $("tabTodo").classList.toggle("active",p==="todo");
   try{localStorage.setItem("eduhk_last_page",p);}catch(e){}
   window.scrollTo(0,0);
+  if(p==="gpa")drawChart();
+  if(p==="todo")renderTodo();
 }
 
 /* =====================================================
@@ -289,6 +377,8 @@ function refresh(){
     state.curGPA=cum.gpa.toFixed(2);state.curCred=String(cum.cr);
     $("curGPA").value=state.curGPA;$("curCred").value=state.curCred;
   }
+  drawChart();
+  if(typeof updateGpaTargetText==="function")updateGpaTargetText();
 }
 
 function addSem(){state.sems.push(newSem(state.sems.length+1));render();refresh();save();}
@@ -353,6 +443,69 @@ function importData(e){
   rd.onload=()=>{try{state=normalize(JSON.parse(rd.result));render();refresh();save();}catch(err){alert("檔案格式不正確");}};
   rd.readAsText(f);e.target.value="";
 }
+
+/* ---------- GPA 趨勢圖 ---------- */
+function drawChart(){
+  const cv=$("gpaChart");if(!cv)return;
+  const W=cv.parentElement.clientWidth-0;
+  if(!W)return;
+  const H=260,dpr=window.devicePixelRatio||1;
+  cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+"px";
+  const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,W,H);
+  const pts=[];let ps=0,pc=0;
+  state.sems.forEach(s=>{
+    const t=semStats(s);ps+=t.pts;pc+=t.cr;
+    if(t.gpa!==null)pts.push({name:s.name,sem:t.gpa,cum:ps/pc});
+  });
+  const tgt=parseFloat(todo&&todo.gpaTarget);
+  const note=$("chartNote");
+  if(!pts.length){
+    ctx.fillStyle="#888";ctx.font="14px sans-serif";ctx.textAlign="center";
+    ctx.fillText("輸入成績後會顯示趨勢圖",W/2,H/2);note.textContent="";return;
+  }
+  const vals=pts.flatMap(p=>[p.sem,p.cum]).concat([3.40]);
+  if(!isNaN(tgt))vals.push(tgt);
+  let hi=Math.ceil((Math.max(...vals)+0.05)*2)/2;
+  let lo=Math.max(0,Math.floor((Math.min(...vals)-0.05)*2)/2);
+  if(hi-lo<1)hi=lo+1;
+  const L=38,R=12,T=24,B=40;
+  const X=i=>pts.length===1?(L+(W-L-R)/2):L+(W-L-R)*i/(pts.length-1);
+  const Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+  ctx.font="11px sans-serif";ctx.textAlign="right";ctx.textBaseline="middle";
+  for(let v=lo;v<=hi+1e-9;v+=0.5){
+    ctx.strokeStyle="#e5e5e5";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(W-R,Y(v));ctx.stroke();
+    ctx.fillStyle="#666";ctx.fillText(v.toFixed(1),L-5,Y(v));
+  }
+  function refLine(v,color,label){
+    ctx.save();ctx.setLineDash([6,4]);ctx.strokeStyle=color;ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(W-R,Y(v));ctx.stroke();ctx.restore();
+    ctx.fillStyle=color;ctx.textAlign="left";ctx.textBaseline="bottom";ctx.fillText(label,L+4,Y(v)-2);
+  }
+  refLine(3.40,"#1e6fd9","First / Distinction 3.40");
+  if(!isNaN(tgt))refLine(tgt,"#f26b1d","目標 "+tgt.toFixed(2));
+  function series(key,color,width,labels){
+    ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();
+    pts.forEach((p,i)=>{i?ctx.lineTo(X(i),Y(p[key])):ctx.moveTo(X(i),Y(p[key]));});ctx.stroke();
+    pts.forEach((p,i)=>{
+      ctx.fillStyle=color;ctx.beginPath();ctx.arc(X(i),Y(p[key]),4,0,7);ctx.fill();
+      if(labels){ctx.fillStyle="#222";ctx.textAlign="center";ctx.textBaseline="bottom";ctx.fillText(p[key].toFixed(2),X(i),Y(p[key])-7);}
+    });
+  }
+  series("sem","#8aa4c8",2,false);
+  series("cum","#006633",3,true);
+  ctx.fillStyle="#555";ctx.textAlign="center";ctx.textBaseline="top";
+  pts.forEach((p,i)=>{
+    const n=p.name.length>9?p.name.slice(0,8)+"…":p.name;
+    ctx.fillText(n,X(i),H-B+8);
+  });
+  ctx.textAlign="left";ctx.textBaseline="middle";
+  ctx.fillStyle="#006633";ctx.fillRect(W-170,8,14,4);ctx.fillStyle="#333";ctx.fillText("累積",W-152,10);
+  ctx.fillStyle="#8aa4c8";ctx.fillRect(W-110,8,14,4);ctx.fillStyle="#333";ctx.fillText("學期",W-92,10);
+  const last=pts[pts.length-1],prev=pts[pts.length-2];
+  note.textContent=prev?`最新學期 GPA ${last.sem.toFixed(2)},較上一學期${last.sem>=prev.sem?"上升":"下跌"} ${Math.abs(last.sem-prev.sem).toFixed(2)}。`:"";
+}
+window.addEventListener("resize",drawChart);
 
 /* =====================================================
    時間表部分(星期一 = 0 … 星期日 = 6)
@@ -669,10 +822,159 @@ function importOcr(){
   $("ocrStatus").textContent=n?`已匯入 ${n} 個行程${bad?`,另有 ${bad} 個因資料不完整被略過`:""}。`:"冇可以匯入嘅行程,請檢查名稱同時間。";
 }
 
+/* =====================================================
+   ✅ 每日事項 & 🎯 目標
+   ===================================================== */
+const TODO_KEY="eduhk_todo_v1";
+let todo={todos:[],goals:[],gpaTarget:""};
+let selDate=new Date();selDate.setHours(0,0,0,0);
+
+const pad=n=>String(n).padStart(2,"0");
+const ds=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+function parseDs(s){const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d);}
+const todayStr=()=>{const d=new Date();return ds(d);};
+
+function saveTodo(){try{localStorage.setItem(TODO_KEY,JSON.stringify(todo));}catch(e){}}
+function normTodo(d){
+  const o={todos:[],goals:[],gpaTarget:""};
+  if(!d)return o;
+  if(Array.isArray(d.todos))d.todos.forEach(t=>{
+    if(t&&t.text&&/^\d{4}-\d{2}-\d{2}$/.test(t.date||""))o.todos.push({id:t.id||uid(),text:String(t.text),date:t.date,done:!!t.done,star:!!t.star});});
+  if(Array.isArray(d.goals))d.goals.forEach(g=>{
+    if(g&&g.title)o.goals.push({id:g.id||uid(),title:String(g.title),deadline:g.deadline||"",progress:Math.max(0,Math.min(100,+g.progress||0)),done:!!g.done});});
+  o.gpaTarget=d.gpaTarget||"";
+  return o;
+}
+function loadTodo(){
+  try{todo=normTodo(JSON.parse(localStorage.getItem(TODO_KEY)||"null"));}catch(e){todo=normTodo(null);}
+}
+
+function shiftDay(n){selDate.setDate(selDate.getDate()+n);renderTodo();}
+function goToday(){selDate=new Date();selDate.setHours(0,0,0,0);renderTodo();}
+
+function streakCount(){
+  let n=0;const d=new Date();d.setHours(0,0,0,0);
+  for(let i=0;i<365;i++){
+    const key=ds(d),list=todo.todos.filter(t=>t.date===key);
+    const allDone=list.length>0&&list.every(t=>t.done);
+    if(i===0&&!allDone){d.setDate(d.getDate()-1);continue;}
+    if(allDone){n++;d.setDate(d.getDate()-1);}else break;
+  }
+  return n;
+}
+
+function updateGpaTargetText(){
+  const el=$("gpaTargetText");if(!el)return;
+  const tgt=parseFloat(todo.gpaTarget),cum=cumStats();
+  if(isNaN(tgt)){el.innerHTML="<small>設定目標後,GPA 趨勢圖會畫出橙色目標線。</small>";return;}
+  if(cum.gpa===null){el.innerHTML=`<small>目標 ${tgt.toFixed(2)}。輸入成績後會顯示差距。</small>`;return;}
+  const diff=tgt-cum.gpa;
+  el.innerHTML=diff<=0
+    ?`<span class="ok">目前 ${cum.gpa.toFixed(2)},已達目標 ${tgt.toFixed(2)} 🎉</span>`
+    :`<span>目前 ${cum.gpa.toFixed(2)},距離目標 ${tgt.toFixed(2)} 仲差 <b>${diff.toFixed(2)}</b></span>`;
+}
+
+function renderTodo(){
+  const key=ds(selDate),isToday=key===todayStr();
+  $("todoDate").textContent=`${selDate.getMonth()+1}月${selDate.getDate()}日 ${DAYS[(selDate.getDay()+6)%7]}${isToday?"(今日)":""}`;
+
+  const list=todo.todos.filter(t=>t.date===key).sort((a,b)=>(a.done-b.done)||(b.star-a.star));
+  const done=list.filter(t=>t.done).length;
+  const pct=list.length?Math.round(done/list.length*100):0;
+  $("todoProgText").innerHTML=list.length?`<small>已完成 ${done} / ${list.length}(${pct}%)</small>`:"<small>呢日未有事項</small>";
+  $("todoBar").style.width=pct+"%";
+  const sk=streakCount();
+  $("streakText").innerHTML=sk>0?`<small>🔥 連續 ${sk} 日完成所有事項</small>`:"<small>當日事項全部完成就會累積連續日數</small>";
+
+  const evs=dayEvents((selDate.getDay()+6)%7);
+  $("todoTT").innerHTML=evs.length
+    ?evs.map(e=>`<div class="chip" style="border-left-color:${e.color}"><b>${e.start}-${e.end}</b> ${esc(e.title)}${e.place?" 📍"+esc(e.place):""}</div>`).join("")
+    :"<small>呢日冇行程</small>";
+
+  const box=$("todoList");box.innerHTML="";
+  list.forEach(t=>{
+    const r=document.createElement("div");r.className="todo"+(t.done?" done":"");
+    const ck=document.createElement("input");ck.type="checkbox";ck.checked=t.done;
+    ck.onchange=()=>{t.done=ck.checked;saveTodo();renderTodo();};
+    const tx=document.createElement("span");tx.className="tx";tx.textContent=t.text;
+    const st=document.createElement("button");st.className="star"+(t.star?" on":"");st.textContent="★";
+    st.onclick=()=>{t.star=!t.star;saveTodo();renderTodo();};
+    const d=document.createElement("button");d.className="del";d.textContent="✕";
+    d.onclick=()=>{todo.todos=todo.todos.filter(x=>x.id!==t.id);saveTodo();renderTodo();};
+    r.append(ck,tx,st,d);box.appendChild(r);
+  });
+
+  const gb=$("goalList");gb.innerHTML="";
+  if(!todo.goals.length)gb.innerHTML="<small>未有目標,喺下面新增。</small>";
+  todo.goals.forEach(g=>{
+    const el=document.createElement("div");el.className="goal"+(g.done?" done":"");
+    let dl="";
+    if(g.deadline){
+      const days=Math.round((parseDs(g.deadline)-parseDs(todayStr()))/86400000);
+      dl=g.done?`期限 ${g.deadline}`:days<0?`<span class="bad">已逾期 ${-days} 日(${g.deadline})</span>`
+        :days===0?`<span class="bad">今日到期</span>`:`期限 ${g.deadline}(尚餘 ${days} 日)`;
+    }
+    el.innerHTML=`<div class="gt"><input type="checkbox" ${g.done?"checked":""}><b>${esc(g.title)}</b></div>
+      <div style="font-size:13px;color:#555;margin:4px 0">${dl} ・ 進度 ${g.progress}%</div>
+      <input type="range" min="0" max="100" step="5" value="${g.progress}">
+      <div class="bar"><div style="width:${g.progress}%"></div></div>`;
+    const ck=el.querySelector("input[type=checkbox]"),rg=el.querySelector("input[type=range]");
+    ck.onchange=()=>{g.done=ck.checked;if(g.done)g.progress=100;saveTodo();renderTodo();};
+    rg.onchange=()=>{g.progress=+rg.value;g.done=g.progress>=100;saveTodo();renderTodo();};
+    const d=document.createElement("button");d.className="del";d.textContent="刪除";
+    d.onclick=()=>{if(confirm("刪除目標「"+g.title+"」?")){todo.goals=todo.goals.filter(x=>x.id!==g.id);saveTodo();renderTodo();}};
+    el.appendChild(d);gb.appendChild(el);
+  });
+
+  $("gpaTarget").value=todo.gpaTarget;
+  updateGpaTargetText();
+}
+
+function addTodo(){
+  const v=$("todoInput").value.trim();if(!v)return;
+  todo.todos.push({id:uid(),text:v,date:ds(selDate),done:false,star:false});
+  $("todoInput").value="";saveTodo();renderTodo();
+}
+function carryOver(){
+  const t=todayStr();let n=0;
+  todo.todos.forEach(x=>{if(!x.done&&x.date<t){x.date=t;n++;}});
+  if(n){saveTodo();goToday();alert("已將 "+n+" 項未完成事項移到今日");}
+  else alert("冇過往未完成事項");
+}
+function clearDone(){
+  const key=ds(selDate);
+  todo.todos=todo.todos.filter(t=>!(t.date===key&&t.done));
+  saveTodo();renderTodo();
+}
+function addGoal(){
+  const v=$("goalInput").value.trim();if(!v)return;
+  todo.goals.push({id:uid(),title:v,deadline:$("goalDate").value||"",progress:0,done:false});
+  $("goalInput").value="";$("goalDate").value="";saveTodo();renderTodo();
+}
+$("gpaTarget").addEventListener("input",()=>{todo.gpaTarget=$("gpaTarget").value;saveTodo();updateGpaTargetText();drawChart();});
+
+function exportTodo(){
+  const blob=new Blob([JSON.stringify(todo,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="todo-goals.json";a.click();
+  URL.revokeObjectURL(a.href);
+}
+function importTodo(e){
+  const f=e.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{try{todo=normTodo(JSON.parse(rd.result));saveTodo();renderTodo();drawChart();}catch(err){alert("檔案格式不正確");}};
+  rd.readAsText(f);e.target.value="";
+}
+function clearTodo(){
+  if(!confirm("確定清除全部事項同目標?"))return;
+  todo=normTodo(null);saveTodo();renderTodo();drawChart();
+}
+
 /* ---------- 啟動 ---------- */
+loadTodo();
 load();render();refresh();
 loadTT();curDay=todayIdx;buildDayBar();resetForm();renderTT();
-try{const p=localStorage.getItem("eduhk_last_page");if(p==="tt")showPage("tt");}catch(e){}
+renderTodo();
+try{const p=localStorage.getItem("eduhk_last_page");if(p==="tt"||p==="todo")showPage(p);}catch(e){}
 </script>
 </body>
 </html>
