@@ -86,6 +86,10 @@
 <div class="wrap">
 <h1>EdUHK GPA、時間表 &amp; 每日事項</h1>
 
+<div id="jsWarn" style="background:#fff3cd;border:2px solid #f2a900;padding:12px;border-radius:10px;margin-bottom:12px;font-size:15px">
+⚠ 如果你仍然睇到呢個黃色提示,代表呢個頁面嘅 JavaScript 冇執行(例如喺 iPhone「檔案」App 預覽入面打開),所有掣都會冇反應。請改用 Safari 網址連結、Documents by Readdle App,或者放上網站(例如 Netlify Drop)再打開。
+</div>
+
 <div class="tabs">
   <button id="tabGpa" class="active" onclick="showPage('gpa')">GPA</button>
   <button id="tabTt" onclick="showPage('tt')">時間表</button>
@@ -197,11 +201,4 @@
   </div>
   <div class="card">
     <h2>本週總覽</h2>
-    <div class="week" id="weekView"></div>
-  </div>
-  <div class="card">
-    <h2>時間表資料</h2>
-    <button class="sec" onclick="exportTT()">匯出 JSON</button>
-    <button class="sec" onclick="document.getElementById('ttImport').click()">匯入 JSON</button>
-    <button class="del" onclick="clearTT()">清除全部行程</button>
-    
+    <div class="week" id="
