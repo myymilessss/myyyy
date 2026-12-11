@@ -2,220 +2,772 @@
 <html lang="zh-HK">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>EdUHK GPA、時間表 & 每日事項</title>
 <style>
-  body{font-family:-apple-system,"Noto Sans TC",sans-serif;background:#f3f6f4;margin:0;padding:16px;color:#222}
-  .wrap{max-width:760px;margin:auto}
-  h1{color:#006633;font-size:22px}
-  .card{background:#fff;border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 2px 6px #0001}
-  h2{margin-top:0;color:#006633;font-size:18px}
-  .semhead{display:flex;gap:8px;align-items:center;margin-bottom:10px}
-  .semhead input{flex:1;font-size:17px;font-weight:600;padding:8px;border:1px solid #ccc;border-radius:8px;min-width:0}
-  .row{display:flex;gap:8px;margin-bottom:8px}
-  .row input,.row select{flex:1;padding:8px;font-size:16px;border:1px solid #ccc;border-radius:8px;min-width:0}
-  button{background:#f26b1d;color:#fff;border:0;border-radius:8px;padding:10px 14px;font-size:16px;cursor:pointer;margin:0 6px 6px 0}
-  button:disabled{opacity:.5;cursor:not-allowed}
-  button.sec{background:#888}
-  button.green{background:#006633}
-  button.del{background:#c33;padding:8px 10px}
-  .semsum{background:#eef6f0;border-radius:8px;padding:8px 10px;font-weight:600;margin-top:4px}
-  .result{margin-top:12px;font-size:18px;font-weight:600}
-  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
-  td,th{border-bottom:1px solid #ddd;padding:6px;text-align:center}
-  th{background:#e6e6e6}
-  label{display:block;margin:8px 0 4px;font-size:14px;color:#555}
-  .full{width:100%;padding:8px;font-size:16px;box-sizing:border-box}
-  .ok{color:#080}.bad{color:#c00}
-  small{color:#666}
-  #saveStatus{font-size:13px;color:#080;height:16px}
-  .chk{display:flex;align-items:center;gap:6px;margin:8px 0}
-
-  .tabs{display:flex;gap:6px;margin-bottom:12px}
-  .tabs button{flex:1;background:#ddd;color:#333;margin:0;padding:10px 4px;font-size:15px}
-  .tabs button.active{background:#006633;color:#fff}
-  .page{display:none}.page.active{display:block}
-
-  .days{display:flex;gap:4px;margin-bottom:12px}
-  .days button{flex:1;padding:10px 0;margin:0;background:#e3e8e5;color:#333;font-size:15px;position:relative}
-  .days button.active{background:#006633;color:#fff}
-  .days button.today::after{content:"";position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:#f26b1d}
-  .ev{display:flex;gap:10px;border-left:6px solid #006633;background:#f8faf9;border-radius:8px;padding:10px;margin-bottom:8px}
-  .ev .time{min-width:96px;font-weight:600}
-  .ev .info{flex:1;min-width:0}
-  .ev .t{font-weight:600}
-  .ev .m{font-size:13px;color:#555;word-break:break-word}
-  .ev .act button{padding:6px 9px;font-size:14px;margin:0 0 4px 0;display:block}
-  .conflict{outline:2px solid #c33}
-  .warn{color:#c33;font-size:13px;font-weight:600}
-  .daychk{display:flex;flex-wrap:wrap;gap:8px}
-  .daychk label{display:flex;align-items:center;gap:4px;margin:0;font-size:15px;color:#222}
-  .week{overflow-x:auto}
-  .week table{min-width:640px;table-layout:fixed}
-  .week td{vertical-align:top;text-align:left;border:1px solid #e3e3e3;padding:4px;font-size:12px}
-  .chip{border-left:4px solid #006633;background:#f2f6f4;border-radius:4px;padding:3px 4px;margin-bottom:4px;word-break:break-word}
-  .tdy{background:#fff4ec}
-
-  .ocrrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid #ddd;border-radius:8px;padding:8px;margin-bottom:8px;background:#fafafa}
-  .ocrrow input[type=text],.ocrrow input[type=time],.ocrrow select{padding:6px;font-size:15px;border:1px solid #ccc;border-radius:6px;min-width:0}
-  .ocrrow .tt{flex:1 1 140px}
-  .ocrrow input[type=color]{width:36px;height:34px;padding:0;border:1px solid #ccc;border-radius:6px;background:#fff}
-  .ocrrow .wn{flex:1 1 100%;color:#c33;font-size:13px;font-weight:600}
-  pre{white-space:pre-wrap;font-size:12px;background:#f4f4f4;padding:8px;border-radius:6px}
-
-  #gpaChart{width:100%;display:block}
-  .datebar{display:flex;gap:6px;align-items:center;margin-bottom:10px}
-  .datebar .dt{flex:1;text-align:center;font-weight:700;font-size:17px}
-  .datebar button{margin:0;padding:8px 12px}
-  .bar{height:12px;background:#e3e8e5;border-radius:6px;overflow:hidden;margin:6px 0}
-  .bar>div{height:100%;background:#006633;transition:width .25s}
-  .todo{display:flex;align-items:center;gap:8px;padding:8px;border-bottom:1px solid #eee}
-  .todo input[type=checkbox]{width:20px;height:20px;flex:none}
-  .todo .tx{flex:1;word-break:break-word}
-  .todo.done .tx{text-decoration:line-through;color:#999}
-  .star{background:none;color:#ccc;padding:4px 6px;margin:0;font-size:20px}
-  .star.on{color:#f2a900}
-  .todo .del{padding:4px 9px;margin:0}
-  .goal{border:1px solid #ddd;border-radius:10px;padding:10px;margin-bottom:10px;background:#fafafa}
-  .goal .gt{display:flex;gap:8px;align-items:center}
-  .goal .gt b{flex:1;word-break:break-word}
-  .goal.done b{text-decoration:line-through;color:#999}
-  .goal input[type=range]{width:100%}
-  .addrow{display:flex;gap:6px;margin-top:10px}
-  .addrow input{flex:1;padding:8px;font-size:16px;border:1px solid #ccc;border-radius:8px;min-width:0}
-  .addrow button{margin:0}
+*{box-sizing:border-box}
+body{font-family:-apple-system,"Noto Sans TC",sans-serif;background:#f3f6f4;margin:0;padding:16px;color:#222}
+.wrap{max-width:760px;margin:auto}
+h1{color:#063;font-size:22px}h2{margin:0 0 8px;color:#063;font-size:18px}
+.card{background:#fff;border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 2px 6px #0001}
+.row,.addrow{display:flex;gap:6px;margin-bottom:8px;align-items:center;flex-wrap:wrap}
+input,select{padding:8px;font-size:16px;border:1px solid #ccc;border-radius:8px;min-width:0;max-width:100%}
+.row input,.row select,.addrow input{flex:1}
+.full{width:100%;margin-bottom:6px}
+button{background:#f26b1d;color:#fff;border:0;border-radius:8px;padding:10px 14px;font-size:16px;margin:0 6px 6px 0;cursor:pointer}
+button:disabled{opacity:.5}
+.sec{background:#888}.green{background:#063}.del{background:#c33;padding:8px 10px}
+label{display:block;margin:6px 0 3px;font-size:14px;color:#555}
+small{color:#666}.ok{color:#080}.bad{color:#c00}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:15px}
+td,th{border-bottom:1px solid #ddd;padding:6px;text-align:center}th{background:#e6e6e6}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{flex:1;margin:0;background:#ddd;color:#333;padding:10px 4px;font-size:15px}
+.tabs button.active{background:#063;color:#fff}
+.page{display:none}.page.active{display:block}
+.semhead{display:flex;gap:8px;margin-bottom:10px}
+.semhead input{flex:1;font-size:17px;font-weight:600}
+.semsum{background:#eef6f0;border-radius:8px;padding:8px 10px;font-weight:600}
+.result{font-size:18px;font-weight:600}
+.days{display:flex;gap:4px;margin-bottom:12px}
+.days button{flex:1;margin:0;padding:10px 0;background:#e3e8e5;color:#333;position:relative}
+.days button.active{background:#063;color:#fff}
+.days button.today::after{content:"";position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:#f26b1d}
+.ev{display:flex;gap:10px;border-left:6px solid #063;background:#f8faf9;border-radius:8px;padding:10px;margin-bottom:8px}
+.ev .time{min-width:90px;font-weight:600}.ev .info{flex:1;min-width:0;word-break:break-word}
+.ev .act button{display:block;padding:6px 9px;font-size:14px;margin:0 0 4px}
+.conflict{outline:2px solid #c33}.warn{color:#c33;font-size:13px;font-weight:600}
+.daychk{display:flex;flex-wrap:wrap;gap:8px}.daychk label{display:flex;align-items:center;gap:4px;margin:0;color:#222}
+.week{overflow-x:auto}.week table{min-width:640px;table-layout:fixed}
+.week td{vertical-align:top;text-align:left;border:1px solid #e3e3e3;padding:4px;font-size:12px}
+.chip{border-left:4px solid #063;background:#f2f6f4;border-radius:4px;padding:3px 4px;margin-bottom:4px;word-break:break-word}
+.tdy{background:#fff4ec}
+.ocrrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid #ddd;border-radius:8px;padding:8px;margin-bottom:8px;background:#fafafa}
+.ocrrow input[type=color]{width:36px;height:34px;padding:0}.ocrrow .tt{flex:1 1 140px}
+.ocrrow .wn{flex:1 1 100%;color:#c33;font-size:13px;font-weight:600}
+pre{white-space:pre-wrap;font-size:12px;background:#f4f4f4;padding:8px;border-radius:6px}
+canvas{width:100%;display:block}
+.datebar{display:flex;gap:6px;align-items:center;margin-bottom:10px}
+.datebar .dt{flex:1;text-align:center;font-weight:700;font-size:17px}.datebar button{margin:0}
+.bar{height:12px;background:#e3e8e5;border-radius:6px;overflow:hidden;margin:6px 0}
+.bar>div{height:100%;background:#063;transition:width .25s}
+.todo{display:flex;align-items:center;gap:8px;padding:8px;border-bottom:1px solid #eee}
+.todo input{width:20px;height:20px;flex:none}.todo .tx{flex:1;word-break:break-word}
+.todo.done .tx{text-decoration:line-through;color:#999}
+.star{background:none;color:#ccc;padding:4px 6px;margin:0;font-size:20px}.star.on{color:#f2a900}
+.todo .del{padding:4px 9px;margin:0}
+.goal{border:1px solid #ddd;border-radius:10px;padding:10px;margin-bottom:10px;background:#fafafa}
+.goal .gt{display:flex;gap:8px;align-items:center}.goal .gt b{flex:1;word-break:break-word}
+.goal.done b{text-decoration:line-through;color:#999}.goal input[type=range]{width:100%;padding:0}
+.hid{display:none}
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1>EdUHK GPA、時間表 &amp; 每日事項</h1>
-
+<div id="jsWarn" style="background:#fff3cd;border:2px solid #f2a900;padding:12px;border-radius:10px;margin-bottom:12px">
+⚠ 如果你仍然睇到呢個黃色提示,代表 JavaScript 冇執行,所有掣都唔會有反應。請用 Safari 網址、Documents by Readdle,或放上網站再打開,唔好喺「檔案」App 預覽或聊天視窗入面打開。
+</div>
 <div class="tabs">
-  <button id="tabGpa" class="active" onclick="showPage('gpa')">GPA</button>
-  <button id="tabTt" onclick="showPage('tt')">時間表</button>
-  <button id="tabTodo" onclick="showPage('todo')">每日事項</button>
+<button data-page="gpa" class="active">GPA</button>
+<button data-page="tt">時間表</button>
+<button data-page="todo">每日事項</button>
 </div>
 
-<!-- ========== 頁面 1:GPA ========== -->
-<div id="pageGpa" class="page active">
-<div id="saveStatus"></div>
-
-<div class="card">
-  <h2>累積 GPA(Cumulative)</h2>
-  <div class="result" id="cumResult">—</div>
-  <table id="semTable"></table>
-</div>
-
-<div class="card">
-  <h2>📈 GPA 趨勢圖</h2>
-  <canvas id="gpaChart" height="260"></canvas>
-  <small id="chartNote"></small>
-</div>
-
+<div id="page-gpa" class="page active">
+<small id="saveStatus"></small>
+<div class="card"><h2>累積 GPA</h2><div class="result" id="cumResult">—</div><table id="semTable"></table></div>
+<div class="card"><h2>📈 GPA 趨勢圖</h2><canvas id="gpaChart" height="260"></canvas><small id="chartNote"></small></div>
 <div id="semesters"></div>
-<button class="green" onclick="addSem()">+ 新增 Semester</button>
-<br><br>
-
+<button class="green" data-act="addSem">+ 新增 Semester</button><br><br>
 <div class="card">
-  <h2>Distinction / Honours Calculator</h2>
-  <div class="chk"><input type="checkbox" id="autoFill" checked><span>自動由學期紀錄帶入目前 GPA 同已完成學分</span></div>
-  <label>目前 GPA</label>
-  <input id="curGPA" class="full" type="number" step="0.01" min="0" max="4.33" placeholder="例如 3.35">
-  <label>已完成學分</label>
-  <input id="curCred" class="full" type="number" min="0" placeholder="例如 90">
-  <label>剩餘學分</label>
-  <input id="remCred" class="full" type="number" min="1" placeholder="例如 30">
-  <label>課程類型</label>
-  <select id="progType" class="full">
-    <option value="ug">Undergraduate Degree(Honours Classification)</option>
-    <option value="pg">Postgraduate Diploma / Sub-Degree</option>
-  </select>
-  <br><br>
-  <button onclick="calcTarget()">計算所需 GPA</button>
-  <div id="targetResult"></div>
-  <small>剩餘科目最高平均 GPA 以 4.33(全 A+)計算。Field Experience 須達相應要求。</small>
+<h2>Distinction / Honours Calculator</h2>
+<label><input type="checkbox" id="autoFill" checked> 自動由學期紀錄帶入目前 GPA 同已完成學分</label>
+<label>目前 GPA</label><input id="curGPA" class="full" type="number" step="0.01" min="0" max="4.33" placeholder="例如 3.35">
+<label>已完成學分</label><input id="curCred" class="full" type="number" min="0" placeholder="例如 90">
+<label>剩餘學分</label><input id="remCred" class="full" type="number" min="1" placeholder="例如 30">
+<label>課程類型</label>
+<select id="progType" class="full"><option value="ug">Undergraduate Degree(Honours Classification)</option><option value="pg">Postgraduate Diploma / Sub-Degree</option></select>
+<button data-act="calcTarget">計算所需 GPA</button>
+<div id="targetResult"></div>
+<small>剩餘科目最高平均 GPA 以 4.33(全 A+)計算。Field Experience 須達相應要求。</small>
 </div>
-
 <div class="card">
-  <h2>資料管理</h2>
-  <button class="sec" onclick="exportData()">匯出 JSON</button>
-  <button class="sec" onclick="document.getElementById('importFile').click()">匯入 JSON</button>
-  <button class="del" onclick="clearAll()">清除全部紀錄</button>
-  <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
-  <br><small>資料只儲存喺你呢部裝置嘅瀏覽器(localStorage),唔會上傳。IP、W 等無成績嘅科目揀「不計」。</small>
+<h2>資料管理</h2>
+<button class="sec" data-act="exportData">匯出 JSON</button>
+<button class="sec" data-act="pick:importFile">匯入 JSON</button>
+<button class="del" data-act="clearAll">清除全部紀錄</button>
+<input type="file" id="importFile" accept=".json" class="hid"><br>
+<small>資料只儲存喺呢部裝置嘅瀏覽器,唔會上傳。IP、W 等無成績嘅科目揀「不計」。</small>
 </div>
 </div>
 
-<!-- ========== 頁面 2:時間表 ========== -->
-<div id="pageTt" class="page">
-  <div class="days" id="dayBar"></div>
+<div id="page-tt" class="page">
+<div class="days" id="dayBar"></div>
+<div class="card"><h2 id="dayTitle">星期一</h2><div id="dayEvents"></div></div>
+<div class="card">
+<h2 id="formTitle">新增行程</h2>
+<label>行程名稱</label><input id="evTitle" class="full" placeholder="例如:EDUC1234 Lecture">
+<div class="row"><div style="flex:1"><label>開始</label><input id="evStart" class="full" type="time" value="09:00"></div>
+<div style="flex:1"><label>結束</label><input id="evEnd" class="full" type="time" value="10:00"></div></div>
+<label>地點(可留空)</label><input id="evPlace" class="full">
+<label>備註(可留空)</label><input id="evNote" class="full">
+<label>顏色</label>
+<select id="evColor" class="full"><option value="#006633">綠</option><option value="#f26b1d">橙</option><option value="#1e6fd9">藍</option><option value="#8e44ad">紫</option><option value="#c0392b">紅</option><option value="#555555">灰</option></select>
+<label>適用日子(可多選)</label><div class="daychk" id="evDays"></div><br>
+<button class="green" id="evSaveBtn" data-act="saveEvent">新增行程</button>
+<button class="sec hid" id="evCancelBtn" data-act="cancelEdit">取消編輯</button>
+<div id="evMsg" class="bad"></div>
+</div>
+<div class="card">
+<h2>📷 截圖自動輸入</h2>
+<small>支援:① 文字列出時間(例如 09:00-10:30);② e-SIS 格仔課表(顏色方塊 + 左邊 8am、9am 時間軸 + Sunday…Saturday)。首次使用要連網下載 OCR 元件。</small><br><br>
+<input type="file" id="ocrFile" accept="image/*">
+<img id="ocrImg" alt="" class="hid" style="max-width:100%;margin-top:8px;border-radius:8px"><br><br>
+<button class="green" id="ocrBtn" data-act="runOCR" disabled>開始辨識</button>
+<div id="ocrStatus"></div>
+<div id="ocrAdjust" class="hid">
+<small>格仔課表模式:時間由方塊位置推算,請核對。</small>
+<div class="row"><div style="flex:1"><label>取整到</label><select id="ocrRound" class="full"><option value="0">不取整</option><option value="5" selected>5 分鐘</option><option value="10">10 分鐘</option><option value="15">15 分鐘</option></select></div>
+<div style="flex:1"><label>整體偏移(分鐘)</label><input id="ocrShift" class="full" type="number" step="5" value="0"></div></div>
+<button class="sec" data-act="applyGrid">重新計算時間</button>
+</div>
+<div id="ocrResult"></div>
+<details><summary>辨識出嚟嘅原文</summary><pre id="ocrRaw"></pre></details>
+</div>
+<div class="card"><h2>本週總覽</h2><div class="week" id="weekView"></div></div>
+<div class="card">
+<h2>時間表資料</h2>
+<button class="sec" data-act="exportTT">匯出 JSON</button>
+<button class="sec" data-act="pick:ttImport">匯入 JSON</button>
+<button class="del" data-act="clearTT">清除全部行程</button>
+<input type="file" id="ttImport" accept=".json" class="hid">
+</div>
+</div>
 
-  <div class="card">
-    <h2 id="dayTitle">星期一</h2>
-    <div id="dayEvents"></div>
-  </div>
+<div id="page-todo" class="page">
+<div class="card">
+<div class="datebar"><button class="sec" data-act="prevDay">◀</button><div class="dt" id="todoDate">—</div><button class="sec" data-act="nextDay">▶</button><button class="green" data-act="goToday">今日</button></div>
+<div id="todoProgText"></div><div class="bar"><div id="todoBar" style="width:0%"></div></div><div id="streakText"></div>
+</div>
+<div class="card"><h2>📅 當日時間表</h2><div id="todoTT"></div></div>
+<div class="card">
+<h2>✅ 每日要做事項</h2>
+<div id="todoList"></div>
+<div class="addrow"><input id="todoInput" placeholder="新增事項,例如:交功課"><button class="green" data-act="addTodo">新增</button></div>
+<button class="sec" data-act="carryOver">將過往未完成事項移到今日</button>
+<button class="sec" data-act="clearDone">清除當日已完成</button><br>
+<small>★ 標記重要事項,會排喺最前。</small>
+</div>
+<div class="card">
+<h2>🎯 目標</h2>
+<label>目標累積 GPA(會顯示喺 GPA 趨勢圖)</label>
+<input id="gpaTarget" class="full" type="number" step="0.01" min="0" max="4.33" placeholder="例如 3.40">
+<div id="gpaTargetText" style="margin-bottom:12px"></div>
+<div id="goalList"></div>
+<div class="addrow"><input id="goalInput" placeholder="新增目標"><input id="goalDate" type="date" style="flex:none;width:150px"><button class="green" data-act="addGoal">新增</button></div>
+</div>
+<div class="card">
+<h2>每日事項資料</h2>
+<button class="sec" data-act="exportTodo">匯出 JSON</button>
+<button class="sec" data-act="pick:todoImport">匯入 JSON</button>
+<button class="del" data-act="clearTodo">清除全部事項同目標</button>
+<input type="file" id="todoImport" accept=".json" class="hid">
+</div>
+</div>
+</div>
 
-  <div class="card">
-    <h2 id="formTitle">新增行程</h2>
-    <label>行程名稱</label>
-    <input id="evTitle" class="full" placeholder="例如:EDUC1234 Lecture">
-    <div class="row" style="margin-top:8px">
-      <div style="flex:1"><label>開始</label><input id="evStart" class="full" type="time" value="09:00"></div>
-      <div style="flex:1"><label>結束</label><input id="evEnd" class="full" type="time" value="10:00"></div>
-    </div>
-    <label>地點(可留空)</label>
-    <input id="evPlace" class="full" placeholder="例如:D3-1/F-12">
-    <label>備註(可留空)</label>
-    <input id="evNote" class="full" placeholder="例如:帶筆電">
-    <label>顏色</label>
-    <select id="evColor" class="full">
-      <option value="#006633">綠</option>
-      <option value="#f26b1d">橙</option>
-      <option value="#1e6fd9">藍</option>
-      <option value="#8e44ad">紫</option>
-      <option value="#c0392b">紅</option>
-      <option value="#555555">灰</option>
-    </select>
-    <label>適用日子(可多選)</label>
-    <div class="daychk" id="evDays"></div>
-    <br>
-    <button class="green" id="evSaveBtn" onclick="saveEvent()">新增行程</button>
-    <button class="sec" id="evCancelBtn" onclick="cancelEdit()" style="display:none">取消編輯</button>
-    <div id="evMsg" class="bad"></div>
-  </div>
+<script>
+const $=id=>document.getElementById(id);
+$("jsWarn").style.display="none";
+const el=(t,p,...k)=>{const e=document.createElement(t);if(p)Object.assign(e,p);k.forEach(x=>e.append(x));return e;};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const toMin=t=>{const [h,m]=t.split(":").map(Number);return h*60+m;};
+const DAYS=["星期一","星期二","星期三","星期四","星期五","星期六","星期日"],DAYS_S=["一","二","三","四","五","六","日"];
+const store={get(k){try{return JSON.parse(localStorage.getItem(k)||"null");}catch(e){return null;}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}};
+function download(obj,name){const a=el("a",{href:URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:"application/json"})),download:name});a.click();URL.revokeObjectURL(a.href);}
+function readJSON(file,cb){const r=new FileReader();r.onload=()=>{try{cb(JSON.parse(r.result));}catch(e){alert("檔案格式不正確");}};r.readAsText(file);}
 
-  <div class="card">
-    <h2>📷 截圖自動輸入</h2>
-    <small>支援兩種截圖:① 文字列出時間(例如 09:00-10:30);② e-SIS 嗰類格仔課表(顏色方塊 + 左邊 8am、9am 時間軸,上面有 Sunday…Saturday)。系統會辨識日子、時間同行程名稱,你確認後先會加入。首次使用要連網下載 OCR 元件同中英文語言包。</small>
-    <br><br>
-    <input type="file" id="ocrFile" accept="image/*" onchange="ocrPick(event)">
-    <img id="ocrImg" alt="" style="max-width:100%;display:none;margin-top:8px;border-radius:8px">
-    <br><br>
-    <button class="green" id="ocrBtn" onclick="runOCR()" disabled>開始辨識</button>
-    <div id="ocrStatus"><small></small></div>
-    <div id="ocrAdjust" style="display:none;margin:8px 0">
-      <small>格仔課表模式:時間由方塊位置推算,請核對。</small>
-      <div class="row" style="margin-top:6px">
-        <div style="flex:1"><label>取整到</label>
-          <select id="ocrRound" class="full">
-            <option value="0">不取整</option><option value="5" selected>5 分鐘</option>
-            <option value="10">10 分鐘</option><option value="15">15 分鐘</option>
-          </select></div>
-        <div style="flex:1"><label>整體偏移(分鐘)</label>
-          <input id="ocrShift" class="full" type="number" step="5" value="0"></div>
-      </div>
-      <button class="sec" onclick="applyGrid()">重新計算時間</button>
-    </div>
-    <div id="ocrResult"></div>
-    <details style="margin-top:8px"><summary>辨識出嚟嘅原文</summary><pre id="ocrRaw"></pre></details>
-  </div>
+function showPage(p){
+  ["gpa","tt","todo"].forEach(x=>{
+    $("page-"+x).classList.toggle("active",x===p);
+    document.querySelector('[data-page="'+x+'"]').classList.toggle("active",x===p);
+  });
+  store.set("eduhk_last_page",p);window.scrollTo(0,0);
+  if(p==="gpa")drawChart();if(p==="todo")renderTodo();
+}
 
-  <div class="card">
-    <h2>本週總覽</h2>
-    <div class="week" id="weekView"></div>
-  </div>
+/* ===== GPA ===== */
+const KEY="eduhk_gpa_calc_v2",OLD_KEY="eduhk_gpa_calc_v1";
+const GRADES={"A+":4.33,"A":4,"A-":3.67,"B+":3.33,"B":3,"B-":2.67,"C+":2.33,"C":2,"C-":1.67,"D":1,"F":0};
+const UG=[["First",3.4],["Second (Division I)",3],["Second (Division II)",2.5],["Third",2.2],["Pass",2]];
+const PG=[["Distinction",3.4],["Credit",2.7],["Pass",2]];
+const MAX=4.33;
+let state={sems:[],curGPA:"",curCred:"",remCred:"",progType:"ug",autoFill:true};
+let todo={todos:[],goals:[],gpaTarget:""};
+const blankCourse=()=>({name:"",cred:3,grade:"A"});
+const newSem=n=>({name:"Semester "+n,courses:[blankCourse(),blankCourse(),blankCourse(),blankCourse()]});
+function save(){
+  const ok=store.set(KEY,state),s=$("saveStatus");
+  s.textContent=ok?"✓ 已自動儲存":"無法儲存(瀏覽器可能封鎖咗儲存功能)";
+  clearTimeout(save.t);save.t=setTimeout(()=>s.textContent="",1200);
+}
+function semStats(sem){
+  let pts=0,cr=0;
+  sem.courses.forEach(c=>{const g=GRADES[c.grade],k=parseFloat(c.cred)||0;if(g===undefined)return;pts+=g*k;cr+=k;});
+  return {pts,cr,gpa:cr?pts/cr:null};
+}
+function cumStats(){
+  let pts=0,cr=0;
+  state.sems.forEach(s=>{const t=semStats(s);pts+=t.pts;cr+=t.cr;});
+  return {pts,cr,gpa:cr?pts/cr:null};
+}
+const classify=(g,list)=>{for(const [n,m] of list)if(g>=m-1e-9)return n;return "未達最低等級(GPA < 2.00)";};
+const f2=x=>x===null?"—":x.toFixed(2);
 
-  <div class="card">
-    <h2>時間表資料</h2>
-    <button class="sec" onclick="exportTT()">匯出 JSON</button>
-    <button class="sec" onclick="
+function render(){
+  const box=$("semesters");box.innerHTML="";
+  state.sems.forEach((sem,si)=>{
+    const card=el("div",{className:"card"});
+    const nameIn=el("input",{value:sem.name,oninput:()=>{sem.name=nameIn.value;refresh();save();}});
+    card.append(el("div",{className:"semhead"},nameIn,el("button",{className:"del",textContent:"刪除學期",onclick:()=>{
+      if(confirm("刪除 "+sem.name+"?")){state.sems.splice(si,1);render();refresh();save();}}})));
+    sem.courses.forEach((c,ci)=>{
+      const n=el("input",{placeholder:"科目名稱(可留空)",value:c.name,oninput:()=>{c.name=n.value;save();}});
+      const k=el("input",{type:"number",min:0,step:1,value:c.cred,title:"學分",oninput:()=>{c.cred=k.value;refresh();save();}});
+      k.style.maxWidth="80px";
+      const g=el("select",{onchange:()=>{c.grade=g.value;refresh();save();}});
+      g.style.maxWidth="100px";
+      Object.keys(GRADES).concat(["不計"]).forEach(x=>g.append(el("option",{textContent:x,selected:x===c.grade})));
+      card.append(el("div",{className:"row"},n,k,g,el("button",{className:"del",textContent:"✕",onclick:()=>{sem.courses.splice(ci,1);render();refresh();save();}})));
+    });
+    card.append(el("button",{textContent:"+ 加科目",onclick:()=>{sem.courses.push(blankCourse());render();refresh();save();}}));
+    card.append(el("div",{className:"semsum",id:"sum"+si}));
+    box.append(card);
+  });
+  $("curGPA").value=state.curGPA;$("curCred").value=state.curCred;
+  $("remCred").value=state.remCred;$("progType").value=state.progType;$("autoFill").checked=state.autoFill;
+}
+function refresh(){
+  state.sems.forEach((s,i)=>{const t=semStats(s),e=$("sum"+i);if(e)e.textContent=`本學期 GPA:${f2(t.gpa)}(${t.cr} 學分)`;});
+  const cum=cumStats();
+  $("cumResult").innerHTML=cum.gpa===null?"未有成績":
+    `累積 GPA:${cum.gpa.toFixed(2)}(${cum.cr} 學分)<br><small>UG:${classify(cum.gpa,UG)} ／ PG & Sub-degree:${classify(cum.gpa,PG)}</small>`;
+  let h="<tr><th>Semester</th><th>學分</th><th>GPA</th><th>累積 GPA</th></tr>",pts=0,cr=0;
+  state.sems.forEach(s=>{const t=semStats(s);pts+=t.pts;cr+=t.cr;
+    h+=`<tr><td>${esc(s.name)}</td><td>${t.cr}</td><td>${f2(t.gpa)}</td><td>${cr?(pts/cr).toFixed(2):"—"}</td></tr>`;});
+  $("semTable").innerHTML=state.sems.length?h:"";
+  if(state.autoFill&&cum.gpa!==null){
+    state.curGPA=cum.gpa.toFixed(2);state.curCred=String(cum.cr);
+    $("curGPA").value=state.curGPA;$("curCred").value=state.curCred;
+  }
+  drawChart();updateGpaTargetText();
+}
+function nearest(x){for(const [k,v] of Object.entries(GRADES).reverse())if(v>=x-1e-9)return k;return "A+";}
+function calcTarget(){
+  const g=parseFloat($("curGPA").value),c=parseFloat($("curCred").value),r=parseFloat($("remCred").value);
+  const list=$("progType").value==="ug"?UG:PG,out=$("targetResult");
+  if(isNaN(g)||isNaN(c)||isNaN(r)||r<=0){out.innerHTML="<p class='bad'>請填妥所有欄位</p>";return;}
+  let h="<table><tr><th>等級</th><th>最低 GPA</th><th>剩餘科目所需平均</th><th>狀態</th></tr>";
+  for(const [n,min] of list){
+    const need=(min*(c+r)-g*c)/r;
+    const st=need>MAX+1e-9?["無法達到","bad"]:need<=0?["已達標","ok"]:["可達到","ok"];
+    h+=`<tr><td>${n}</td><td>${min.toFixed(2)}</td><td>${need<=0?"—":need.toFixed(2)}</td><td class="${st[1]}">${st[0]}</td></tr>`;
+  }
+  h+=`</table><p>最終最高可達 GPA:${((g*c+MAX*r)/(c+r)).toFixed(2)}</p>`;
+  const top=list[0],nt=(top[1]*(c+r)-g*c)/r;
+  if(nt>0&&nt<=MAX)h+=`<p class="ok">想拎 ${top[0]},剩餘 ${r} 學分平均要 ≥ ${nt.toFixed(2)}(約 ${nearest(nt)} 或以上)。</p>`;
+  out.innerHTML=h;
+}
+function normalize(d){
+  const s={sems:[],curGPA:"",curCred:"",remCred:"",progType:"ug",autoFill:true};
+  const cc=c=>({name:c.name||"",cred:c.cred===undefined?3:c.cred,grade:(GRADES[c.grade]!==undefined||c.grade==="不計")?c.grade:"A"});
+  if(d&&Array.isArray(d.sems))s.sems=d.sems.map(x=>({name:x.name||"Semester",courses:(x.courses||[]).map(cc)}));
+  else if(d&&Array.isArray(d.courses))s.sems=[{name:"Semester 1",courses:d.courses.map(cc)}];
+  if(d){s.curGPA=d.curGPA||"";s.curCred=d.curCred||"";s.remCred=d.remCred||"";s.progType=d.progType||"ug";
+    s.autoFill=d.autoFill===undefined?true:!!d.autoFill;}
+  if(!s.sems.length)s.sems=[newSem(1)];
+  return s;
+}
+function clearAll(){
+  if(!confirm("確定清除全部 GPA 紀錄?"))return;
+  try{localStorage.removeItem(KEY);localStorage.removeItem(OLD_KEY);}catch(e){}
+  state=normalize(null);$("targetResult").innerHTML="";render();refresh();
+}
+
+function drawChart(){
+  const cv=$("gpaChart"),W=cv.parentElement.clientWidth;
+  if(!W)return;
+  const H=260,dpr=window.devicePixelRatio||1;
+  cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+"px";
+  const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  const pts=[];let ps=0,pc=0;
+  state.sems.forEach(s=>{const t=semStats(s);ps+=t.pts;pc+=t.cr;if(t.gpa!==null)pts.push({name:s.name,sem:t.gpa,cum:ps/pc});});
+  const tgt=parseFloat(todo.gpaTarget),note=$("chartNote");
+  if(!pts.length){ctx.fillStyle="#888";ctx.font="14px sans-serif";ctx.textAlign="center";ctx.fillText("輸入成績後會顯示趨勢圖",W/2,H/2);note.textContent="";return;}
+  const vals=pts.flatMap(p=>[p.sem,p.cum]).concat([3.4]);if(!isNaN(tgt))vals.push(tgt);
+  let hi=Math.ceil((Math.max(...vals)+.05)*2)/2,lo=Math.max(0,Math.floor((Math.min(...vals)-.05)*2)/2);
+  if(hi-lo<1)hi=lo+1;
+  const L=38,R=12,T=24,B=40;
+  const X=i=>pts.length===1?(L+(W-L-R)/2):L+(W-L-R)*i/(pts.length-1);
+  const Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+  ctx.font="11px sans-serif";ctx.textAlign="right";ctx.textBaseline="middle";
+  for(let v=lo;v<=hi+1e-9;v+=.5){
+    ctx.strokeStyle="#e5e5e5";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(W-R,Y(v));ctx.stroke();
+    ctx.fillStyle="#666";ctx.fillText(v.toFixed(1),L-5,Y(v));
+  }
+  const ref=(v,col,label)=>{
+    ctx.save();ctx.setLineDash([6,4]);ctx.strokeStyle=col;ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(W-R,Y(v));ctx.stroke();ctx.restore();
+    ctx.fillStyle=col;ctx.textAlign="left";ctx.textBaseline="bottom";ctx.fillText(label,L+4,Y(v)-2);
+  };
+  ref(3.4,"#1e6fd9","First / Distinction 3.40");
+  if(!isNaN(tgt))ref(tgt,"#f26b1d","目標 "+tgt.toFixed(2));
+  const series=(key,col,w,lab)=>{
+    ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();
+    pts.forEach((p,i)=>{if(i)ctx.lineTo(X(i),Y(p[key]));else ctx.moveTo(X(i),Y(p[key]));});ctx.stroke();
+    pts.forEach((p,i)=>{
+      ctx.fillStyle=col;ctx.beginPath();ctx.arc(X(i),Y(p[key]),4,0,7);ctx.fill();
+      if(lab){ctx.fillStyle="#222";ctx.textAlign="center";ctx.textBaseline="bottom";ctx.fillText(p[key].toFixed(2),X(i),Y(p[key])-7);}
+    });
+  };
+  series("sem","#8aa4c8",2,false);series("cum","#006633",3,true);
+  ctx.fillStyle="#555";ctx.textAlign="center";ctx.textBaseline="top";
+  pts.forEach((p,i)=>ctx.fillText(p.name.length>9?p.name.slice(0,8)+"…":p.name,X(i),H-B+8));
+  ctx.textAlign="left";ctx.textBaseline="middle";
+  ctx.fillStyle="#006633";ctx.fillRect(W-170,8,14,4);ctx.fillStyle="#333";ctx.fillText("累積",W-152,10);
+  ctx.fillStyle="#8aa4c8";ctx.fillRect(W-110,8,14,4);ctx.fillStyle="#333";ctx.fillText("學期",W-92,10);
+  const last=pts[pts.length-1],prev=pts[pts.length-2];
+  note.textContent=prev?`最新學期 GPA ${last.sem.toFixed(2)},較上一學期${last.sem>=prev.sem?"上升":"下跌"} ${Math.abs(last.sem-prev.sem).toFixed(2)}。`:"";
+}
+
+/* ===== 時間表 ===== */
+const TT_KEY="eduhk_timetable_v1";
+let tt={events:[]},curDay=0,editId=null;
+const todayIdx=(new Date().getDay()+6)%7;
+const saveTT=()=>{if(!store.set(TT_KEY,tt))$("evMsg").textContent="無法儲存(瀏覽器可能封鎖咗儲存功能)";};
+function normTT(d){
+  const o={events:[]};
+  if(d&&Array.isArray(d.events))d.events.forEach(e=>{
+    if(e&&e.day>=0&&e.day<=6&&e.title&&e.start&&e.end)
+      o.events.push({id:e.id||uid(),day:+e.day,title:String(e.title),start:e.start,end:e.end,place:e.place||"",note:e.note||"",color:e.color||"#006633"});});
+  return o;
+}
+const overlap=(a,b)=>a.day===b.day&&a.id!==b.id&&toMin(a.start)<toMin(b.end)&&toMin(b.start)<toMin(a.end);
+const dayEvents=d=>tt.events.filter(e=>e.day===d).sort((a,b)=>toMin(a.start)-toMin(b.start));
+function buildDayBar(){
+  const bar=$("dayBar");bar.innerHTML="";
+  DAYS_S.forEach((n,i)=>bar.append(el("button",{textContent:n,className:i===todayIdx?"today":"",onclick:()=>{curDay=i;renderTT();}})));
+  const dc=$("evDays");dc.innerHTML="";
+  DAYS.forEach((n,i)=>dc.append(el("label",{innerHTML:`<input type="checkbox" value="${i}"> ${n}`})));
+}
+const setDayChecks=a=>document.querySelectorAll("#evDays input").forEach(c=>{c.checked=a.includes(+c.value);});
+const getDayChecks=()=>[...document.querySelectorAll("#evDays input")].filter(c=>c.checked).map(c=>+c.value);
+function renderTT(){
+  [...$("dayBar").children].forEach((b,i)=>b.classList.toggle("active",i===curDay));
+  $("dayTitle").textContent=DAYS[curDay]+(curDay===todayIdx?"(今日)":"");
+  const list=dayEvents(curDay),box=$("dayEvents");box.innerHTML="";
+  if(!list.length)box.innerHTML="<small>呢日未有行程,喺下面新增。</small>";
+  list.forEach(e=>{
+    const clash=tt.events.some(o=>overlap(e,o));
+    const d=el("div",{className:"ev"+(clash?" conflict":""),innerHTML:`<div class="time">${e.start}<br>– ${e.end}</div>
+      <div class="info"><b>${esc(e.title)}</b>${e.place?`<br>📍 ${esc(e.place)}`:""}${e.note?`<br>📝 ${esc(e.note)}`:""}
+      ${clash?'<div class="warn">⚠ 同其他行程時間重疊</div>':""}</div><div class="act"></div>`});
+    d.style.borderLeftColor=e.color;
+    d.querySelector(".act").append(
+      el("button",{className:"sec",textContent:"編輯",onclick:()=>startEdit(e.id)}),
+      el("button",{className:"del",textContent:"刪除",onclick:()=>{
+        if(confirm("刪除「"+e.title+"」?")){tt.events=tt.events.filter(x=>x.id!==e.id);if(editId===e.id)cancelEdit();saveTT();renderTT();}}}));
+    box.append(d);
+  });
+  let h="<table><tr>"+DAYS.map((n,i)=>`<th class="${i===todayIdx?"tdy":""}">${n}</th>`).join("")+"</tr><tr>";
+  for(let i=0;i<7;i++){
+    h+=`<td class="${i===todayIdx?"tdy":""}">`;
+    const l=dayEvents(i);if(!l.length)h+="<small>—</small>";
+    l.forEach(e=>{h+=`<div class="chip" style="border-left-color:${e.color}"><b>${e.start}-${e.end}</b><br>${esc(e.title)}${e.place?"<br>📍"+esc(e.place):""}</div>`;});
+    h+="</td>";
+  }
+  $("weekView").innerHTML=h+"</tr></table>";
+}
+function resetForm(){
+  $("evTitle").value="";$("evStart").value="09:00";$("evEnd").value="10:00";$("evPlace").value="";$("evNote").value="";
+  $("evColor").value="#006633";setDayChecks([curDay]);
+  $("formTitle").textContent="新增行程";$("evSaveBtn").textContent="新增行程";
+  $("evCancelBtn").classList.add("hid");$("evMsg").textContent="";
+}
+function startEdit(id){
+  const e=tt.events.find(x=>x.id===id);if(!e)return;
+  editId=id;
+  $("evTitle").value=e.title;$("evStart").value=e.start;$("evEnd").value=e.end;$("evPlace").value=e.place;$("evNote").value=e.note;
+  if(![...$("evColor").options].some(o=>o.value===e.color))$("evColor").append(el("option",{value:e.color,textContent:"自訂色"}));
+  $("evColor").value=e.color;setDayChecks([e.day]);
+  $("formTitle").textContent="編輯行程";$("evSaveBtn").textContent="儲存修改";
+  $("evCancelBtn").classList.remove("hid");$("evMsg").textContent="";
+  $("evTitle").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function cancelEdit(){editId=null;resetForm();}
+function saveEvent(){
+  const title=$("evTitle").value.trim(),start=$("evStart").value,end=$("evEnd").value,days=getDayChecks(),msg=$("evMsg");
+  if(!title){msg.textContent="請輸入行程名稱";return;}
+  if(!start||!end){msg.textContent="請選擇開始同結束時間";return;}
+  if(toMin(end)<=toMin(start)){msg.textContent="結束時間要遲過開始時間";return;}
+  if(!days.length){msg.textContent="請至少揀一日";return;}
+  const base={title,start,end,place:$("evPlace").value.trim(),note:$("evNote").value.trim(),color:$("evColor").value};
+  if(editId)tt.events=tt.events.filter(x=>x.id!==editId);
+  days.forEach(d=>tt.events.push({id:uid(),day:d,...base}));
+  editId=null;saveTT();curDay=days[0];resetForm();renderTT();
+}
+function clearTT(){if(!confirm("確定清除全部行程?"))return;tt={events:[]};saveTT();cancelEdit();renderTT();}
+
+/* ===== 截圖輸入 ===== */
+let ocrFileObj=null,ocrItems=[],ocrGrid=null;
+const LABEL_OFF=0.28;
+function ocrPick(f){
+  ocrFileObj=f;const img=$("ocrImg");img.src=URL.createObjectURL(f);img.classList.remove("hid");
+  $("ocrBtn").disabled=false;$("ocrResult").innerHTML="";$("ocrStatus").textContent="";$("ocrRaw").textContent="";
+  $("ocrAdjust").classList.add("hid");ocrGrid=null;ocrItems=[];
+}
+const loadTess=()=>new Promise((res,rej)=>{
+  if(window.Tesseract)return res();
+  const s=el("script",{src:"https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js",onload:res,onerror:()=>rej(new Error("載入 OCR 元件失敗,請檢查網絡"))});
+  document.head.append(s);
+});
+const loadImg=file=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error("讀取圖片失敗"));im.src=URL.createObjectURL(file);});
+async function runOCR(){
+  if(!ocrFileObj)return;
+  const st=$("ocrStatus"),btn=$("ocrBtn");
+  btn.disabled=true;$("ocrResult").innerHTML="";$("ocrAdjust").classList.add("hid");ocrGrid=null;
+  let worker=null;
+  try{
+    st.textContent="載入 OCR 元件…(首次要下載語言包,請耐心等候)";
+    await loadTess();
+    worker=await Tesseract.createWorker(["eng","chi_tra"],1,{logger:m=>{if(m.status)st.textContent=m.status+(typeof m.progress==="number"?" "+Math.round(m.progress*100)+"%":"");}});
+    const ret=await worker.recognize(ocrFileObj,{},{blocks:true,text:true});
+    const lines=getLines(ret.data);
+    $("ocrRaw").textContent=lines.map(l=>l.text).join("\n")||(ret.data.text||"");
+    let items=parseOCR(lines),mode="text";
+    if(!items.length){
+      st.textContent="冇搵到文字時間,改用格仔課表分析…";
+      ocrGrid=await analyzeGrid(ocrFileObj,lines,worker,st);
+      items=gridToItems();mode="grid";$("ocrAdjust").classList.remove("hid");
+    }
+    ocrItems=items;
+    st.textContent=items.length?`辨識完成(${mode==="grid"?"格仔課表模式":"文字時間模式"}),搵到 ${items.length} 個行程,請檢查後再匯入。`:"辨識完成,但搵唔到行程。";
+    renderOcrItems();
+  }catch(err){st.textContent="辨識失敗:"+(err&&err.message?err.message:err);}
+  finally{try{if(worker)await worker.terminate();}catch(e){}btn.disabled=false;}
+}
+const cleanText=s=>String(s||"").replace(/\s+/g," ").trim().replace(/([\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])/g,"$1");
+function getLines(data){
+  let raw=[];
+  if(Array.isArray(data.lines)&&data.lines.length)raw=data.lines;
+  else if(Array.isArray(data.blocks))data.blocks.forEach(b=>(b.paragraphs||[]).forEach(p=>(p.lines||[]).forEach(l=>raw.push(l))));
+  let out=raw.filter(l=>l&&l.bbox).map(l=>({text:cleanText(l.text),x0:l.bbox.x0,x1:l.bbox.x1,y0:l.bbox.y0,y1:l.bbox.y1,
+    words:(l.words||[]).filter(w=>w.bbox).map(w=>({text:String(w.text||"").trim(),cx:(w.bbox.x0+w.bbox.x1)/2,cy:(w.bbox.y0+w.bbox.y1)/2,y1:w.bbox.y1}))})).filter(l=>l.text);
+  if(!out.length&&data.text)out=data.text.split("\n").map(t=>({text:cleanText(t),x0:0,x1:0,y0:0,y1:0,words:[]})).filter(l=>l.text);
+  return out;
+}
+const EN_DAY=/\b(mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)\b/i;
+const EN_FULL=/^(mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)$/i;
+const ZH_DAY=/(?:星期|週|周|禮拜)([一二三四五六日天])/;
+const EN_IDX={mon:0,tue:1,wed:2,thu:3,fri:4,sat:5,sun:6};
+function dayOf(text,strict){
+  const z=text.replace(/\s+/g,"");let m=ZH_DAY.exec(z);
+  if(m&&(!strict||z===m[0])){const i="一二三四五六日天".indexOf(m[1]);return i===7?6:i;}
+  m=(strict?EN_FULL:EN_DAY).exec(text.trim());
+  return m?EN_IDX[m[1].slice(0,3).toLowerCase()]:-1;
+}
+const TIME_RE=/(\d{1,2})\s*[:：.]\s*(\d{2})\s*(am|pm|a\.m\.|p\.m\.)?\s*[-–—~〜至到]+\s*(\d{1,2})\s*[:：.]\s*(\d{2})\s*(am|pm|a\.m\.|p\.m\.)?/i;
+function to24(h,m,ap){
+  h=+h;m=+m;
+  if(ap){ap=ap.toLowerCase();if(ap[0]==="p"&&h<12)h+=12;if(ap[0]==="a"&&h===12)h=0;}
+  return h>23||m>59?null:String(h).padStart(2,"0")+":"+String(m).padStart(2,"0");
+}
+const stripDay=t=>t.replace(/(?:星期|週|周|禮拜)\s*[一二三四五六日天]/g,"").replace(EN_DAY,"").replace(/^[\s,:;|·\-–—]+|[\s,:;|·\-–—]+$/g,"").trim();
+function parseOCR(lines){
+  const heads=[];
+  lines.forEach(l=>l.words.forEach(w=>{const d=dayOf(w.text,true);if(d>=0)heads.push({day:d,cx:w.cx});}));
+  const grid=new Set(heads.map(h=>h.day)).size>=3,items=[];let curD=0;
+  for(let i=0;i<lines.length;i++){
+    const L=lines[i],m=TIME_RE.exec(L.text);
+    if(!m){const d=dayOf(L.text,false);if(d>=0&&L.text.length<=14)curD=d;continue;}
+    const start=to24(m[1],m[2],m[3]),end=to24(m[4],m[5],m[6]||m[3]);
+    if(!start||!end||toMin(end)<=toMin(start))continue;
+    let day=dayOf(L.text,false);
+    if(day<0){
+      if(grid&&L.x1>L.x0){const cx=(L.x0+L.x1)/2;let best=null;heads.forEach(h=>{if(!best||Math.abs(h.cx-cx)<Math.abs(best.cx-cx))best=h;});day=best.day;}
+      else day=curD;
+    }else curD=day;
+    let title=stripDay(L.text.replace(m[0]," ").replace(/\s+/g," ").trim()),place="",k=i+1;
+    const usable=x=>x&&!TIME_RE.test(x.text)&&dayOf(x.text,false)<0;
+    if(title.length<2){if(usable(lines[k])){title=lines[k].text;k++;}else if(usable(lines[i-1]))title=lines[i-1].text;else title="行程";}
+    if(usable(lines[k])&&lines[k].text.length<=30)place=lines[k].text;
+    items.push({ok:true,day,title,start,end,place,color:"#006633",warn:""});
+  }
+  const seen=new Set();
+  return items.filter(x=>{const key=[x.day,x.start,x.end,x.title].join("|");if(seen.has(key))return false;seen.add(key);return true;});
+}
+function rgb2hsv(r,g,b){
+  const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;
+  if(d>0){h=mx===r?60*(((g-b)/d)%6):mx===g?60*((b-r)/d+2):60*((r-g)/d+4);if(h<0)h+=360;}
+  return {h,s:mx?d/mx:0,v:mx/255};
+}
+const hex2=n=>Math.max(0,Math.min(255,Math.round(n))).toString(16).padStart(2,"0");
+async function analyzeGrid(file,lines,worker,st){
+  const words=[];lines.forEach(l=>l.words.forEach(w=>words.push(w)));
+  let heads=words.filter(w=>dayOf(w.text,true)>=0).map(w=>({day:dayOf(w.text,true),cx:w.cx,cy:w.cy,y1:w.y1}));
+  if(heads.length){const ref=Math.min(...heads.map(x=>x.cy));heads=heads.filter(x=>Math.abs(x.cy-ref)<40);}
+  const byDay={};heads.forEach(x=>{if(!byDay[x.day])byDay[x.day]=x;});heads=Object.values(byDay);
+  if(heads.length<3)throw new Error("認唔到星期標題(Sunday、Monday…),請截圖時包括課表最上面嘅星期列");
+  const minHeadCx=Math.min(...heads.map(x=>x.cx)),startY=Math.max(...heads.map(x=>x.y1))+2;
+  const labs={};
+  words.forEach(w=>{
+    const m=/^(\d{1,2})(am|pm)$/i.exec(w.text.toLowerCase().replace(/[\s.]/g,""));
+    if(!m||w.cx>=minHeadCx||w.cy<startY)return;
+    let hr=+m[1];const ap=m[2].toLowerCase();
+    if(ap==="pm"&&hr<12)hr+=12;if(ap==="am"&&hr===12)hr=0;
+    if(hr<24&&!labs[hr])labs[hr]={hr,cy:w.cy};
+  });
+  const LB=Object.values(labs);
+  if(LB.length<2)throw new Error("認唔到左邊時間(8am、9am…),請截圖時包括時間欄");
+  const n=LB.length,mh=LB.reduce((a,x)=>a+x.hr,0)/n,my=LB.reduce((a,x)=>a+x.cy,0)/n;
+  let cov=0,vr=0;LB.forEach(x=>{cov+=(x.hr-mh)*(x.cy-my);vr+=(x.hr-mh)**2;});
+  const k=cov/vr,b=my-k*mh;
+  if(!(k>10))throw new Error("時間軸辨識有誤,請重試或換一張更清晰嘅截圖");
+  const lastLabelCy=Math.max(...LB.map(x=>x.cy));
+  st.textContent="分析顏色方塊…";
+  const im=await loadImg(file),W=im.naturalWidth,H=im.naturalHeight;
+  const cv=el("canvas");cv.width=W;cv.height=H;
+  const cx=cv.getContext("2d",{willReadFrequently:true});cx.drawImage(im,0,0);
+  const px=cx.getImageData(0,0,W,H).data;
+  const c=Math.max(3,Math.round(W/220)),gw=Math.ceil(W/c),gh=Math.ceil(H/c),N=gw*gh;
+  const R=new Float32Array(N),G=new Float32Array(N),B=new Float32Array(N),CT=new Float32Array(N);
+  for(let y=0;y<H;y++){const row=((y/c)|0)*gw;for(let x=0;x<W;x++){const i=(y*W+x)*4,ci=row+((x/c)|0);R[ci]+=px[i];G[ci]+=px[i+1];B[ci]+=px[i+2];CT[ci]++;}}
+  const HUE=new Float32Array(N),VAL=new Float32Array(N),mask=new Uint8Array(N),startCy=Math.ceil(startY/c);
+  for(let i=0;i<N;i++){
+    if(CT[i]){R[i]/=CT[i];G[i]/=CT[i];B[i]/=CT[i];}
+    const o=rgb2hsv(R[i],G[i],B[i]);HUE[i]=o.h;VAL[i]=o.v;
+    mask[i]=(((i/gw)|0)>=startCy&&o.s>0.22&&o.v>0.25)?1:0;
+  }
+  const hd=(a,b2)=>{const d=Math.abs(a-b2)%360;return d>180?360-d:d;};
+  const seen=new Uint8Array(N),comps=[],queue=new Int32Array(N);
+  for(let s=0;s<N;s++){
+    if(!mask[s]||seen[s])continue;
+    const sh0=HUE[s];let qh=0,qt=0;queue[qt++]=s;seen[s]=1;
+    let minx=1e9,maxx=-1,miny=1e9,maxy=-1;const cells=[];
+    while(qh<qt){
+      const i=queue[qh++],x=i%gw,y=(i/gw)|0;cells.push(i);
+      if(x<minx)minx=x;if(x>maxx)maxx=x;if(y<miny)miny=y;if(y>maxy)maxy=y;
+      for(const j of [x>0?i-1:-1,x<gw-1?i+1:-1,y>0?i-gw:-1,y<gh-1?i+gw:-1]){
+        if(j<0||seen[j]||!mask[j])continue;
+        if(hd(HUE[j],sh0)<9){seen[j]=1;queue[qt++]=j;}
+      }
+    }
+    const x0=minx*c,x1=(maxx+1)*c,y0=miny*c,y1=(maxy+1)*c;
+    if(x1-x0>=28&&y1-y0>=28&&(x1-x0)<W*0.85)comps.push({x0,x1,y0,y1,cells});
+  }
+  if(!comps.length)throw new Error("搵唔到顏色方塊,請確認截圖包括課表");
+  comps.sort((p,q)=>p.x0-q.x0||p.y0-q.y0);
+  await worker.setParameters({tessedit_pageseg_mode:"6"});
+  const blocks=[];
+  for(let bi=0;bi<comps.length;bi++){
+    const cp=comps[bi];st.textContent=`讀取課堂名稱 ${bi+1} / ${comps.length}…`;
+    const cells=cp.cells.slice().sort((p,q)=>VAL[q]-VAL[p]),top=cells.slice(0,Math.max(1,Math.round(cells.length*0.3)));
+    let rr=0,gg=0,bb=0;top.forEach(i=>{rr+=R[i];gg+=G[i];bb+=B[i];});rr/=top.length;gg/=top.length;bb/=top.length;
+    const color="#"+hex2(rr)+hex2(gg)+hex2(bb),blockLum=0.299*rr+0.587*gg+0.114*bb;
+    const sw=Math.max(8,cp.x1-cp.x0-4),sh=Math.max(8,Math.min(cp.y1-cp.y0-4,260)),sc=Math.min(4,Math.max(2,Math.ceil(400/sw)));
+    const tmp=el("canvas");tmp.width=sw*sc+40;tmp.height=sh*sc+40;
+    const tx=tmp.getContext("2d",{willReadFrequently:true});
+    tx.fillStyle="#fff";tx.fillRect(0,0,tmp.width,tmp.height);
+    tx.drawImage(cv,cp.x0+2,cp.y0+2,sw,sh,20,20,sw*sc,sh*sc);
+    const id=tx.getImageData(20,20,sw*sc,sh*sc),d=id.data,thr=blockLum*0.55;
+    for(let i=0;i<d.length;i+=4){const v=(0.299*d[i]+0.587*d[i+1]+0.114*d[i+2])<thr?0:255;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255;}
+    tx.putImageData(id,20,20);
+    let title="";
+    try{const r=await worker.recognize(tmp);title=cleanTitle(r.data.text);}catch(e){}
+    const bcx=(cp.x0+cp.x1)/2;let best=heads[0];
+    heads.forEach(x=>{if(Math.abs(x.cx-bcx)<Math.abs(best.cx-bcx))best=x;});
+    blocks.push({y0:cp.y0,y1:cp.y1,day:best.day,title:title||"未命名課堂",color,trunc:cp.y1>=lastLabelCy+0.25*k||cp.y0<=startY+c*1.5});
+  }
+  return {blocks,k,b};
+}
+const cleanTitle=t=>String(t||"").replace(/[\r\n]+/g," ").replace(/[|_\[\]{}©®✓✔@~`]/g," ").replace(/\s+/g," ").trim().replace(/^[^A-Za-z0-9\u4e00-\u9fff]+/,"").trim();
+const minToStr=m=>{m=Math.max(0,Math.min(1439,Math.round(m)));return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");};
+function gridTimes(bk){
+  const shift=parseInt($("ocrShift").value)||0,step=parseInt($("ocrRound").value)||0;
+  const conv=y=>{let m=((y-ocrGrid.b)/ocrGrid.k+LABEL_OFF)*60+shift;if(step>0)m=Math.round(m/step)*step;return minToStr(m);};
+  return {start:conv(bk.y0),end:conv(bk.y1)};
+}
+const gridToItems=()=>ocrGrid.blocks.map((bk,gi)=>{
+  const t=gridTimes(bk);
+  return {ok:true,gi,day:bk.day,title:bk.title,start:t.start,end:t.end,place:"",color:bk.color,
+    warn:bk.trunc?"⚠ 呢個方塊貼近截圖邊緣,可能被截斷,請核對時間(尤其結束時間)":""};
+});
+function applyGrid(){
+  if(!ocrGrid)return;
+  ocrItems.forEach(it=>{if(it.gi!==undefined){const t=gridTimes(ocrGrid.blocks[it.gi]);it.start=t.start;it.end=t.end;}});
+  renderOcrItems();
+}
+function renderOcrItems(){
+  const box=$("ocrResult");box.innerHTML="";
+  if(!ocrItems.length)return;
+  ocrItems.forEach((it,idx)=>{
+    const sel=el("select",{onchange:()=>{it.day=+sel.value;}});
+    DAYS.forEach((n,i)=>sel.append(el("option",{value:i,textContent:n,selected:i===it.day})));
+    const row=el("div",{className:"ocrrow"},
+      el("input",{type:"checkbox",checked:it.ok,onchange:e=>{it.ok=e.target.checked;}}),sel,
+      el("input",{type:"time",value:it.start,onchange:e=>{it.start=e.target.value;}}),
+      el("input",{type:"time",value:it.end,onchange:e=>{it.end=e.target.value;}}),
+      el("input",{type:"text",className:"tt",value:it.title,placeholder:"名稱",oninput:e=>{it.title=e.target.value;}}),
+      el("input",{type:"text",className:"tt",value:it.place,placeholder:"地點",oninput:e=>{it.place=e.target.value;}}),
+      el("input",{type:"color",value:/^#[0-9a-f]{6}$/i.test(it.color)?it.color:"#006633",oninput:e=>{it.color=e.target.value;}}),
+      el("button",{className:"del",textContent:"✕",onclick:()=>{ocrItems.splice(idx,1);renderOcrItems();}}));
+    if(it.warn)row.append(el("div",{className:"wn",textContent:it.warn}));
+    box.append(row);
+  });
+  box.append(el("button",{className:"green",textContent:"匯入已剔選嘅行程",onclick:importOcr}));
+}
+function importOcr(){
+  let n=0,bad=0,first=null;
+  ocrItems.forEach(it=>{
+    if(!it.ok)return;
+    const title=(it.title||"").trim();
+    if(!title||!it.start||!it.end||toMin(it.end)<=toMin(it.start)){bad++;return;}
+    tt.events.push({id:uid(),day:it.day,title,start:it.start,end:it.end,place:(it.place||"").trim(),note:"",color:it.color||"#006633"});
+    if(first===null)first=it.day;n++;
+  });
+  if(n){saveTT();curDay=first;resetForm();renderTT();$("ocrResult").innerHTML="";ocrItems=[];}
+  $("ocrStatus").textContent=n?`已匯入 ${n} 個行程${bad?`,另有 ${bad} 個因資料不完整被略過`:""}。`:"冇可以匯入嘅行程,請檢查名稱同時間。";
+}
+
+/* ===== 每日事項 & 目標 ===== */
+const TODO_KEY="eduhk_todo_v1";
+let selDate=new Date();selDate.setHours(0,0,0,0);
+const pad=n=>String(n).padStart(2,"0");
+const ds=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parseDs=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d);};
+const todayStr=()=>ds(new Date());
+const saveTodo=()=>store.set(TODO_KEY,todo);
+function normTodo(d){
+  const o={todos:[],goals:[],gpaTarget:""};if(!d)return o;
+  if(Array.isArray(d.todos))d.todos.forEach(t=>{if(t&&t.text&&/^\d{4}-\d{2}-\d{2}$/.test(t.date||""))o.todos.push({id:t.id||uid(),text:String(t.text),date:t.date,done:!!t.done,star:!!t.star});});
+  if(Array.isArray(d.goals))d.goals.forEach(g=>{if(g&&g.title)o.goals.push({id:g.id||uid(),title:String(g.title),deadline:g.deadline||"",progress:Math.max(0,Math.min(100,+g.progress||0)),done:!!g.done});});
+  o.gpaTarget=d.gpaTarget||"";return o;
+}
+function shiftDay(n){selDate.setDate(selDate.getDate()+n);renderTodo();}
+function goToday(){selDate=new Date();selDate.setHours(0,0,0,0);renderTodo();}
+function streakCount(){
+  let n=0;const d=new Date();d.setHours(0,0,0,0);
+  for(let i=0;i<365;i++){
+    const key=ds(d),l=todo.todos.filter(t=>t.date===key),all=l.length>0&&l.every(t=>t.done);
+    if(i===0&&!all){d.setDate(d.getDate()-1);continue;}
+    if(all){n++;d.setDate(d.getDate()-1);}else break;
+  }
+  return n;
+}
+function updateGpaTargetText(){
+  const e=$("gpaTargetText"),tgt=parseFloat(todo.gpaTarget),cum=cumStats();
+  if(isNaN(tgt)){e.innerHTML="<small>設定目標後,GPA 趨勢圖會畫出橙色目標線。</small>";return;}
+  if(cum.gpa===null){e.innerHTML=`<small>目標 ${tgt.toFixed(2)}。輸入成績後會顯示差距。</small>`;return;}
+  const diff=tgt-cum.gpa;
+  e.innerHTML=diff<=0?`<span class="ok">目前 ${cum.gpa.toFixed(2)},已達目標 ${tgt.toFixed(2)} 🎉</span>`
+    :`<span>目前 ${cum.gpa.toFixed(2)},距離目標 ${tgt.toFixed(2)} 仲差 <b>${diff.toFixed(2)}</b></span>`;
+}
+function renderTodo(){
+  const key=ds(selDate);
+  $("todoDate").textContent=`${selDate.getMonth()+1}月${selDate.getDate()}日 ${DAYS[(selDate.getDay()+6)%7]}${key===todayStr()?"(今日)":""}`;
+  const list=todo.todos.filter(t=>t.date===key).sort((a,b)=>(a.done-b.done)||(b.star-a.star));
+  const done=list.filter(t=>t.done).length,pct=list.length?Math.round(done/list.length*100):0;
+  $("todoProgText").innerHTML=list.length?`<small>已完成 ${done} / ${list.length}(${pct}%)</small>`:"<small>呢日未有事項</small>";
+  $("todoBar").style.width=pct+"%";
+  const sk=streakCount();
+  $("streakText").innerHTML=sk>0?`<small>🔥 連續 ${sk} 日完成所有事項</small>`:"<small>當日事項全部完成就會累積連續日數</small>";
+  const evs=dayEvents((selDate.getDay()+6)%7);
+  $("todoTT").innerHTML=evs.length?evs.map(e=>`<div class="chip" style="border-left-color:${e.color}"><b>${e.start}-${e.end}</b> ${esc(e.title)}${e.place?" 📍"+esc(e.place):""}</div>`).join(""):"<small>呢日冇行程</small>";
+  const box=$("todoList");box.innerHTML="";
+  list.forEach(t=>box.append(el("div",{className:"todo"+(t.done?" done":"")},
+    el("input",{type:"checkbox",checked:t.done,onchange:e=>{t.done=e.target.checked;saveTodo();renderTodo();}}),
+    el("span",{className:"tx",textContent:t.text}),
+    el("button",{className:"star"+(t.star?" on":""),textContent:"★",onclick:()=>{t.star=!t.star;saveTodo();renderTodo();}}),
+    el("button",{className:"del",textContent:"✕",onclick:()=>{todo.todos=todo.todos.filter(x=>x.id!==t.id);saveTodo();renderTodo();}}))));
+  const gb=$("goalList");gb.innerHTML="";
+  if(!todo.goals.length)gb.innerHTML="<small>未有目標,喺下面新增。</small>";
+  todo.goals.forEach(g=>{
+    let dl="";
+    if(g.deadline){
+      const days=Math.round((parseDs(g.deadline)-parseDs(todayStr()))/86400000);
+      dl=g.done?`期限 ${g.deadline}`:days<0?`<span class="bad">已逾期 ${-days} 日(${g.deadline})</span>`:days===0?`<span class="bad">今日到期</span>`:`期限 ${g.deadline}(尚餘 ${days} 日)`;
+    }
+    const card=el("div",{className:"goal"+(g.done?" done":""),innerHTML:`<div class="gt"><input type="checkbox" ${g.done?"checked":""}><b>${esc(g.title)}</b></div>
+      <div style="font-size:13px;color:#555;margin:4px 0">${dl} ・ 進度 ${g.progress}%</div>
+      <input type="range" min="0" max="100" step="5" value="${g.progress}"><div class="bar"><div style="width:${g.progress}%"></div></div>`});
+    card.querySelector("input[type=checkbox]").onchange=e=>{g.done=e.target.checked;if(g.done)g.progress=100;saveTodo();renderTodo();};
+    card.querySelector("input[type=range]").onchange=e=>{g.progress=+e.target.value;g.done=g.progress>=100;saveTodo();renderTodo();};
+    card.append(el("button",{className:"del",textContent:"刪除",onclick:()=>{if(confirm("刪除目標「"+g.title+"」?")){todo.goals=todo.goals.filter(x=>x.id!==g.id);saveTodo();renderTodo();}}}));
+    gb.append(card);
+  });
+  $("gpaTarget").value=todo.gpaTarget;updateGpaTargetText();
+}
+function addTodo(){
+  const v=$("todoInput").value.trim();if(!v)return;
+  todo.todos.push({id:uid(),text:v,date:ds(selDate),done:false,star:false});
+  $("todoInput").value="";saveTodo();renderTodo();
+}
+function carryOver(){
+  const t=todayStr();let n=0;
+  todo.todos.forEach(x=>{if(!x.done&&x.date<t){x.date=t;n++;}});
+  if(n){saveTodo();goToday();alert("已將 "+n+" 項未完成事項移到今日");}else alert("冇過往未完成事項");
+}
+function clearDone(){const key=ds(selDate);todo.todos=todo.todos.filter(t=>!(t.date===key&&t.done));saveTodo();renderTodo();}
+function addGoal(){
+  const v=$("goalInput").value.trim();if(!v)return;
+  todo.goals.push({id:uid(),title:v,deadline:$("goalDate").value||"",progress:0,done:false});
+  $("goalInput").value="";$("goalDate").value="";saveTodo();renderTodo();
+}
+function clearTodo(){if(!confirm("確定清除全部事項同目標?"))return;todo=normTodo(null);saveTodo();renderTodo();drawChart();}
+
+/* ===== 事件綁定(唔使 inline onclick)===== */
+const ACT={
+  addSem(){state.sems.push(newSem(state.sems.length+1));render();refresh();save();},
+  calcTarget,
+  exportData(){download(state,"gpa-records.json");},
+  clearAll,saveEvent,cancelEdit,
+  exportTT(){download(tt,"timetable.json");},
+  clearTT,runOCR,applyGrid,
+  prevDay(){shiftDay(-1);},nextDay(){shiftDay(1);},goToday,addTodo,carryOver,clearDone,addGoal,
+  exportTodo(){download(todo,"todo-goals.json");},clearTodo
+};
+document.addEventListener("click",e=>{
+  const p=e.target.closest("[data-page]");if(p){showPage(p.dataset.page);return;}
+  const b=e.target.closest("[data-act]");if(!b)return;
+  const a=b.dataset.act;
+  if(a.startsWith("pick:"))$(a.slice(5)).click();
+  else if(ACT[a])ACT[a]();
+});
+$("importFile").addEventListener("change",e=>{const f=e.target.files[0];if(f)readJSON(f,d=>{state=normalize(d);render();refresh();save();});e.target.value="";});
+$("ttImport").addEventListener("change",e=>{const f=e.target.files[0];if(f)readJSON(f,d=>{tt=normTT(d);saveTT();cancelEdit();renderTT();});e.target.value="";});
+$("todoImport").addEventListener("change",e=>{const f=e.target.files[0];if(f)readJSON(f,d=>{todo=normTodo(d);saveTodo();renderTodo();drawChart();});e.target.value="";});
+$("ocrFile").addEventListener("change",e=>{if(e.target.files[0])ocrPick(e.target.files[0]);});
+["curGPA","curCred","remCred"].forEach(id=>$(id).addEventListener("input",()=>{state[id]=$(id).value;save();}));
+$("progType").addEventListener("change",()=>{state.progType=$("progType").value;save();});
+$("autoFill").addEventListener("change",()=>{state.autoFill=$("autoFill").checked;refresh();save();});
+$("gpaTarget").addEventListener("input",()=>{todo.gpaTarget=$("gpaTarget").value;saveTodo();updateGpaTargetText();drawChart();});
+$("todoInput").addEventListener("keydown",e=>{if(e.key==="Enter")addTodo();});
+window.addEventListener("resize",drawChart);
+
+/* ===== 啟動 ===== */
+function init(){
+  todo=normTodo(store.get(TODO_KEY));
+  state=normalize(store.get(KEY)||store.get(OLD_KEY));
+  tt=normTT(store.get(TT_KEY));
+  render();refresh();curDay=todayIdx;buildDayBar();resetForm();renderTT();renderTodo();
+  const p=store.get("eduhk_last_page");if(p==="tt"||p==="todo")showPage(p);
+}
+try{init();}catch(err){
+  document.body.prepend(el("pre",{textContent:"啟動出錯:"+(err&&err.stack?err.stack:err),style:"color:#c00;background:#fee;padding:10px;white-space:pre-wrap"}));
+}
+</script>
+</body>
+</html>
