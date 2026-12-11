@@ -3,89 +3,124 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>EdUHK GPA、時間表 &amp; 每日事項</title>
+<title>EdUHK 大學生助手：GPA、時間表、功課 &amp; 每日事項</title>
 <style>
+:root{
+  --bg:#f3f6f4;--card:#fff;--text:#222;--muted:#666;--border:#ddd;--soft:#f8faf9;
+  --soft2:#fafafa;--chip:#f2f6f4;--sum:#eef6f0;--th:#e6e6e6;--tdy:#fff4ec;
+  --accent:#063;--orange:#f26b1d;--sec:#888;--del:#c33;--barbg:#e3e8e5;
+  --tabbg:#ddd;--tabtxt:#333;--inbg:#fff;--indis:#f1f3f2;--shadow:#0001;--pre:#f4f4f4;
+}
+[data-theme="dark"]{
+  --bg:#121715;--card:#1b2320;--text:#e8eeeb;--muted:#a2b0a9;--border:#2f3c37;--soft:#222c28;
+  --soft2:#202925;--chip:#24312c;--sum:#1d3529;--th:#27322e;--tdy:#33261d;
+  --accent:#1a8a52;--orange:#f27c38;--sec:#5e6964;--del:#d64545;--barbg:#2d3a35;
+  --tabbg:#27312d;--tabtxt:#cbd5d0;--inbg:#151c19;--indis:#222a27;--shadow:#0005;--pre:#151c19;
+}
 *{box-sizing:border-box}
-body{font-family:-apple-system,"Noto Sans TC",sans-serif;background:#f3f6f4;margin:0;padding:16px;color:#222}
-.wrap{max-width:760px;margin:auto}
-h1{color:#063;font-size:22px}h2{margin:0 0 8px;color:#063;font-size:18px}
-.card{background:#fff;border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 2px 6px #0001}
+body{font-family:-apple-system,"Noto Sans TC",sans-serif;background:var(--bg);margin:0;padding:16px;color:var(--text);transition:background .2s,color .2s}
+.wrap{max-width:780px;margin:auto}
+h1{color:var(--accent);font-size:22px;margin:4px 0 12px}
+h2{margin:0 0 8px;color:var(--accent);font-size:18px}
+.card{background:var(--card);border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 2px 6px var(--shadow)}
 .row,.addrow{display:flex;gap:6px;margin-bottom:8px;align-items:center;flex-wrap:wrap}
-input,select{padding:8px;font-size:16px;border:1px solid #ccc;border-radius:8px;min-width:0;max-width:100%}
-input:disabled{background:#f1f3f2;color:#555}
-.row input,.row select,.addrow input{flex:1}
-.row .cname{flex:1 1 140px}
+input,select{padding:8px;font-size:16px;border:1px solid var(--border);border-radius:8px;min-width:0;max-width:100%;background:var(--inbg);color:var(--text)}
+input:disabled{background:var(--indis);color:var(--muted)}
+.row input,.row select,.addrow input,.addrow select{flex:1}
+.row .cname{flex:1 1 130px}
 .full{width:100%;margin-bottom:6px}
-button{background:#f26b1d;color:#fff;border:0;border-radius:8px;padding:10px 14px;font-size:16px;margin:0 6px 6px 0;cursor:pointer}
+button{background:var(--orange);color:#fff;border:0;border-radius:8px;padding:10px 14px;font-size:15px;margin:0 6px 6px 0;cursor:pointer}
 button:disabled{opacity:.5;cursor:not-allowed}
-.sec{background:#888}.green{background:#063}.del{background:#c33;padding:8px 10px}
-label{display:block;margin:6px 0 3px;font-size:14px;color:#555}
-small{color:#666}.ok{color:#080}.bad{color:#c00}
+.sec{background:var(--sec)}.green{background:var(--accent)}.del{background:var(--del);padding:8px 10px}
+.sm{padding:6px 10px;font-size:13px;margin:0 4px 4px 0}
+label{display:block;margin:6px 0 3px;font-size:14px;color:var(--muted)}
+.chk{display:inline-flex;align-items:center;gap:4px;margin:0 4px 0 0;font-size:13px;color:var(--text);cursor:pointer}
+.chk input{width:17px;height:17px;flex:none;margin:0}
+small{color:var(--muted)}.ok{color:#1b9e4b}.bad{color:#e04848}
 .tblwrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;margin-top:8px;font-size:15px}
-td,th{border-bottom:1px solid #ddd;padding:6px;text-align:center}th{background:#e6e6e6}
+td,th{border-bottom:1px solid var(--border);padding:6px;text-align:center}th{background:var(--th)}
 .tabs{display:flex;gap:6px;margin-bottom:12px}
-.tabs button{flex:1;margin:0;background:#ddd;color:#333;padding:10px 4px;font-size:15px}
-.tabs button.active{background:#063;color:#fff}
+.tabs button{flex:1;margin:0;background:var(--tabbg);color:var(--tabtxt);padding:10px 4px;font-size:14px;font-weight:600}
+.tabs button.active{background:var(--accent);color:#fff}
 .page{display:none}.page.active{display:block}
-.semhead{display:flex;gap:8px;margin-bottom:10px}
-.semhead input{flex:1;font-size:17px;font-weight:600}
-.semsum{background:#eef6f0;border-radius:8px;padding:8px 10px;font-weight:600}
+.semhead{display:flex;gap:8px;margin-bottom:8px;align-items:center;flex-wrap:wrap}
+.semhead input[type=text],.semhead input:not([type]){flex:1 1 160px;font-size:17px;font-weight:600}
+.semsum{background:var(--sum);border-radius:8px;padding:8px 10px;font-weight:600;margin-top:4px}
 .result{font-size:18px;font-weight:600}
+.tag{display:inline-block;padding:2px 6px;border-radius:5px;font-size:11px;font-weight:600;background:var(--barbg);color:var(--text);margin-left:4px}
+.tag.warn{background:#fde8e8;color:#b91c1c}
+[data-theme="dark"] .tag.warn{background:#4b1f1f;color:#fca5a5}
 .days{display:flex;gap:4px;margin-bottom:12px}
-.days button{flex:1;margin:0;padding:10px 0;background:#e3e8e5;color:#333;position:relative}
-.days button.active{background:#063;color:#fff}
-.days button.today::after{content:"";position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:#f26b1d}
-.ev{display:flex;gap:10px;border-left:6px solid #063;background:#f8faf9;border-radius:8px;padding:10px;margin-bottom:8px}
+.days button{flex:1;margin:0;padding:10px 0;background:var(--barbg);color:var(--text);position:relative}
+.days button.active{background:var(--accent);color:#fff}
+.days button.today::after{content:"";position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:var(--orange)}
+.ev{display:flex;gap:10px;border-left:6px solid var(--accent);background:var(--soft);border-radius:8px;padding:10px;margin-bottom:8px}
+.ev.dim{opacity:.55}
 .ev .time{min-width:90px;font-weight:600}.ev .info{flex:1;min-width:0;word-break:break-word}
 .ev .act button{display:block;padding:6px 9px;font-size:14px;margin:0 0 4px}
-.conflict{outline:2px solid #c33}.warn{color:#c33;font-size:13px;font-weight:600}
-.daychk{display:flex;flex-wrap:wrap;gap:8px}.daychk label{display:flex;align-items:center;gap:4px;margin:0;color:#222}
+.conflict{outline:2px solid var(--del)}.warn{color:var(--del);font-size:13px;font-weight:600}
+.daychk{display:flex;flex-wrap:wrap;gap:8px}.daychk label{display:flex;align-items:center;gap:4px;margin:0;color:var(--text)}
 .week{overflow-x:auto}.week table{min-width:640px;table-layout:fixed}
-.week td{vertical-align:top;text-align:left;border:1px solid #e3e3e3;padding:4px;font-size:12px}
-.chip{border-left:4px solid #063;background:#f2f6f4;border-radius:4px;padding:3px 4px;margin-bottom:4px;word-break:break-word}
-.tdy{background:#fff4ec}
-.ocrrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid #ddd;border-radius:8px;padding:8px;margin-bottom:8px;background:#fafafa}
+.week td{vertical-align:top;text-align:left;border:1px solid var(--border);padding:4px;font-size:12px}
+.chip{border-left:4px solid var(--accent);background:var(--chip);border-radius:4px;padding:4px 6px;margin-bottom:4px;word-break:break-word}
+.tdy{background:var(--tdy)}
+.ocrrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid var(--border);border-radius:8px;padding:8px;margin-bottom:8px;background:var(--soft2)}
 .ocrrow input[type=color]{width:36px;height:34px;padding:0}.ocrrow .tt{flex:1 1 140px}
-.ocrrow .wn{flex:1 1 100%;color:#c33;font-size:13px;font-weight:600}
-pre{white-space:pre-wrap;font-size:12px;background:#f4f4f4;padding:8px;border-radius:6px}
+.ocrrow .wn{flex:1 1 100%;color:var(--del);font-size:13px;font-weight:600}
+pre{white-space:pre-wrap;font-size:12px;background:var(--pre);padding:8px;border-radius:6px}
 canvas{width:100%;display:block}
 .datebar{display:flex;gap:6px;align-items:center;margin-bottom:10px}
 .datebar .dt{flex:1;text-align:center;font-weight:700;font-size:17px}.datebar button{margin:0}
-.bar{height:12px;background:#e3e8e5;border-radius:6px;overflow:hidden;margin:6px 0}
-.bar>div{height:100%;background:#063;transition:width .25s}
-.todo{display:flex;align-items:center;gap:8px;padding:8px;border-bottom:1px solid #eee}
+.bar{height:10px;background:var(--barbg);border-radius:6px;overflow:hidden;margin:6px 0}
+.bar>div{height:100%;background:var(--accent);transition:width .25s}
+.todo{display:flex;align-items:center;gap:8px;padding:8px;border-bottom:1px solid var(--border)}
 .todo input{width:20px;height:20px;flex:none}.todo .tx{flex:1;word-break:break-word}
-.todo.done .tx{text-decoration:line-through;color:#999}
-.star{background:none;color:#ccc;padding:4px 6px;margin:0;font-size:20px}.star.on{color:#f2a900}
+.todo.done .tx{text-decoration:line-through;color:var(--muted)}
+.star{background:none;color:#888;padding:4px 6px;margin:0;font-size:20px}.star.on{color:#f2a900}
 .todo .del{padding:4px 9px;margin:0}
-.goal{border:1px solid #ddd;border-radius:10px;padding:10px;margin-bottom:10px;background:#fafafa}
+.goal,.ccard{border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:12px;background:var(--soft2)}
 .goal .gt{display:flex;gap:8px;align-items:center}.goal .gt b{flex:1;word-break:break-word}
-.goal.done b{text-decoration:line-through;color:#999}.goal input[type=range]{width:100%;padding:0}
+.goal.done b{text-decoration:line-through;color:var(--muted)}.goal input[type=range]{width:100%;padding:0}
+.citem{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)}
+.citem.done .ititle{text-decoration:line-through;color:var(--muted)}
+.attbox{background:var(--soft);border-radius:8px;padding:8px 10px;margin:8px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.nextbox{border-left:5px solid var(--orange);background:var(--tdy);padding:10px 12px;border-radius:8px}
 .hid{display:none}
 </style>
 </head>
 <body>
 <div class="wrap">
-<h1>EdUHK GPA、時間表 &amp; 每日事項</h1>
-<div id="jsWarn" style="background:#fff3cd;border:2px solid #f2a900;padding:12px;border-radius:10px;margin-bottom:12px">
+<h1>EdUHK 大學生助手</h1>
+<div id="jsWarn" style="background:#fff3cd;border:2px solid #f2a900;padding:12px;border-radius:10px;margin-bottom:12px;color:#222">
 ⚠ 如果你仍然睇到呢個黃色提示,代表 JavaScript 冇執行,所有掣都唔會有反應。請用 Safari 網址、Documents by Readdle,或放上網站再打開,唔好喺「檔案」App 預覽或聊天視窗入面打開。
 </div>
 <div class="tabs">
 <button data-page="gpa" class="active">GPA</button>
 <button data-page="tt">時間表</button>
+<button data-page="work">功課計分</button>
 <button data-page="todo">每日事項</button>
 </div>
 
+<!-- ===== GPA 分頁 ===== -->
 <div id="page-gpa" class="page active">
 <small id="saveStatus"></small>
 <div class="card"><h2>累積 GPA</h2><div class="result" id="cumResult">—</div><div class="tblwrap"><table id="semTable"></table></div></div>
+<div class="card"><h2>🎓 畢業學分進度</h2><div id="gradProgress"></div>
+<details style="margin-top:8px"><summary><small>設定畢業所需學分</small></summary>
+<div class="row" style="margin-top:8px">
+<div><label>Major</label><input id="reqMajor" type="number" min="0" step="1" style="width:74px"></div>
+<div><label>GE</label><input id="reqGe" type="number" min="0" step="1" style="width:74px"></div>
+<div><label>Elective</label><input id="reqElec" type="number" min="0" step="1" style="width:74px"></div>
+<div><label>FE</label><input id="reqFe" type="number" min="0" step="1" style="width:74px"></div>
+</div></details>
+</div>
 <div class="card"><h2>📈 GPA 趨勢圖</h2><canvas id="gpaChart" height="260"></canvas><small id="chartNote"></small></div>
 <div id="semesters"></div>
 <button class="green" data-act="addSem">+ 新增 Semester</button><br><br>
 <div class="card">
 <h2>Distinction / Honours Calculator</h2>
-<label><input type="checkbox" id="autoFill" checked> 自動由學期紀錄帶入目前 GPA 同已完成學分</label>
+<label class="chk" style="margin-bottom:6px"><input type="checkbox" id="autoFill" checked> 自動由已出成績學期帶入目前 GPA 同已完成學分</label>
 <label>目前 GPA</label><input id="curGPA" class="full" type="number" step="0.01" min="0" max="4.33" placeholder="例如 3.35">
 <label>已完成學分</label><input id="curCred" class="full" type="number" min="0" step="any" placeholder="例如 90">
 <label>剩餘學分</label><input id="remCred" class="full" type="number" min="0.5" step="any" placeholder="例如 30">
@@ -93,19 +128,21 @@ canvas{width:100%;display:block}
 <select id="progType" class="full"><option value="ug">Undergraduate Degree(Honours Classification)</option><option value="pg">Postgraduate Diploma / Sub-Degree</option></select>
 <button data-act="calcTarget">計算所需 GPA</button>
 <div id="targetResult" class="tblwrap"></div>
-<small>剩餘科目最高平均 GPA 以 4.33(全 A+)計算。Field Experience 須達相應要求。</small>
+<small>剩餘科目最高平均 GPA 以 4.33(全 A+)計算。Field Experience 須達相應要求。重修同一科目名會自動以最新重修成績取代舊成績。</small>
 </div>
 <div class="card">
-<h2>資料管理</h2>
-<button class="sec" data-act="exportData">匯出 JSON</button>
-<button class="sec" data-act="pick:importFile">匯入 JSON</button>
-<button class="del" data-act="clearAll">清除全部紀錄</button>
+<h2>GPA 資料管理</h2>
+<button class="sec" data-act="exportData">匯出 GPA JSON</button>
+<button class="sec" data-act="pick:importFile">匯入 GPA JSON</button>
+<button class="del" data-act="clearAll">清除全部 GPA 紀錄</button>
 <input type="file" id="importFile" accept=".json" class="hid"><br>
-<small>資料只儲存喺呢部裝置嘅瀏覽器,唔會上傳。IP、W 等無成績嘅科目揀「不計」。</small>
+<small>IP、W 等無成績亦無學分揀「不計」；Pass-Fail 及格揀「Pass(計學分)」。</small>
 </div>
 </div>
 
+<!-- ===== 時間表分頁 ===== -->
 <div id="page-tt" class="page">
+<div class="card"><div id="nextClassBox"></div><div id="semWeekNote" style="margin-top:6px"></div></div>
 <div class="days" id="dayBar"></div>
 <div class="card"><h2 id="dayTitle">星期一</h2><div id="dayEvents"></div></div>
 <div class="card">
@@ -113,10 +150,12 @@ canvas{width:100%;display:block}
 <label>行程名稱</label><input id="evTitle" class="full" placeholder="例如:EDUC1234 Lecture">
 <div class="row"><div style="flex:1"><label>開始</label><input id="evStart" class="full" type="time" value="09:00"></div>
 <div style="flex:1"><label>結束</label><input id="evEnd" class="full" type="time" value="10:00"></div></div>
-<label>地點(可留空)</label><input id="evPlace" class="full">
+<div class="row">
+<div style="flex:1"><label>週次頻率</label><select id="evFreq" class="full"><option value="all">每週</option><option value="odd">單週 (Odd)</option><option value="even">雙週 (Even)</option></select></div>
+<div style="flex:1"><label>顏色</label><select id="evColor" class="full"><option value="#006633">綠</option><option value="#f26b1d">橙</option><option value="#1e6fd9">藍</option><option value="#8e44ad">紫</option><option value="#c0392b">紅</option><option value="#555555">灰</option></select></div>
+</div>
+<label>地點(可留空)</label><input id="evPlace" class="full" placeholder="例如:B4-LP-06">
 <label>備註(可留空)</label><input id="evNote" class="full">
-<label>顏色</label>
-<select id="evColor" class="full"><option value="#006633">綠</option><option value="#f26b1d">橙</option><option value="#1e6fd9">藍</option><option value="#8e44ad">紫</option><option value="#c0392b">紅</option><option value="#555555">灰</option></select>
 <label>適用日子(可多選)</label><div class="daychk" id="evDays"></div><br>
 <button class="green" id="evSaveBtn" data-act="saveEvent">新增行程</button>
 <button class="sec hid" id="evCancelBtn" data-act="cancelEdit">取消編輯</button>
@@ -138,22 +177,66 @@ canvas{width:100%;display:block}
 <div id="ocrResult"></div>
 <details><summary>辨識出嚟嘅原文</summary><pre id="ocrRaw"></pre></details>
 </div>
-<div class="card"><h2>本週總覽</h2><div class="week" id="weekView"></div></div>
+<div class="card">
+<h2>本週總覽 &amp; 匯出工具</h2>
+<div class="week" id="weekView"></div>
+<hr style="border:0;border-top:1px solid var(--border);margin:12px 0">
+<div class="row">
+<div style="flex:1"><label>學期第 1 週開始日（計算單雙週及匯出 .ics 用）</label><input id="semStart" class="full" type="date"></div>
+<div style="width:110px"><label>教學週數</label><input id="semWeeks" class="full" type="number" min="1" max="30" value="13"></div>
+</div>
+<button class="green" data-act="exportICS">📅 匯出 .ics 行事曆</button>
+<button data-act="exportWallpaper">📱 生成手機鎖機牆紙 PNG</button>
+<div id="wallPreview" class="hid" style="margin-top:10px"><small>已生成牆紙（手機可長按下方圖片儲存）：</small><img id="wallImg" alt="課表牆紙" style="max-width:240px;display:block;margin-top:6px;border-radius:10px;border:1px solid var(--border)"></div>
+</div>
 <div class="card">
 <h2>時間表資料</h2>
-<button class="sec" data-act="exportTT">匯出 JSON</button>
-<button class="sec" data-act="pick:ttImport">匯入 JSON</button>
+<button class="sec" data-act="exportTT">匯出時間表 JSON</button>
+<button class="sec" data-act="pick:ttImport">匯入時間表 JSON</button>
 <button class="del" data-act="clearTT">清除全部行程</button>
 <input type="file" id="ttImport" accept=".json" class="hid">
 </div>
 </div>
 
+<!-- ===== 功課 & 計分分頁 ===== -->
+<div id="page-work" class="page">
+<small id="workStatus" class="bad"></small>
+<div class="card">
+<h2>⏳ 功課、測驗 &amp; Exam 倒數</h2>
+<div id="deadlineSummary"></div>
+</div>
+<div class="card">
+<h2>➕ 快速新增功課 / Assessment</h2>
+<div class="row">
+<input id="asCourse" list="courseSuggest" placeholder="科目名 (例如 EDUC1234)" style="flex:1 1 130px">
+<select id="asType" style="max-width:130px"><option>Essay</option><option>Presentation</option><option>Mid-term</option><option>Exam</option><option>Quiz</option><option>Project</option><option>其他</option></select>
+</div>
+<div class="row">
+<input id="asTitle" placeholder="項目名稱 (例如 Final Paper)" style="flex:1 1 160px">
+<input id="asWeight" type="number" min="0" max="100" step="any" placeholder="比重 %" style="max-width:95px">
+</div>
+<div class="row">
+<div style="flex:1"><label>截止日期（可留空）</label><input id="asDate" type="date" class="full"></div>
+<div style="flex:1"><label>截止時間（可留空）</label><input id="asTime" type="time" class="full"></div>
+</div>
+<button class="green" data-act="addAssessment">新增項目</button>
+<datalist id="courseSuggest"></datalist>
+</div>
+<div class="card">
+<h2>📊 單科計分 &amp; 出席率管理</h2>
+<div class="addrow"><input id="newCourseName" list="courseSuggest" placeholder="新增科目 (例如 CHI1234)"><button class="green" data-act="addCourse">新增科目</button></div>
+<div id="courseList"></div>
+</div>
+</div>
+
+<!-- ===== 每日事項分頁 ===== -->
 <div id="page-todo" class="page">
 <small id="todoStatus" class="bad"></small>
 <div class="card">
 <div class="datebar"><button class="sec" data-act="prevDay">◀</button><div class="dt" id="todoDate">—</div><button class="sec" data-act="nextDay">▶</button><button class="green" data-act="goToday">今日</button></div>
 <div id="todoProgText"></div><div class="bar"><div id="todoBar" style="width:0%"></div></div><div id="streakText"></div>
 </div>
+<div class="card"><h2>📚 當日功課 / Exam 提醒</h2><div id="todoDeadlines"></div></div>
 <div class="card"><h2>📅 當日時間表</h2><div id="todoTT"></div></div>
 <div class="card">
 <h2>✅ 每日要做事項</h2>
@@ -173,11 +256,21 @@ canvas{width:100%;display:block}
 </div>
 <div class="card">
 <h2>每日事項資料</h2>
-<button class="sec" data-act="exportTodo">匯出 JSON</button>
-<button class="sec" data-act="pick:todoImport">匯入 JSON</button>
+<button class="sec" data-act="exportTodo">匯出事項 JSON</button>
+<button class="sec" data-act="pick:todoImport">匯入事項 JSON</button>
 <button class="del" data-act="clearTodo">清除全部事項同目標</button>
 <input type="file" id="todoImport" accept=".json" class="hid">
 </div>
+</div>
+
+<!-- ===== 全機備份與深色模式 ===== -->
+<div class="card">
+<h2>⚙ 外觀與全機備份</h2>
+<button class="sec" id="themeBtn" data-act="toggleTheme">🌙 深色模式</button>
+<button class="green" data-act="exportAll">📦 全機匯出備份 (JSON)</button>
+<button class="sec" data-act="pick:allImport">📥 全機還原備份 (JSON)</button>
+<input type="file" id="allImport" accept=".json" class="hid"><br>
+<small>全機備份包含 GPA、畢業學分、時間表、功課計分、出席率、每日事項及目標。</small>
 </div>
 </div>
 
@@ -191,37 +284,58 @@ const toMin=t=>{const [h,m]=t.split(":").map(Number);return h*60+m;};
 const safeColor=c=>/^#[0-9a-f]{3,6}$/i.test(String(c||"").trim())?String(c).trim():"#006633";
 const isTime=t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(String(t||""));
 const isDateStr=s=>/^\d{4}-\d{2}-\d{2}$/.test(String(s||""));
+const pad=n=>String(n).padStart(2,"0");
+const ds=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parseDs=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d);};
+const todayStr=()=>ds(new Date());
 const DAYS=["星期一","星期二","星期三","星期四","星期五","星期六","星期日"],DAYS_S=["一","二","三","四","五","六","日"];
+const CATS={major:"Major",ge:"GE",elective:"Elective",fe:"FE",none:"不計畢業"};
 const store={get(k){try{return JSON.parse(localStorage.getItem(k)||"null");}catch(e){return null;}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}};
-function download(obj,name){
-  const u=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:"application/json"}));
-  const a=el("a",{href:u,download:name});a.click();
-  setTimeout(()=>URL.revokeObjectURL(u),1000);
+function downloadBlob(blob,name){
+  const u=URL.createObjectURL(blob),a=el("a",{href:u,download:name});a.click();
+  setTimeout(()=>URL.revokeObjectURL(u),1500);
 }
+function download(obj,name){downloadBlob(new Blob([JSON.stringify(obj,null,2)],{type:"application/json"}),name);}
 function readJSON(file,cb){const r=new FileReader();r.onload=()=>{try{cb(JSON.parse(r.result));}catch(e){alert("檔案格式不正確");}};r.readAsText(file);}
 
+/* ===== 主題 ===== */
+const THEME_KEY="eduhk_theme";
+function applyTheme(t){
+  const dark=t==="dark";
+  document.documentElement.dataset.theme=dark?"dark":"light";
+  $("themeBtn").textContent=dark?"☀ 淺色模式":"🌙 深色模式";
+  store.set(THEME_KEY,dark?"dark":"light");
+  if($("page-gpa").classList.contains("active"))drawChart();
+}
+function toggleTheme(){applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");}
+
 function showPage(p){
-  ["gpa","tt","todo"].forEach(x=>{
+  ["gpa","tt","work","todo"].forEach(x=>{
     $("page-"+x).classList.toggle("active",x===p);
     document.querySelector('[data-page="'+x+'"]').classList.toggle("active",x===p);
   });
   store.set("eduhk_last_page",p);window.scrollTo(0,0);
   if(p==="gpa")drawChart();
   if(p==="tt")renderTT();
+  if(p==="work")renderWork();
   if(p==="todo")renderTodo();
 }
 
 /* ===== GPA ===== */
 const KEY="eduhk_gpa_calc_v2",OLD_KEY="eduhk_gpa_calc_v1";
 const GRADES={"A+":4.33,"A":4,"A-":3.67,"B+":3.33,"B":3,"B-":2.67,"C+":2.33,"C":2,"C-":1.67,"D":1,"F":0};
+const GRADE_OPTS=[...Object.keys(GRADES),"Pass(計學分)","不計"];
 const UG=[["First",3.4],["Second (Division I)",3],["Second (Division II)",2.5],["Third",2.2],["Pass",2]];
 const PG=[["Distinction",3.4],["Credit",2.7],["Pass",2]];
 const MAX=4.33;
-let state={sems:[],curGPA:"",curCred:"",remCred:"",progType:"ug",autoFill:true};
+let state={sems:[],curGPA:"",curCred:"",remCred:"",progType:"ug",autoFill:true,gradReq:{major:60,ge:24,elective:24,fe:12}};
+let tt={events:[],semStart:"",totalWeeks:13};
 let todo={todos:[],goals:[],gpaTarget:""};
-const blankCourse=()=>({name:"",cred:3,grade:"A"});
-const newSem=n=>({name:"Semester "+n,courses:[blankCourse(),blankCourse(),blankCourse(),blankCourse()]});
+let work={courses:[]};
+const blankCourse=()=>({name:"",cred:3,grade:"A",cat:"major",retake:false});
+const newSem=n=>({name:"Semester "+n,whatIf:false,courses:[blankCourse(),blankCourse(),blankCourse(),blankCourse()]});
+
 function save(){
   const ok=store.set(KEY,state),s=$("saveStatus");
   s.textContent=ok?"✓ 已自動儲存":"無法儲存(瀏覽器可能封鎖咗儲存功能)";
@@ -232,29 +346,79 @@ function semStats(sem){
   sem.courses.forEach(c=>{const g=GRADES[c.grade],k=Math.max(0,parseFloat(c.cred)||0);if(g===undefined)return;pts+=g*k;cr+=k;});
   return {pts,cr,gpa:cr?pts/cr:null};
 }
-function cumStats(){
-  let pts=0,cr=0;
-  state.sems.forEach(s=>{const t=semStats(s);pts+=t.pts;cr+=t.cr;});
-  return {pts,cr,gpa:cr?pts/cr:null};
+function computeAllGpa(){
+  const replaced=new Set();
+  const seen={};
+  state.sems.forEach((sem,si)=>{
+    sem.courses.forEach((c,ci)=>{
+      const g=GRADES[c.grade],nm=(c.name||"").trim().toLowerCase();
+      if(g===undefined)return;
+      if(c.retake&&nm&&seen[nm])seen[nm].forEach(k=>replaced.add(k));
+      if(nm){if(!seen[nm])seen[nm]=[];seen[nm].push(si+":"+ci);}
+    });
+  });
+  let aPts=0,aCr=0,sPts=0,sCr=0;
+  const grad={major:{done:0,sim:0},ge:{done:0,sim:0},elective:{done:0,sim:0},fe:{done:0,sim:0}};
+  const semRows=[];
+  state.sems.forEach((sem,si)=>{
+    const t=semStats(sem);
+    sem.courses.forEach((c,ci)=>{
+      const id=si+":"+ci,k=Math.max(0,parseFloat(c.cred)||0),g=GRADES[c.grade];
+      if(!replaced.has(id)){
+        if(g!==undefined){
+          sPts+=g*k;sCr+=k;
+          if(!sem.whatIf){aPts+=g*k;aCr+=k;}
+        }
+        const passed=(g!==undefined&&g>0)||c.grade==="Pass(計學分)";
+        if(passed&&grad[c.cat]){
+          if(sem.whatIf)grad[c.cat].sim+=k;
+          else grad[c.cat].done+=k;
+        }
+      }
+    });
+    semRows.push({name:sem.name,whatIf:!!sem.whatIf,cr:t.cr,gpa:t.gpa,cumAct:aCr?aPts/aCr:null,cumSim:sCr?sPts/sCr:null});
+  });
+  return {
+    replaced,
+    actual:{pts:aPts,cr:aCr,gpa:aCr?aPts/aCr:null},
+    sim:{pts:sPts,cr:sCr,gpa:sCr?sPts/sCr:null},
+    grad,semRows,hasWhatIf:state.sems.some(s=>s.whatIf)
+  };
 }
 const classify=(g,list)=>{for(const [n,m] of list)if(g>=m-1e-9)return n;return "未達最低等級(GPA < 2.00)";};
 const f2=x=>x===null?"—":x.toFixed(2);
 
 function render(){
   const box=$("semesters");box.innerHTML="";
+  const res=computeAllGpa();
   state.sems.forEach((sem,si)=>{
     const card=el("div",{className:"card"});
     const nameIn=el("input",{value:sem.name,oninput:()=>{sem.name=nameIn.value;refresh();save();}});
-    card.append(el("div",{className:"semhead"},nameIn,el("button",{className:"del",textContent:"刪除學期",onclick:()=>{
-      if(confirm("刪除 "+sem.name+"?")){state.sems.splice(si,1);render();refresh();save();}}})));
+    const wiChk=el("input",{type:"checkbox",checked:!!sem.whatIf,onchange:()=>{sem.whatIf=wiChk.checked;render();refresh();save();}});
+    card.append(el("div",{className:"semhead"},
+      nameIn,
+      el("label",{className:"chk"},wiChk,"預計中"),
+      el("button",{className:"del sm",textContent:"刪除學期",onclick:()=>{
+        if(confirm("刪除 "+sem.name+"?")){state.sems.splice(si,1);render();refresh();save();}}})
+    ));
     sem.courses.forEach((c,ci)=>{
-      const n=el("input",{className:"cname",placeholder:"科目名稱(可留空)",value:c.name,oninput:()=>{c.name=n.value;save();}});
+      const isRep=res.replaced.has(si+":"+ci);
+      const n=el("input",{className:"cname",placeholder:"科目名稱(如 EDUC1234)",value:c.name,oninput:()=>{c.name=n.value;refresh();save();}});
       const k=el("input",{type:"number",min:0,step:"any",value:c.cred,title:"學分",oninput:()=>{c.cred=k.value;refresh();save();}});
-      k.style.maxWidth="80px";
-      const g=el("select",{onchange:()=>{c.grade=g.value;refresh();save();}});
-      g.style.maxWidth="100px";
-      Object.keys(GRADES).concat(["不計"]).forEach(x=>g.append(el("option",{textContent:x,selected:x===c.grade})));
-      card.append(el("div",{className:"row"},n,k,g,el("button",{className:"del",textContent:"✕",onclick:()=>{sem.courses.splice(ci,1);render();refresh();save();}})));
+      k.style.maxWidth="72px";
+      const g=el("select",{onchange:()=>{c.grade=g.value;render();refresh();save();}});
+      g.style.maxWidth="112px";
+      GRADE_OPTS.forEach(x=>g.append(el("option",{textContent:x,selected:x===c.grade})));
+      const cat=el("select",{onchange:()=>{c.cat=cat.value;refresh();save();}});
+      cat.style.maxWidth="96px";
+      Object.entries(CATS).forEach(([val,lab])=>cat.append(el("option",{value:val,textContent:lab,selected:val===(c.cat||"major")})));
+      const rtChk=el("input",{type:"checkbox",checked:!!c.retake,onchange:()=>{c.retake=rtChk.checked;render();refresh();save();}});
+      const row=el("div",{className:"row"},n,k,g,cat,
+        el("label",{className:"chk",title:"勾選以取代較早學期相同名稱嘅科目"},rtChk,"重修"),
+        el("button",{className:"del sm",textContent:"✕",onclick:()=>{sem.courses.splice(ci,1);render();refresh();save();}})
+      );
+      if(isRep)row.append(el("span",{className:"tag warn",textContent:"已被重修取代"}));
+      card.append(row);
     });
     card.append(el("button",{textContent:"+ 加科目",onclick:()=>{sem.courses.push(blankCourse());render();refresh();save();}}));
     card.append(el("div",{className:"semsum",id:"sum"+si}));
@@ -262,36 +426,57 @@ function render(){
   });
   $("curGPA").value=state.curGPA;$("curCred").value=state.curCred;
   $("remCred").value=state.remCred;$("progType").value=state.progType;$("autoFill").checked=state.autoFill;
+  $("reqMajor").value=state.gradReq.major;$("reqGe").value=state.gradReq.ge;
+  $("reqElec").value=state.gradReq.elective;$("reqFe").value=state.gradReq.fe;
 }
 function refresh(){
-  state.sems.forEach((s,i)=>{const t=semStats(s),e=$("sum"+i);if(e)e.textContent=`本學期 GPA:${f2(t.gpa)}(${t.cr} 學分)`;});
-  const cum=cumStats();
-  $("cumResult").innerHTML=cum.gpa===null?"未有成績":
-    `累積 GPA:${cum.gpa.toFixed(2)}(${cum.cr} 學分)<br><small>UG:${classify(cum.gpa,UG)} ／ PG & Sub-degree:${classify(cum.gpa,PG)}</small>`;
-  let h="<tr><th>Semester</th><th>學分</th><th>GPA</th><th>累積 GPA</th></tr>",pts=0,cr=0;
-  state.sems.forEach(s=>{const t=semStats(s);pts+=t.pts;cr+=t.cr;
-    h+=`<tr><td>${esc(s.name)}</td><td>${t.cr}</td><td>${f2(t.gpa)}</td><td>${cr?(pts/cr).toFixed(2):"—"}</td></tr>`;});
+  const res=computeAllGpa();
+  state.sems.forEach((s,i)=>{const t=semStats(s),e=$("sum"+i);if(e)e.textContent=`${s.whatIf?"[預計] ":""}本學期 GPA:${f2(t.gpa)}(${t.cr} 學分)`;});
+  const a=res.actual,s=res.sim;
+  let cumHtml=a.gpa===null?"未有已出成績":`實際累積 GPA:${a.gpa.toFixed(2)}(${a.cr} 學分)<br><small>UG:${classify(a.gpa,UG)} ／ PG & Sub-degree:${classify(a.gpa,PG)}</small>`;
+  if(res.hasWhatIf&&s.gpa!==null){
+    cumHtml+=`<div style="margin-top:6px;font-size:15px;color:var(--orange)">🔮 連預計學期模擬 GPA：${s.gpa.toFixed(2)}（${s.cr} 學分・${classify(s.gpa,UG)}）</div>`;
+  }
+  $("cumResult").innerHTML=cumHtml;
+
+  let h="<tr><th>Semester</th><th>學分</th><th>學期 GPA</th><th>累積 GPA</th></tr>";
+  res.semRows.forEach(r=>{
+    const cumVal=r.whatIf?(r.cumSim!==null?r.cumSim.toFixed(2)+" (模擬)":"—"):f2(r.cumAct);
+    h+=`<tr><td>${esc(r.name)}${r.whatIf?' <span class="tag">預計</span>':""}</td><td>${r.cr}</td><td>${f2(r.gpa)}</td><td>${cumVal}</td></tr>`;
+  });
   $("semTable").innerHTML=state.sems.length?h:"";
+
+  const gp=$("gradProgress");gp.innerHTML="";
+  let totDone=0,totSim=0,totReq=0;
+  [["major","Major"],["ge","GE"],["elective","Minor / Elective"],["fe","Field Experience"]].forEach(([k,lab])=>{
+    const req=Math.max(0,+state.gradReq[k]||0),d=res.grad[k].done,sm=res.grad[k].sim;
+    totDone+=d;totSim+=sm;totReq+=req;
+    const pct=req?Math.min(100,Math.round(d/req*100)):0;
+    gp.append(el("div",{style:"margin-bottom:8px",innerHTML:`<div style="display:flex;justify-content:space-between;font-size:13px"><b>${lab}</b><span>${d}${sm?` (+${sm} 預計)`:""} / ${req} 學分 (${pct}%)</span></div>
+      <div class="bar"><div style="width:${pct}%"></div></div>`}));
+  });
+  gp.append(el("small",{textContent:`合計已完成 ${totDone}${totSim?` (+${totSim} 預計)`:""} / ${totReq} 畢業學分`}));
+
   $("curGPA").disabled=state.autoFill;$("curCred").disabled=state.autoFill;
   if(state.autoFill){
-    state.curGPA=cum.gpa!==null?cum.gpa.toFixed(2):"";
-    state.curCred=cum.gpa!==null?String(cum.cr):"";
+    state.curGPA=a.gpa!==null?a.gpa.toFixed(2):"";
+    state.curCred=a.gpa!==null?String(a.cr):"";
     $("curGPA").value=state.curGPA;$("curCred").value=state.curCred;
   }
-  drawChart();updateGpaTargetText();
+  updateCourseSuggest();drawChart();updateGpaTargetText();
 }
 function nearest(x){for(const [k,v] of Object.entries(GRADES).reverse())if(v>=x-1e-9)return k;return "A+";}
 function calcTarget(){
-  const cum=cumStats();
-  const useAuto=state.autoFill&&cum.gpa!==null;
-  const g=useAuto?cum.gpa:parseFloat($("curGPA").value);
-  const c=useAuto?cum.cr:parseFloat($("curCred").value);
+  const res=computeAllGpa(),a=res.actual;
+  const useAuto=state.autoFill&&a.gpa!==null;
+  const g=useAuto?a.gpa:parseFloat($("curGPA").value);
+  const c=useAuto?a.cr:parseFloat($("curCred").value);
   const r=parseFloat($("remCred").value);
   const list=$("progType").value==="ug"?UG:PG,out=$("targetResult");
   if(isNaN(g)||isNaN(c)||isNaN(r)||g<0||g>MAX||c<0||r<=0){
     out.innerHTML=`<p class='bad'>請填妥有效數值（GPA 須為 0–${MAX}，已完成學分 ≥ 0，剩餘學分 > 0）</p>`;return;
   }
-  const curPts=useAuto?cum.pts:g*c;
+  const curPts=useAuto?a.pts:g*c;
   let h="<table><tr><th>等級</th><th>最低 GPA</th><th>剩餘科目所需平均</th><th>狀態</th></tr>";
   for(const [n,min] of list){
     const need=(min*(c+r)-curPts)/r;
@@ -305,12 +490,19 @@ function calcTarget(){
 }
 function isValidGpaImport(d){return !!(d&&typeof d==="object"&&(Array.isArray(d.sems)||Array.isArray(d.courses)));}
 function normalize(d){
-  const s={sems:[],curGPA:"",curCred:"",remCred:"",progType:"ug",autoFill:true};
-  const cc=c=>({name:c&&c.name?String(c.name):"",cred:(c&&c.cred!==undefined)?c.cred:3,grade:(c&&(GRADES[c.grade]!==undefined||c.grade==="不計"))?c.grade:"A"});
-  if(d&&Array.isArray(d.sems))s.sems=d.sems.map(x=>({name:(x&&x.name)?String(x.name):"Semester",courses:(x&&Array.isArray(x.courses)?x.courses:[]).map(cc)}));
-  else if(d&&Array.isArray(d.courses))s.sems=[{name:"Semester 1",courses:d.courses.map(cc)}];
-  if(d){s.curGPA=d.curGPA||"";s.curCred=d.curCred||"";s.remCred=d.remCred||"";s.progType=d.progType==="pg"?"pg":"ug";
-    s.autoFill=d.autoFill===undefined?true:!!d.autoFill;}
+  const s={sems:[],curGPA:"",curCred:"",remCred:"",progType:"ug",autoFill:true,gradReq:{major:60,ge:24,elective:24,fe:12}};
+  const cc=c=>({name:c&&c.name?String(c.name):"",cred:(c&&c.cred!==undefined)?c.cred:3,
+    grade:(c&&(GRADES[c.grade]!==undefined||c.grade==="不計"||c.grade==="Pass(計學分)"))?c.grade:"A",
+    cat:(c&&CATS[c.cat])?c.cat:"major",retake:!!(c&&c.retake)});
+  if(d&&Array.isArray(d.sems))s.sems=d.sems.map(x=>({name:(x&&x.name)?String(x.name):"Semester",whatIf:!!(x&&x.whatIf),courses:(x&&Array.isArray(x.courses)?x.courses:[]).map(cc)}));
+  else if(d&&Array.isArray(d.courses))s.sems=[{name:"Semester 1",whatIf:false,courses:d.courses.map(cc)}];
+  if(d){
+    s.curGPA=d.curGPA||"";s.curCred=d.curCred||"";s.remCred=d.remCred||"";s.progType=d.progType==="pg"?"pg":"ug";
+    s.autoFill=d.autoFill===undefined?true:!!d.autoFill;
+    if(d.gradReq&&typeof d.gradReq==="object"){
+      ["major","ge","elective","fe"].forEach(k=>{if(d.gradReq[k]!==undefined)s.gradReq[k]=Math.max(0,+d.gradReq[k]||0);});
+    }
+  }
   if(!s.sems.length)s.sems=[newSem(1)];
   return s;
 }
@@ -320,32 +512,30 @@ function clearAll(){
   state=normalize(null);$("targetResult").innerHTML="";render();refresh();
 }
 function validGpaTarget(){
-  const raw=String(todo.gpaTarget||"").trim();
-  if(!raw)return NaN;
-  const v=parseFloat(raw);
-  return (!isNaN(v)&&v>=0&&v<=MAX)?v:NaN;
+  const raw=String(todo.gpaTarget||"").trim();if(!raw)return NaN;
+  const v=parseFloat(raw);return (!isNaN(v)&&v>=0&&v<=MAX)?v:NaN;
 }
 function drawChart(){
-  const cv=$("gpaChart"),W=cv.clientWidth;
-  if(!W)return;
+  const cv=$("gpaChart"),W=cv.clientWidth;if(!W)return;
   const H=260,dpr=window.devicePixelRatio||1;
   cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.height=H+"px";
   const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
-  const pts=[];let ps=0,pc=0;
-  state.sems.forEach(s=>{const t=semStats(s);ps+=t.pts;pc+=t.cr;if(t.gpa!==null)pts.push({name:s.name,sem:t.gpa,cum:ps/pc});});
+  const dark=document.documentElement.dataset.theme==="dark";
+  const gridCol=dark?"#2d3a35":"#e5e5e5",txtCol=dark?"#cbd5d0":"#222",mutCol=dark?"#99a8a1":"#666",greenCol=dark?"#26b36b":"#006633";
+  const res=computeAllGpa();
+  const pts=res.semRows.filter(r=>r.gpa!==null).map(r=>({name:r.name,sem:r.gpa,cum:r.whatIf?r.cumSim:r.cumAct,whatIf:r.whatIf}));
   const tgt=validGpaTarget(),note=$("chartNote");
-  if(!pts.length){ctx.fillStyle="#888";ctx.font="14px sans-serif";ctx.textAlign="center";ctx.fillText("輸入成績後會顯示趨勢圖",W/2,H/2);note.textContent="";return;}
+  if(!pts.length){ctx.fillStyle=mutCol;ctx.font="14px sans-serif";ctx.textAlign="center";ctx.fillText("輸入成績後會顯示趨勢圖",W/2,H/2);note.textContent="";return;}
   const vals=pts.flatMap(p=>[p.sem,p.cum]).concat([3.4]);if(!isNaN(tgt))vals.push(tgt);
   let hi=Math.ceil((Math.max(...vals)+.05)*2)/2,lo=Math.max(0,Math.floor((Math.min(...vals)-.05)*2)/2);
-  if(hi>4.5)hi=4.5;
-  if(hi-lo<1)hi=lo+1;
+  if(hi>4.5)hi=4.5;if(hi-lo<1)hi=lo+1;
   const L=38,R=12,T=26,B=40;
   const X=i=>pts.length===1?(L+(W-L-R)/2):L+(W-L-R)*i/(pts.length-1);
   const Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
   ctx.font="11px sans-serif";ctx.textAlign="right";ctx.textBaseline="middle";
   for(let v=lo;v<=hi+1e-9;v+=.5){
-    ctx.strokeStyle="#e5e5e5";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(W-R,Y(v));ctx.stroke();
-    ctx.fillStyle="#666";ctx.fillText(v.toFixed(1),L-5,Y(v));
+    ctx.strokeStyle=gridCol;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(W-R,Y(v));ctx.stroke();
+    ctx.fillStyle=mutCol;ctx.fillText(v.toFixed(1),L-5,Y(v));
   }
   const ref=(v,col,label,alignRight)=>{
     ctx.save();ctx.setLineDash([6,4]);ctx.strokeStyle=col;ctx.lineWidth=1.5;
@@ -353,30 +543,38 @@ function drawChart(){
     ctx.fillStyle=col;ctx.textAlign=alignRight?"right":"left";ctx.textBaseline="bottom";
     ctx.fillText(label,alignRight?W-R-4:L+4,Y(v)-2);
   };
-  ref(3.4,"#1e6fd9","First / Distinction 3.40",false);
+  ref(3.4,"#3b82f6","First / Distinction 3.40",false);
   if(!isNaN(tgt))ref(tgt,"#f26b1d","目標 "+tgt.toFixed(2),Math.abs(Y(tgt)-Y(3.4))<16);
-  const series=(key,col,w,lab)=>{
-    ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();
-    pts.forEach((p,i)=>{if(i)ctx.lineTo(X(i),Y(p[key]));else ctx.moveTo(X(i),Y(p[key]));});ctx.stroke();
-    pts.forEach((p,i)=>{
-      ctx.fillStyle=col;ctx.beginPath();ctx.arc(X(i),Y(p[key]),4,0,7);ctx.fill();
-      if(lab){ctx.fillStyle="#222";ctx.textAlign="center";ctx.textBaseline="bottom";ctx.fillText(p[key].toFixed(2),X(i),Y(p[key])-7);}
-    });
-  };
-  series("sem","#8aa4c8",2,false);series("cum","#006633",3,true);
-  ctx.fillStyle="#555";ctx.textAlign="center";ctx.textBaseline="top";
+  // 學期 GPA
+  ctx.strokeStyle="#8aa4c8";ctx.lineWidth=2;ctx.beginPath();
+  pts.forEach((p,i)=>{if(i)ctx.lineTo(X(i),Y(p.sem));else ctx.moveTo(X(i),Y(p.sem));});ctx.stroke();
+  pts.forEach((p,i)=>{ctx.fillStyle="#8aa4c8";ctx.beginPath();ctx.arc(X(i),Y(p.sem),3.5,0,7);ctx.fill();});
+  // 累積 GPA（實線=已出，虛線=預計）
+  for(let i=1;i<pts.length;i++){
+    ctx.save();
+    if(pts[i].whatIf||pts[i-1].whatIf)ctx.setLineDash([5,4]);
+    ctx.strokeStyle=pts[i].whatIf?"#f26b1d":greenCol;ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(X(i-1),Y(pts[i-1].cum));ctx.lineTo(X(i),Y(pts[i].cum));ctx.stroke();
+    ctx.restore();
+  }
+  pts.forEach((p,i)=>{
+    ctx.fillStyle=p.whatIf?"#f26b1d":greenCol;ctx.beginPath();ctx.arc(X(i),Y(p.cum),4.5,0,7);ctx.fill();
+    ctx.fillStyle=txtCol;ctx.textAlign="center";ctx.textBaseline="bottom";
+    ctx.fillText(p.cum.toFixed(2)+(p.whatIf?"*":""),X(i),Y(p.cum)-7);
+  });
+  ctx.fillStyle=mutCol;ctx.textAlign="center";ctx.textBaseline="top";
   pts.forEach((p,i)=>ctx.fillText(p.name.length>9?p.name.slice(0,8)+"…":p.name,X(i),H-B+8));
   ctx.textAlign="left";ctx.textBaseline="middle";
   const lx=Math.max(L,W-132);
-  ctx.fillStyle="#006633";ctx.fillRect(lx,8,14,4);ctx.fillStyle="#333";ctx.fillText("累積",lx+18,10);
-  ctx.fillStyle="#8aa4c8";ctx.fillRect(lx+56,8,14,4);ctx.fillStyle="#333";ctx.fillText("學期",lx+74,10);
+  ctx.fillStyle=greenCol;ctx.fillRect(lx,8,14,4);ctx.fillStyle=txtCol;ctx.fillText("累積",lx+18,10);
+  ctx.fillStyle="#8aa4c8";ctx.fillRect(lx+56,8,14,4);ctx.fillStyle=txtCol;ctx.fillText("學期",lx+74,10);
   const last=pts[pts.length-1],prev=pts[pts.length-2];
-  note.textContent=prev?`最新學期 GPA ${last.sem.toFixed(2)},較上一學期${last.sem>=prev.sem?"上升":"下跌"} ${Math.abs(last.sem-prev.sem).toFixed(2)}。`:"";
+  note.textContent=prev?`最新學期 GPA ${last.sem.toFixed(2)},較上一學期${last.sem>=prev.sem?"上升":"下跌"} ${Math.abs(last.sem-prev.sem).toFixed(2)}。${res.hasWhatIf?"(* 為預計模擬)":""}`:(res.hasWhatIf?"* 為預計模擬":"");
 }
 
 /* ===== 時間表 ===== */
 const TT_KEY="eduhk_timetable_v1";
-let tt={events:[]},curDay=0,editId=null;
+let curDay=0,editId=null;
 const todayIdx=(new Date().getDay()+6)%7;
 const saveTT=()=>{if(!store.set(TT_KEY,tt))$("evMsg").textContent="無法儲存(瀏覽器可能封鎖咗儲存功能)";};
 const isValidTTImport=d=>!!(d&&typeof d==="object"&&Array.isArray(d.events));
@@ -386,16 +584,63 @@ function parseDayIdx(v){
   return -1;
 }
 function normTT(d){
-  const o={events:[]};
+  const o={events:[],semStart:"",totalWeeks:13};
   if(d&&Array.isArray(d.events))d.events.forEach(e=>{
     const day=e?parseDayIdx(e.day):-1;
     if(e&&day>=0&&e.title&&isTime(e.start)&&isTime(e.end)&&toMin(e.end)>toMin(e.start))
-      o.events.push({id:e.id?String(e.id):uid(),day,title:String(e.title),start:e.start,end:e.end,place:e.place?String(e.place):"",note:e.note?String(e.note):"",color:safeColor(e.color)});
+      o.events.push({id:e.id?String(e.id):uid(),day,title:String(e.title),start:e.start,end:e.end,
+        place:e.place?String(e.place):"",note:e.note?String(e.note):"",color:safeColor(e.color),
+        freq:(e.freq==="odd"||e.freq==="even")?e.freq:"all"});
   });
+  if(d&&isDateStr(d.semStart))o.semStart=d.semStart;
+  if(d&&+d.totalWeeks>=1&&+d.totalWeeks<=30)o.totalWeeks=Math.round(+d.totalWeeks);
   return o;
 }
-const overlap=(a,b)=>a.day===b.day&&a.id!==b.id&&toMin(a.start)<toMin(b.end)&&toMin(b.start)<toMin(a.end);
+function getWeekInfo(){
+  if(!isDateStr(tt.semStart))return null;
+  const now=new Date();now.setHours(0,0,0,0);
+  const start=parseDs(tt.semStart);
+  const diff=Math.floor((now-start)/86400000);
+  const wk=Math.floor(diff/7)+1;
+  return {wk,diff,parity:wk%2===1?"odd":"even",inTerm:wk>=1&&wk<=tt.totalWeeks};
+}
+function runsThisWeek(e,wkInfo){
+  if(!e.freq||e.freq==="all"||!wkInfo||!wkInfo.inTerm)return true;
+  return e.freq===wkInfo.parity;
+}
+const freqLabel=f=>f==="odd"?"單週":f==="even"?"雙週":"";
+const overlap=(a,b)=>a.day===b.day&&a.id!==b.id&&toMin(a.start)<toMin(b.end)&&toMin(b.start)<toMin(a.end)&&(a.freq==="all"||b.freq==="all"||a.freq===b.freq);
 const dayEvents=d=>tt.events.filter(e=>e.day===d).sort((a,b)=>toMin(a.start)-toMin(b.start));
+const fmtDur=m=>m>=60?`${Math.floor(m/60)} 小時${m%60?` ${m%60} 分鐘`:""}`:`${m} 分鐘`;
+
+function renderNextClass(){
+  const box=$("nextClassBox"),wk=getWeekInfo();
+  const now=new Date(),nowMin=now.getHours()*60+now.getMinutes();
+  const todays=dayEvents(todayIdx).filter(e=>runsThisWeek(e,wk));
+  const ongoing=todays.find(e=>toMin(e.start)<=nowMin&&nowMin<toMin(e.end));
+  const next=todays.find(e=>toMin(e.start)>nowMin);
+  let html="";
+  if(ongoing){
+    html+=`<div>🟢 <b>進行中</b>：${esc(ongoing.title)} (${ongoing.start}–${ongoing.end})${ongoing.place?" 📍 "+esc(ongoing.place):""}・仲有 <b>${fmtDur(toMin(ongoing.end)-nowMin)}</b> 落堂</div>`;
+  }
+  if(next){
+    html+=`<div style="margin-top:${ongoing?4:0}px">⏰ <b>下一堂</b>：${esc(next.title)} (${next.start}–${next.end})${next.place?" 📍 "+esc(next.place):""}・距離開課 <b>${fmtDur(toMin(next.start)-nowMin)}</b></div>`;
+  }else if(!ongoing){
+    html=todays.length?"🎉 今日所有課堂已結束":"☕ 今日時間表冇課堂";
+  }
+  const gaps=[];
+  for(let i=0;i<todays.length-1;i++){
+    const e1=toMin(todays[i].end),s2=toMin(todays[i+1].start);
+    if(s2-e1>=30)gaps.push(`${todays[i].end}–${todays[i+1].start} (${fmtDur(s2-e1)})`);
+  }
+  if(gaps.length)html+=`<div style="margin-top:6px;font-size:13px"><small>🕒 今日空檔：${gaps.join("、")}</small></div>`;
+  box.innerHTML=`<div class="nextbox">${html}</div>`;
+  const wn=$("semWeekNote");
+  if(!wk)wn.innerHTML="<small>💡 可喺下方「本週總覽」設定開學第 1 週日期，自動識別單雙週。</small>";
+  else if(wk.wk<1)wn.innerHTML=`<small>📆 距離開學第 1 週仲有 ${-wk.diff} 日</small>`;
+  else if(!wk.inTerm)wn.innerHTML=`<small>📆 已過第 ${tt.totalWeeks} 教學週（現為第 ${wk.wk} 週）</small>`;
+  else wn.innerHTML=`<small>📆 目前為 <b>第 ${wk.wk} / ${tt.totalWeeks} 教學週（${wk.parity==="odd"?"單週":"雙週"}）</b></small>`;
+}
 function buildDayBar(){
   const bar=$("dayBar");bar.innerHTML="";
   DAYS_S.forEach((n,i)=>bar.append(el("button",{textContent:n,className:i===todayIdx?"today":"",onclick:()=>{curDay=i;renderTT();}})));
@@ -405,14 +650,17 @@ function buildDayBar(){
 const setDayChecks=a=>document.querySelectorAll("#evDays input").forEach(c=>{c.checked=a.includes(+c.value);});
 const getDayChecks=()=>[...document.querySelectorAll("#evDays input")].filter(c=>c.checked).map(c=>+c.value);
 function renderTT(){
+  renderNextClass();
+  const wk=getWeekInfo();
   [...$("dayBar").children].forEach((b,i)=>b.classList.toggle("active",i===curDay));
   $("dayTitle").textContent=DAYS[curDay]+(curDay===todayIdx?"(今日)":"");
   const list=dayEvents(curDay),box=$("dayEvents");box.innerHTML="";
   if(!list.length)box.innerHTML="<small>呢日未有行程,喺下面新增。</small>";
   list.forEach(e=>{
     const clash=tt.events.some(o=>overlap(e,o));
-    const d=el("div",{className:"ev"+(clash?" conflict":""),innerHTML:`<div class="time">${esc(e.start)}<br>– ${esc(e.end)}</div>
-      <div class="info"><b>${esc(e.title)}</b>${e.place?`<br>📍 ${esc(e.place)}`:""}${e.note?`<br>📝 ${esc(e.note)}`:""}
+    const activeWk=runsThisWeek(e,wk),fl=freqLabel(e.freq);
+    const d=el("div",{className:"ev"+(clash?" conflict":"")+(!activeWk?" dim":""),innerHTML:`<div class="time">${esc(e.start)}<br>– ${esc(e.end)}</div>
+      <div class="info"><b>${esc(e.title)}</b>${fl?` <span class="tag">${fl}</span>`:""}${!activeWk?' <span class="tag">非本週</span>':""}${e.place?`<br>📍 ${esc(e.place)}`:""}${e.note?`<br>📝 ${esc(e.note)}`:""}
       ${clash?'<div class="warn">⚠ 同其他行程時間重疊</div>':""}</div><div class="act"></div>`});
     d.style.borderLeftColor=safeColor(e.color);
     d.querySelector(".act").append(
@@ -425,16 +673,21 @@ function renderTT(){
   for(let i=0;i<7;i++){
     h+=`<td class="${i===todayIdx?"tdy":""}">`;
     const l=dayEvents(i);if(!l.length)h+="<small>—</small>";
-    l.forEach(e=>{h+=`<div class="chip" style="border-left-color:${safeColor(e.color)}"><b>${esc(e.start)}-${esc(e.end)}</b><br>${esc(e.title)}${e.place?"<br>📍"+esc(e.place):""}</div>`;});
+    l.forEach(e=>{
+      const fl=freqLabel(e.freq);
+      h+=`<div class="chip" style="border-left-color:${safeColor(e.color)}"><b>${esc(e.start)}-${esc(e.end)}</b>${fl?" ("+fl+")":""}<br>${esc(e.title)}${e.place?"<br>📍"+esc(e.place):""}</div>`;
+    });
     h+="</td>";
   }
   $("weekView").innerHTML=h+"</tr></table>";
+  $("semStart").value=tt.semStart;$("semWeeks").value=tt.totalWeeks;
+  updateCourseSuggest();
 }
 function clearCustomColorOpt(){document.querySelectorAll("#evColor option[data-custom]").forEach(o=>o.remove());}
 function resetForm(){
   clearCustomColorOpt();
   $("evTitle").value="";$("evStart").value="09:00";$("evEnd").value="10:00";$("evPlace").value="";$("evNote").value="";
-  $("evColor").value="#006633";setDayChecks([curDay]);
+  $("evColor").value="#006633";$("evFreq").value="all";setDayChecks([curDay]);
   $("formTitle").textContent="新增行程";$("evSaveBtn").textContent="新增行程";
   $("evCancelBtn").classList.add("hid");$("evMsg").textContent="";
 }
@@ -443,6 +696,7 @@ function startEdit(id){
   editId=id;clearCustomColorOpt();
   const col=safeColor(e.color);
   $("evTitle").value=e.title;$("evStart").value=e.start;$("evEnd").value=e.end;$("evPlace").value=e.place;$("evNote").value=e.note;
+  $("evFreq").value=e.freq||"all";
   if(![...$("evColor").options].some(o=>o.value.toLowerCase()===col.toLowerCase())){
     const opt=el("option",{value:col,textContent:"自訂色 ("+col+")"});opt.dataset.custom="1";$("evColor").append(opt);
   }
@@ -458,14 +712,107 @@ function saveEvent(){
   if(!isTime(start)||!isTime(end)){msg.textContent="請選擇有效嘅開始同結束時間";return;}
   if(toMin(end)<=toMin(start)){msg.textContent="結束時間要遲過開始時間";return;}
   if(!days.length){msg.textContent="請至少揀一日";return;}
-  const base={title,start,end,place:$("evPlace").value.trim(),note:$("evNote").value.trim(),color:safeColor($("evColor").value)};
+  const base={title,start,end,place:$("evPlace").value.trim(),note:$("evNote").value.trim(),color:safeColor($("evColor").value),freq:$("evFreq").value};
   if(editId)tt.events=tt.events.filter(x=>x.id!==editId);
   days.forEach(d=>tt.events.push({id:uid(),day:d,...base}));
   editId=null;saveTT();curDay=days[0];resetForm();renderTT();
 }
-function clearTT(){if(!confirm("確定清除全部行程?"))return;tt={events:[]};saveTT();cancelEdit();renderTT();}
+function clearTT(){if(!confirm("確定清除全部行程?"))return;tt.events=[];saveTT();cancelEdit();renderTT();}
 
-/* ===== 截圖輸入 ===== */
+/* ===== .ics 匯出 ===== */
+function exportICS(){
+  if(!tt.events.length){alert("未有行程可以匯出");return;}
+  let startStr=tt.semStart;
+  if(!isDateStr(startStr)){
+    const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));
+    startStr=ds(d);
+  }
+  const base=parseDs(startStr),baseDow=(base.getDay()+6)%7;
+  const weeks=Math.max(1,Math.min(30,+tt.totalWeeks||13));
+  const icsEsc=s=>String(s||"").replace(/\\/g,"\\\\").replace(/\n/g,"\\n").replace(/[,;]/g,m=>"\\"+m);
+  const dtFmt=(d,t)=>`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${t.replace(":","")}00`;
+  const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//EdUHK Student Hub//ZH-HK//EN","CALSCALE:GREGORIAN","X-WR-TIMEZONE:Asia/Hong_Kong"];
+  tt.events.forEach(e=>{
+    let offset=(e.day-baseDow+7)%7;
+    let interval=1,count=weeks;
+    if(e.freq==="odd"){interval=2;count=Math.ceil(weeks/2);}
+    else if(e.freq==="even"){offset+=7;interval=2;count=Math.floor(weeks/2);}
+    if(count<1)return;
+    const d0=new Date(base);d0.setDate(d0.getDate()+offset);
+    lines.push("BEGIN:VEVENT",`UID:${e.id}@eduhk-hub`,`DTSTAMP:${dtFmt(new Date(),"00:00")}`,
+      `DTSTART;TZID=Asia/Hong_Kong:${dtFmt(d0,e.start)}`,`DTEND;TZID=Asia/Hong_Kong:${dtFmt(d0,e.end)}`,
+      `RRULE:FREQ=WEEKLY;INTERVAL=${interval};COUNT=${count}`,`SUMMARY:${icsEsc(e.title)}`);
+    if(e.place)lines.push(`LOCATION:${icsEsc(e.place)}`);
+    if(e.note)lines.push(`DESCRIPTION:${icsEsc(e.note)}`);
+    lines.push("END:VEVENT");
+  });
+  lines.push("END:VCALENDAR");
+  downloadBlob(new Blob([lines.join("\r\n")],{type:"text/calendar;charset=utf-8"}),"eduhk-timetable.ics");
+}
+
+/* ===== 鎖機牆紙 PNG ===== */
+function wrapText(ctx,text,maxW,maxLines){
+  const chars=[...String(text||"")],lines=[];let cur="";
+  for(const ch of chars){
+    if(ctx.measureText(cur+ch).width>maxW&&cur){lines.push(cur);cur=ch;if(lines.length===maxLines)break;}
+    else cur+=ch;
+  }
+  if(cur&&lines.length<maxLines)lines.push(cur);
+  return lines;
+}
+function exportWallpaper(){
+  if(!tt.events.length){alert("未有行程可以生成牆紙");return;}
+  const W=1080,H=2340,cv=el("canvas");cv.width=W;cv.height=H;
+  const ctx=cv.getContext("2d"),dark=document.documentElement.dataset.theme==="dark";
+  ctx.fillStyle=dark?"#111614":"#f3f6f4";ctx.fillRect(0,0,W,H);
+  const maxDay=tt.events.some(e=>e.day===6)?7:tt.events.some(e=>e.day===5)?6:5;
+  const minH=Math.min(8,Math.floor(Math.min(...tt.events.map(e=>toMin(e.start)))/60));
+  const maxH=Math.max(19,Math.ceil(Math.max(...tt.events.map(e=>toMin(e.end)))/60));
+  const L=95,R=36,T=520,B=110,colW=(W-L-R)/maxDay,rowH=(H-T-B)/(maxH-minH);
+  ctx.fillStyle=dark?"#a2b0a9":"#556";ctx.font="bold 28px sans-serif";ctx.textAlign="center";
+  ctx.fillText("EdUHK WEEKLY TIMETABLE",W/2,465);
+  ctx.font="bold 24px sans-serif";
+  for(let d=0;d<maxDay;d++){
+    ctx.fillStyle=dark?"#e8eeeb":"#063";
+    ctx.fillText(DAYS[d],L+d*colW+colW/2,T-18);
+  }
+  ctx.font="22px sans-serif";ctx.textAlign="right";ctx.textBaseline="middle";
+  for(let h=minH;h<=maxH;h++){
+    const y=T+(h-minH)*rowH;
+    ctx.strokeStyle=dark?"#26312d":"#dde4e0";ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(W-R,y);ctx.stroke();
+    ctx.fillStyle=dark?"#8b9992":"#666";ctx.fillText(pad(h)+":00",L-12,y);
+  }
+  for(let d=0;d<=maxDay;d++){
+    const x=L+d*colW;ctx.strokeStyle=dark?"#26312d":"#dde4e0";ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(x,T);ctx.lineTo(x,H-B);ctx.stroke();
+  }
+  const rrect=(x,y,w,h,r)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);};
+  tt.events.filter(e=>e.day<maxDay).forEach(e=>{
+    const y1=T+(toMin(e.start)/60-minH)*rowH+2,y2=T+(toMin(e.end)/60-minH)*rowH-2;
+    const x=L+e.day*colW+4,w=colW-8,h=Math.max(36,y2-y1);
+    const col=safeColor(e.color);
+    ctx.fillStyle=dark?"#1f2a26":"#ffffff";rrect(x,y1,w,h,12);ctx.fill();
+    ctx.fillStyle=col;rrect(x,y1,10,h,6);ctx.fill();
+    ctx.strokeStyle=col;ctx.lineWidth=2;rrect(x,y1,w,h,12);ctx.stroke();
+    ctx.fillStyle=dark?"#f0f5f2":"#1a1a1a";ctx.textAlign="left";ctx.textBaseline="top";
+    ctx.font="bold 20px sans-serif";
+    const fl=freqLabel(e.freq),tLines=wrapText(ctx,(fl?`[${fl}] `:"")+e.title,w-24,3);
+    let ty=y1+10;
+    tLines.forEach(ln=>{if(ty+22<y1+h){ctx.fillText(ln,x+16,ty);ty+=24;}});
+    ctx.fillStyle=dark?"#a7b8b0":"#555";ctx.font="18px sans-serif";
+    if(ty+20<y1+h){ctx.fillText(`${e.start}-${e.end}`,x+16,ty);ty+=22;}
+    if(e.place&&ty+20<y1+h)ctx.fillText("📍"+e.place,x+16,ty);
+  });
+  cv.toBlob(blob=>{
+    if(!blob)return;
+    downloadBlob(blob,"eduhk-timetable-wallpaper.png");
+    const img=$("wallImg");if(img.dataset.u)URL.revokeObjectURL(img.dataset.u);
+    const u=URL.createObjectURL(blob);img.dataset.u=u;img.src=u;$("wallPreview").classList.remove("hid");
+  },"image/png");
+}
+
+/* ===== 截圖輸入 (OCR) ===== */
 let ocrFileObj=null,ocrImgUrl="",ocrItems=[],ocrGrid=null;
 const LABEL_OFF=0.28;
 function ocrPick(f){
@@ -687,7 +1034,7 @@ function renderOcrItems(){
       el("input",{type:"text",className:"tt",value:it.title,placeholder:"名稱",oninput:e=>{it.title=e.target.value;}}),
       el("input",{type:"text",className:"tt",value:it.place,placeholder:"地點",oninput:e=>{it.place=e.target.value;}}),
       el("input",{type:"color",value:safeColor(it.color),oninput:e=>{it.color=e.target.value;}}),
-      el("button",{className:"del",textContent:"✕",onclick:()=>{ocrItems.splice(idx,1);renderOcrItems();}}));
+      el("button",{className:"del sm",textContent:"✕",onclick:()=>{ocrItems.splice(idx,1);renderOcrItems();}}));
     if(it.warn)row.append(el("div",{className:"wn",textContent:it.warn}));
     box.append(row);
   });
@@ -699,20 +1046,171 @@ function importOcr(){
     if(!it.ok)return;
     const title=(it.title||"").trim();
     if(!title||!isTime(it.start)||!isTime(it.end)||toMin(it.end)<=toMin(it.start)){bad++;return;}
-    tt.events.push({id:uid(),day:it.day,title,start:it.start,end:it.end,place:(it.place||"").trim(),note:"",color:safeColor(it.color)});
+    tt.events.push({id:uid(),day:it.day,title,start:it.start,end:it.end,place:(it.place||"").trim(),note:"",color:safeColor(it.color),freq:"all"});
     if(first===null)first=it.day;n++;
   });
   if(n){saveTT();curDay=first;resetForm();renderTT();$("ocrResult").innerHTML="";ocrItems=[];}
   $("ocrStatus").textContent=n?`已匯入 ${n} 個行程${bad?`,另有 ${bad} 個因資料不完整被略過`:""}。`:"冇可以匯入嘅行程,請檢查名稱同時間。";
 }
 
+/* ===== 功課、單科計分 & 出席率 ===== */
+const WORK_KEY="eduhk_courses_v1";
+function saveWork(){
+  const ok=store.set(WORK_KEY,work);
+  $("workStatus").textContent=ok?"":"無法儲存(瀏覽器可能封鎖咗儲存功能)";
+  return ok;
+}
+function normWork(d){
+  const o={courses:[]};
+  if(d&&Array.isArray(d.courses))d.courses.forEach(c=>{
+    if(!c||!c.name)return;
+    const items=[];
+    if(Array.isArray(c.items))c.items.forEach(it=>{
+      if(!it||!it.title)return;
+      items.push({
+        id:it.id?String(it.id):uid(),title:String(it.title),type:it.type?String(it.type):"Essay",
+        weight:Math.max(0,Math.min(100,parseFloat(it.weight)||0)),
+        maxScore:Math.max(1,parseFloat(it.maxScore)||100),
+        score:(it.score!==undefined&&it.score!==""&&!isNaN(parseFloat(it.score)))?String(it.score):"",
+        dueDate:isDateStr(it.dueDate)?it.dueDate:"",dueTime:isTime(it.dueTime)?it.dueTime:"",done:!!it.done
+      });
+    });
+    o.courses.push({
+      id:c.id?String(c.id):uid(),name:String(c.name),
+      totalClasses:Math.max(1,parseInt(c.totalClasses)||13),
+      reqAtt:Math.max(0,Math.min(100,parseFloat(c.reqAtt??80))),
+      missed:Math.max(0,parseInt(c.missed)||0),
+      targetPct:Math.max(0,Math.min(100,parseFloat(c.targetPct??75))),
+      items
+    });
+  });
+  return o;
+}
+function updateCourseSuggest(){
+  const dl=$("courseSuggest"),names=new Set();
+  state.sems.forEach(s=>s.courses.forEach(c=>{if(c.name.trim())names.add(c.name.trim());}));
+  tt.events.forEach(e=>{if(e.title.trim())names.add(e.title.trim());});
+  work.courses.forEach(c=>{if(c.name.trim())names.add(c.name.trim());});
+  dl.innerHTML=[...names].map(n=>`<option value="${esc(n)}">`).join("");
+}
+function getDeadlines(){
+  const list=[];
+  work.courses.forEach(c=>c.items.forEach(it=>{
+    if(isDateStr(it.dueDate))list.push({course:c,item:it,ts:parseDs(it.dueDate).getTime()+(isTime(it.dueTime)?toMin(it.dueTime)*60000:86340000)});
+  }));
+  list.sort((a,b)=>(a.item.done-b.item.done)||(a.ts-b.ts));
+  const open=list.filter(x=>!x.item.done);
+  open.forEach(x=>{x.clash=open.some(y=>y!==x&&Math.abs(parseDs(x.item.dueDate)-parseDs(y.item.dueDate))<=2*86400000);});
+  return list;
+}
+function courseCalc(c){
+  let totW=0,assW=0,earned=0;
+  c.items.forEach(it=>{
+    const w=Math.max(0,+it.weight||0);totW+=w;
+    if(it.score!==""&&!isNaN(parseFloat(it.score))&&+it.maxScore>0){
+      assW+=w;earned+=(parseFloat(it.score)/+it.maxScore)*w;
+    }
+  });
+  const remW=Math.max(0,100-assW),curAvg=assW>0?earned/assW*100:null;
+  const need=remW>0?((c.targetPct-earned)/remW)*100:null;
+  return {totW,assW,earned,remW,curAvg,need};
+}
+function renderWork(){
+  updateCourseSuggest();
+  const dlBox=$("deadlineSummary"),list=getDeadlines(),tdy=parseDs(todayStr());
+  dlBox.innerHTML="";
+  if(!list.length){dlBox.innerHTML="<small>未有設定截止日期嘅功課／測驗，可喺下面新增。</small>";}
+  else list.forEach(x=>{
+    const it=x.item,days=Math.round((parseDs(it.dueDate)-tdy)/86400000);
+    const badge=it.done?`<span class="tag">已完成</span>`:
+      days<0?`<span class="tag warn">已逾期 ${-days} 日</span>`:
+      days===0?`<span class="tag warn">今日到期</span>`:
+      days<=3?`<span class="tag warn">仲有 ${days} 日</span>`:`<span class="tag">仲有 ${days} 日</span>`;
+    const row=el("div",{className:"citem"+(it.done?" done":"")});
+    const chk=el("input",{type:"checkbox",checked:it.done,style:"width:19px;height:19px;flex:none",onchange:()=>{it.done=chk.checked;saveWork();renderWork();}});
+    row.append(chk,el("div",{style:"flex:1;min-width:150px",innerHTML:`<b>[${esc(x.course.name)}]</b> <span class="ititle">${esc(it.title)}</span> <span class="tag">${esc(it.type)}${it.weight?` ${it.weight}%`:""}</span>${badge}${x.clash&&!it.done?' <span class="tag warn">⚠ 撞期高危</span>':""}<br><small>📅 ${it.dueDate}${it.dueTime?" "+it.dueTime:""}</small>`}));
+    dlBox.append(row);
+  });
+
+  const cl=$("courseList");cl.innerHTML="";
+  if(!work.courses.length){cl.innerHTML="<small>未有科目，喺上面輸入科目名新增。</small>";return;}
+  work.courses.forEach((c,ci)=>{
+    const card=el("div",{className:"ccard"});
+    const maxMiss=Math.floor(c.totalClasses*(1-c.reqAtt/100));
+    const curAtt=((c.totalClasses-c.missed)/c.totalClasses*100);
+    const leftMiss=maxMiss-c.missed;
+    const calc=courseCalc(c);
+
+    card.append(el("div",{className:"semhead"},
+      el("b",{textContent:c.name,style:"font-size:17px;flex:1"}),
+      el("button",{className:"del sm",textContent:"刪除科目",onclick:()=>{if(confirm("刪除科目「"+c.name+"」?")){work.courses.splice(ci,1);saveWork();renderWork();}}})
+    ));
+
+    // 出席率控制
+    const att=el("div",{className:"attbox"});
+    att.innerHTML=`<div style="font-size:13px"><b>出席率 ${curAtt.toFixed(1)}%</b>（缺席 ${c.missed} / ${c.totalClasses} 堂，要求 ≥ ${c.reqAtt}%）<br><span class="${leftMiss<0?"bad":"ok"}">${leftMiss<0?`⚠ 已超出安全缺席上限 ${-leftMiss} 堂`:`仲可以安全缺席 ${leftMiss} 堂`}</span></div>`;
+    const attBtns=el("div",{className:"row",style:"margin:0"});
+    const totIn=el("input",{type:"number",min:1,value:c.totalClasses,title:"總堂數",style:"width:58px",onchange:()=>{c.totalClasses=Math.max(1,+totIn.value||13);c.missed=Math.min(c.missed,c.totalClasses);saveWork();renderWork();}});
+    const reqIn=el("input",{type:"number",min:0,max:100,value:c.reqAtt,title:"最低出席%",style:"width:58px",onchange:()=>{c.reqAtt=Math.max(0,Math.min(100,+reqIn.value||80));saveWork();renderWork();}});
+    attBtns.append(el("small",{textContent:"總堂"}),totIn,el("small",{textContent:"要求%"}),reqIn,
+      el("button",{className:"sm",textContent:"+1 缺席",onclick:()=>{if(c.missed<c.totalClasses){c.missed++;saveWork();renderWork();}}}),
+      el("button",{className:"sec sm",textContent:"-1",onclick:()=>{if(c.missed>0){c.missed--;saveWork();renderWork();}}})
+    );
+    att.append(attBtns);card.append(att);
+
+    // 單科計分試算
+    const tgtIn=el("input",{type:"number",min:0,max:100,value:c.targetPct,style:"width:68px",onchange:()=>{c.targetPct=Math.max(0,Math.min(100,+tgtIn.value||75));saveWork();renderWork();}});
+    const sumRow=el("div",{style:"font-size:13px;margin:6px 0;background:var(--sum);padding:8px;border-radius:8px"});
+    let gTxt=`已評核 <b>${calc.assW}%</b>${calc.totW>100?` <span class="bad">(總比重 ${calc.totW}% > 100%)</span>`:""} ・ 已穩袋 <b>${calc.earned.toFixed(1)}</b> / 100 分`;
+    if(calc.curAvg!==null)gTxt+=`（目前均分 ${calc.curAvg.toFixed(1)}%）`;
+    if(calc.remW>0){
+      gTxt+=`<br>要達目標 <b>${c.targetPct}%</b>：剩餘 ${calc.remW.toFixed(0)}% 項目平均須取 <b class="${calc.need>100?"bad":"ok"}">${calc.need<=0?"已達標 🎉":calc.need>100?calc.need.toFixed(1)+"% (無法達到)":calc.need.toFixed(1)+"%"}</b>`;
+    }else if(calc.assW>=100){
+      gTxt+=`<br>總分：<b>${calc.earned.toFixed(1)}%</b>（${calc.earned>=c.targetPct?"已達標 🎉":"未達目標"}）`;
+    }
+    sumRow.innerHTML=gTxt;
+    const tgtWrap=el("div",{className:"row",style:"margin:4px 0"},el("small",{textContent:"目標總分 (%)："}),tgtIn);
+    card.append(tgtWrap,sumRow);
+
+    // 科目內 Assessment 列表
+    c.items.forEach((it,ii)=>{
+      const ir=el("div",{className:"citem"+(it.done?" done":"")});
+      const chk=el("input",{type:"checkbox",checked:it.done,style:"width:18px;height:18px;flex:none",onchange:()=>{it.done=chk.checked;saveWork();renderWork();}});
+      const scIn=el("input",{type:"number",min:0,step:"any",placeholder:"得分",value:it.score,style:"width:70px",onchange:()=>{it.score=scIn.value;saveWork();renderWork();}});
+      const mxIn=el("input",{type:"number",min:1,step:"any",placeholder:"滿分",value:it.maxScore,style:"width:68px",onchange:()=>{it.maxScore=Math.max(1,+mxIn.value||100);saveWork();renderWork();}});
+      ir.append(chk,
+        el("div",{style:"flex:1 1 140px",innerHTML:`<span class="ititle"><b>${esc(it.title)}</b></span> <span class="tag">${esc(it.type)} ${it.weight}%</span>${it.dueDate?`<br><small>📅 ${it.dueDate}${it.dueTime?" "+it.dueTime:""}</small>`:""}`}),
+        scIn,el("span",{textContent:"/"}),mxIn,
+        el("button",{className:"del sm",textContent:"✕",onclick:()=>{c.items.splice(ii,1);saveWork();renderWork();}})
+      );
+      card.append(ir);
+    });
+    cl.append(card);
+  });
+}
+function addCourse(){
+  const nm=$("newCourseName").value.trim();if(!nm)return;
+  if(!work.courses.some(c=>c.name.toLowerCase()===nm.toLowerCase())){
+    work.courses.push({id:uid(),name:nm,totalClasses:13,reqAtt:80,missed:0,targetPct:75,items:[]});
+    saveWork();
+  }
+  $("newCourseName").value="";renderWork();
+}
+function addAssessment(){
+  const cn=$("asCourse").value.trim(),title=$("asTitle").value.trim();
+  if(!cn||!title){alert("請填寫科目名同項目名稱");return;}
+  let c=work.courses.find(x=>x.name.toLowerCase()===cn.toLowerCase());
+  if(!c){c={id:uid(),name:cn,totalClasses:13,reqAtt:80,missed:0,targetPct:75,items:[]};work.courses.push(c);}
+  const d=$("asDate").value,t=$("asTime").value;
+  c.items.push({id:uid(),title,type:$("asType").value,weight:Math.max(0,Math.min(100,parseFloat($("asWeight").value)||0)),
+    maxScore:100,score:"",dueDate:isDateStr(d)?d:"",dueTime:isTime(t)?t:"",done:false});
+  $("asTitle").value="";$("asWeight").value="";$("asDate").value="";$("asTime").value="";
+  saveWork();renderWork();
+}
+
 /* ===== 每日事項 & 目標 ===== */
 const TODO_KEY="eduhk_todo_v1";
 let selDate=new Date();selDate.setHours(0,0,0,0);
-const pad=n=>String(n).padStart(2,"0");
-const ds=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
-const parseDs=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d);};
-const todayStr=()=>ds(new Date());
 function saveTodo(){
   const ok=store.set(TODO_KEY,todo);
   $("todoStatus").textContent=ok?"":"無法儲存(瀏覽器可能封鎖咗儲存功能)";
@@ -737,7 +1235,7 @@ function streakCount(){
   return n;
 }
 function updateGpaTargetText(){
-  const e=$("gpaTargetText"),raw=String(todo.gpaTarget||"").trim(),num=parseFloat(raw),cum=cumStats();
+  const e=$("gpaTargetText"),raw=String(todo.gpaTarget||"").trim(),num=parseFloat(raw),cum=computeAllGpa().actual;
   if(!raw||isNaN(num)){e.innerHTML="<small>設定目標後,GPA 趨勢圖會畫出橙色目標線。</small>";return;}
   if(num<0||num>MAX){e.innerHTML=`<small class="bad">目標 GPA 須介乎 0.00 至 ${MAX}。</small>`;return;}
   if(cum.gpa===null){e.innerHTML=`<small>目標 ${num.toFixed(2)}。輸入成績後會顯示差距。</small>`;return;}
@@ -746,16 +1244,29 @@ function updateGpaTargetText(){
     :`<span>目前 ${cum.gpa.toFixed(2)},距離目標 ${num.toFixed(2)} 仲差 <b>${diff.toFixed(2)}</b></span>`;
 }
 function renderTodo(){
-  const key=ds(selDate);
-  $("todoDate").textContent=`${selDate.getMonth()+1}月${selDate.getDate()}日 ${DAYS[(selDate.getDay()+6)%7]}${key===todayStr()?"(今日)":""}`;
+  const key=ds(selDate),isTdy=key===todayStr();
+  $("todoDate").textContent=`${selDate.getMonth()+1}月${selDate.getDate()}日 ${DAYS[(selDate.getDay()+6)%7]}${isTdy?"(今日)":""}`;
   const list=todo.todos.filter(t=>t.date===key).sort((a,b)=>(a.done-b.done)||(b.star-a.star));
   const done=list.filter(t=>t.done).length,pct=list.length?Math.round(done/list.length*100):0;
   $("todoProgText").innerHTML=list.length?`<small>已完成 ${done} / ${list.length}(${pct}%)</small>`:"<small>呢日未有事項</small>";
   $("todoBar").style.width=pct+"%";
   const sk=streakCount();
   $("streakText").innerHTML=sk>0?`<small>🔥 連續 ${sk} 日完成所有事項</small>`:"<small>當日事項全部完成就會累積連續日數</small>";
+
+  // 當日 / 即將到期功課提醒
+  const dls=getDeadlines(),dueToday=dls.filter(x=>x.item.dueDate===key);
+  const soon=isTdy?dls.filter(x=>!x.item.done&&x.item.dueDate>key&&Math.round((parseDs(x.item.dueDate)-parseDs(key))/86400000)<=3):[];
+  let dlHtml="";
+  dueToday.forEach(x=>{dlHtml+=`<div class="chip" style="border-left-color:#c33"><b>${x.item.done?"✓ ":""}[${esc(x.course.name)}] ${esc(x.item.title)}</b> (${esc(x.item.type)})${x.item.dueTime?" ⏰"+x.item.dueTime:""}</div>`;});
+  soon.forEach(x=>{const dd=Math.round((parseDs(x.item.dueDate)-parseDs(key))/86400000);dlHtml+=`<div class="chip" style="border-left-color:#f26b1d"><small>即將到期（${dd} 日後 ${x.item.dueDate}）</small><br><b>[${esc(x.course.name)}]</b> ${esc(x.item.title)}</div>`;});
+  $("todoDeadlines").innerHTML=dlHtml||"<small>呢日冇功課／測驗到期</small>";
+
   const evs=dayEvents((selDate.getDay()+6)%7);
-  $("todoTT").innerHTML=evs.length?evs.map(e=>`<div class="chip" style="border-left-color:${safeColor(e.color)}"><b>${esc(e.start)}-${esc(e.end)}</b> ${esc(e.title)}${e.place?" 📍"+esc(e.place):""}</div>`).join(""):"<small>呢日冇行程</small>";
+  $("todoTT").innerHTML=evs.length?evs.map(e=>{
+    const fl=freqLabel(e.freq);
+    return `<div class="chip" style="border-left-color:${safeColor(e.color)}"><b>${esc(e.start)}-${esc(e.end)}</b>${fl?" ("+fl+")":""} ${esc(e.title)}${e.place?" 📍"+esc(e.place):""}</div>`;
+  }).join(""):"<small>呢日冇行程</small>";
+
   const box=$("todoList");box.innerHTML="";
   list.forEach(t=>box.append(el("div",{className:"todo"+(t.done?" done":"")},
     el("input",{type:"checkbox",checked:t.done,onchange:e=>{t.done=e.target.checked;saveTodo();renderTodo();}}),
@@ -771,14 +1282,14 @@ function renderTodo(){
       dl=g.done?`期限 ${g.deadline}`:days<0?`<span class="bad">已逾期 ${-days} 日(${g.deadline})</span>`:days===0?`<span class="bad">今日到期</span>`:`期限 ${g.deadline}(尚餘 ${days} 日)`;
     }
     const card=el("div",{className:"goal"+(g.done?" done":""),innerHTML:`<div class="gt"><input type="checkbox" ${g.done?"checked":""}><b>${esc(g.title)}</b></div>
-      <div class="gmeta" style="font-size:13px;color:#555;margin:4px 0">${dl} ・ 進度 <span class="gpct">${g.progress}</span>%</div>
+      <div style="font-size:13px;color:var(--muted);margin:4px 0">${dl} ・ 進度 <span class="gpct">${g.progress}</span>%</div>
       <input type="range" min="0" max="100" step="5" value="${g.progress}"><div class="bar"><div class="gfill" style="width:${g.progress}%"></div></div>`});
     const pctSpan=card.querySelector(".gpct"),fillBar=card.querySelector(".gfill");
     card.querySelector("input[type=checkbox]").onchange=e=>{g.done=e.target.checked;if(g.done)g.progress=100;saveTodo();renderTodo();};
     const rng=card.querySelector("input[type=range]");
     rng.oninput=e=>{pctSpan.textContent=e.target.value;fillBar.style.width=e.target.value+"%";};
     rng.onchange=e=>{g.progress=+e.target.value;g.done=g.progress>=100;saveTodo();renderTodo();};
-    card.append(el("button",{className:"del",textContent:"刪除",onclick:()=>{if(confirm("刪除目標「"+g.title+"」?")){todo.goals=todo.goals.filter(x=>x.id!==g.id);saveTodo();renderTodo();}}}));
+    card.append(el("button",{className:"del sm",textContent:"刪除",onclick:()=>{if(confirm("刪除目標「"+g.title+"」?")){todo.goals=todo.goals.filter(x=>x.id!==g.id);saveTodo();renderTodo();}}}));
     gb.append(card);
   });
   $("gpaTarget").value=todo.gpaTarget;updateGpaTargetText();
@@ -802,16 +1313,21 @@ function addGoal(){
 }
 function clearTodo(){if(!confirm("確定清除全部事項同目標?"))return;todo=normTodo(null);saveTodo();renderTodo();drawChart();}
 
+/* ===== 全機備份 ===== */
+function exportAll(){
+  download({app:"eduhk_student_hub",version:3,exportedAt:new Date().toISOString(),gpa:state,timetable:tt,todo,courses:work,theme:document.documentElement.dataset.theme||"light"},`eduhk-full-backup-${todayStr()}.json`);
+}
+
 /* ===== 事件綁定 ===== */
 const ACT={
   addSem(){state.sems.push(newSem(state.sems.length+1));render();refresh();save();},
-  calcTarget,
-  exportData(){download(state,"gpa-records.json");},
-  clearAll,saveEvent,cancelEdit,
-  exportTT(){download(tt,"timetable.json");},
-  clearTT,runOCR,applyGrid,
+  calcTarget,exportData(){download(state,"gpa-records.json");},clearAll,
+  saveEvent,cancelEdit,exportTT(){download(tt,"timetable.json");},clearTT,
+  exportICS,exportWallpaper,runOCR,applyGrid,
+  addCourse,addAssessment,
   prevDay(){shiftDay(-1);},nextDay(){shiftDay(1);},goToday,addTodo,carryOver,clearDone,addGoal,
-  exportTodo(){download(todo,"todo-goals.json");},clearTodo
+  exportTodo(){download(todo,"todo-goals.json");},clearTodo,
+  toggleTheme,exportAll
 };
 document.addEventListener("click",e=>{
   const p=e.target.closest("[data-page]");if(p){showPage(p.dataset.page);return;}
@@ -841,3 +1357,55 @@ $("ttImport").addEventListener("change",e=>{
 $("todoImport").addEventListener("change",e=>{
   const f=e.target.files[0];
   if(f)readJSON(f,d=>{
+    if(!isValidTodoImport(d)){alert("呢個檔案唔係每日事項／目標格式");return;}
+    if((todo.todos.length||todo.goals.length)&&!confirm("匯入會覆蓋現有事項同目標，確定繼續？"))return;
+    todo=normTodo(d);saveTodo();renderTodo();drawChart();
+  });
+  e.target.value="";
+});
+$("allImport").addEventListener("change",e=>{
+  const f=e.target.files[0];
+  if(f)readJSON(f,d=>{
+    if(!d||typeof d!=="object"||(!d.gpa&&!d.timetable&&!d.todo&&!d.courses)){alert("呢個檔案唔係全機備份格式");return;}
+    if(!confirm("全機還原會覆蓋現有所有紀錄，確定繼續？"))return;
+    if(d.gpa){state=normalize(d.gpa);save();}
+    if(d.timetable){tt=normTT(d.timetable);saveTT();}
+    if(d.todo){todo=normTodo(d.todo);saveTodo();}
+    if(d.courses){work=normWork(d.courses);saveWork();}
+    if(d.theme)applyTheme(d.theme);
+    render();refresh();cancelEdit();renderTT();renderWork();renderTodo();
+    alert("全機資料還原完成！");
+  });
+  e.target.value="";
+});
+$("ocrFile").addEventListener("change",e=>{if(e.target.files[0])ocrPick(e.target.files[0]);e.target.value="";});
+["curGPA","curCred","remCred"].forEach(id=>$(id).addEventListener("input",()=>{state[id]=$(id).value;save();}));
+[["reqMajor","major"],["reqGe","ge"],["reqElec","elective"],["reqFe","fe"]].forEach(([id,k])=>$(id).addEventListener("input",()=>{
+  state.gradReq[k]=Math.max(0,+$(id).value||0);refresh();save();
+}));
+$("progType").addEventListener("change",()=>{state.progType=$("progType").value;save();});
+$("autoFill").addEventListener("change",()=>{state.autoFill=$("autoFill").checked;refresh();save();});
+$("semStart").addEventListener("change",()=>{tt.semStart=$("semStart").value;saveTT();renderTT();});
+$("semWeeks").addEventListener("change",()=>{tt.totalWeeks=Math.max(1,Math.min(30,+$("semWeeks").value||13));saveTT();renderTT();});
+$("gpaTarget").addEventListener("input",()=>{todo.gpaTarget=$("gpaTarget").value;saveTodo();updateGpaTargetText();drawChart();});
+$("todoInput").addEventListener("keydown",e=>{if(e.key==="Enter")addTodo();});
+$("goalInput").addEventListener("keydown",e=>{if(e.key==="Enter")addGoal();});
+$("newCourseName").addEventListener("keydown",e=>{if(e.key==="Enter")addCourse();});
+window.addEventListener("resize",drawChart);
+
+/* ===== 啟動 ===== */
+function init(){
+  applyTheme(store.get(THEME_KEY)||"light");
+  todo=normTodo(store.get(TODO_KEY));
+  state=normalize(store.get(KEY)||store.get(OLD_KEY));
+  tt=normTT(store.get(TT_KEY));
+  work=normWork(store.get(WORK_KEY));
+  render();refresh();curDay=todayIdx;buildDayBar();resetForm();renderTT();renderWork();renderTodo();
+  const p=store.get("eduhk_last_page");if(p==="tt"||p==="work"||p==="todo")showPage(p);
+}
+try{init();}catch(err){
+  document.body.prepend(el("pre",{textContent:"啟動出錯:"+(err&&err.stack?err.stack:err),style:"color:#c00;background:#fee;padding:10px;white-space:pre-wrap"}));
+}
+</script>
+</body>
+</html>
