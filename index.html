@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>EdUHK 大學生助手：GPA、時間表、功課 &amp; 每日事項</title>
+<title>EdUHK 大學生助手：GPA、時間表、功課 &amp; 智能匯入</title>
 <style>
 :root{
   --bg:#f3f6f4;--card:#fff;--text:#222;--muted:#666;--border:#ddd;--soft:#f8faf9;
@@ -40,8 +40,8 @@ small{color:var(--muted)}.ok{color:#1b9e4b}.bad{color:#e04848}
 .tblwrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;margin-top:8px;font-size:15px}
 td,th{border-bottom:1px solid var(--border);padding:6px;text-align:center}th{background:var(--th)}
-.tabs{display:flex;gap:6px;margin-bottom:12px}
-.tabs button{flex:1;margin:0;background:var(--tabbg);color:var(--tabtxt);padding:10px 4px;font-size:14px;font-weight:600}
+.tabs{display:flex;gap:4px;margin-bottom:12px}
+.tabs button{flex:1;margin:0;background:var(--tabbg);color:var(--tabtxt);padding:10px 2px;font-size:13px;font-weight:600;white-space:nowrap}
 .tabs button.active{background:var(--accent);color:#fff}
 .page{display:none}.page.active{display:block}
 .semhead{display:flex;gap:8px;margin-bottom:8px;align-items:center;flex-wrap:wrap}
@@ -66,7 +66,7 @@ td,th{border-bottom:1px solid var(--border);padding:6px;text-align:center}th{bac
 .chip{border-left:4px solid var(--accent);background:var(--chip);border-radius:4px;padding:4px 6px;margin-bottom:4px;word-break:break-word}
 .tdy{background:var(--tdy)}
 .ocrrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid var(--border);border-radius:8px;padding:8px;margin-bottom:8px;background:var(--soft2)}
-.ocrrow input[type=color]{width:36px;height:34px;padding:0}.ocrrow .tt{flex:1 1 140px}
+.ocrrow input[type=color]{width:36px;height:34px;padding:0;flex:none}.ocrrow .tt{flex:1 1 130px}
 .ocrrow .wn{flex:1 1 100%;color:var(--del);font-size:13px;font-weight:600}
 pre{white-space:pre-wrap;font-size:12px;background:var(--pre);padding:8px;border-radius:6px}
 canvas{width:100%;display:block}
@@ -86,6 +86,7 @@ canvas{width:100%;display:block}
 .citem.done .ititle{text-decoration:line-through;color:var(--muted)}
 .attbox{background:var(--soft);border-radius:8px;padding:8px 10px;margin:8px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 .nextbox{border-left:5px solid var(--orange);background:var(--tdy);padding:10px 12px;border-radius:8px}
+.dropzone{border:2px dashed var(--accent);border-radius:10px;padding:14px;text-align:center;background:var(--soft);margin:8px 0}
 .hid{display:none}
 </style>
 </head>
@@ -100,6 +101,7 @@ canvas{width:100%;display:block}
 <button data-page="tt">時間表</button>
 <button data-page="work">功課計分</button>
 <button data-page="todo">每日事項</button>
+<button data-page="smart">智能匯入</button>
 </div>
 
 <!-- ===== GPA 分頁 ===== -->
@@ -159,23 +161,8 @@ canvas{width:100%;display:block}
 <label>適用日子(可多選)</label><div class="daychk" id="evDays"></div><br>
 <button class="green" id="evSaveBtn" data-act="saveEvent">新增行程</button>
 <button class="sec hid" id="evCancelBtn" data-act="cancelEdit">取消編輯</button>
+<button class="sec" data-act="goSmartTT">✨ 從時間表圖片 / PDF 自動匯入</button>
 <div id="evMsg" class="bad"></div>
-</div>
-<div class="card">
-<h2>📷 截圖自動輸入</h2>
-<small>支援:① 文字列出時間(例如 09:00-10:30);② e-SIS 格仔課表(顏色方塊 + 左邊 8am、9am 時間軸 + Sunday…Saturday)。首次使用要連網下載 OCR 元件。</small><br><br>
-<input type="file" id="ocrFile" accept="image/*">
-<img id="ocrImg" alt="" class="hid" style="max-width:100%;margin-top:8px;border-radius:8px"><br><br>
-<button class="green" id="ocrBtn" data-act="runOCR" disabled>開始辨識</button>
-<div id="ocrStatus"></div>
-<div id="ocrAdjust" class="hid">
-<small>格仔課表模式:時間由方塊位置推算,請核對。</small>
-<div class="row"><div style="flex:1"><label>取整到</label><select id="ocrRound" class="full"><option value="0">不取整</option><option value="5" selected>5 分鐘</option><option value="10">10 分鐘</option><option value="15">15 分鐘</option></select></div>
-<div style="flex:1"><label>整體偏移(分鐘)</label><input id="ocrShift" class="full" type="number" step="5" value="0"></div></div>
-<button class="sec" data-act="applyGrid">重新計算時間</button>
-</div>
-<div id="ocrResult"></div>
-<details><summary>辨識出嚟嘅原文</summary><pre id="ocrRaw"></pre></details>
 </div>
 <div class="card">
 <h2>本週總覽 &amp; 匯出工具</h2>
@@ -220,6 +207,7 @@ canvas{width:100%;display:block}
 <div style="flex:1"><label>截止時間（可留空）</label><input id="asTime" type="time" class="full"></div>
 </div>
 <button class="green" data-act="addAssessment">新增項目</button>
+<button class="sec" data-act="goSmartSyl">📄 從課程大綱 PDF / 圖片自動計比重</button>
 <datalist id="courseSuggest"></datalist>
 </div>
 <div class="card">
@@ -260,6 +248,49 @@ canvas{width:100%;display:block}
 <button class="sec" data-act="pick:todoImport">匯入事項 JSON</button>
 <button class="del" data-act="clearTodo">清除全部事項同目標</button>
 <input type="file" id="todoImport" accept=".json" class="hid">
+</div>
+</div>
+
+<!-- ===== 智能匯入分頁 (PDF / 圖片) ===== -->
+<div id="page-smart" class="page">
+<div class="card">
+<h2>✨ PDF / 圖片智能匯入歸納</h2>
+<small>上載 <b>PDF 文件</b> 或 <b>圖片截圖</b>，自動分析並歸納成可編輯資料：<br>
+① <b>時間表</b>：e-SIS 格仔課表／文字時間表（圖片或 PDF）→ 自動輸入星期、時間、課室。<br>
+② <b>課程大綱（Course Outline）</b>：PDF 或截圖 → 自動識別科目名、Assessment 項目、計算比重總和（%）、截止日期及出席率要求，一鍵匯入「功課計分」。<br>
+（所有解析全部喺你瀏覽器本地進行；首次使用 PDF／OCR 需連網載入解析元件。）</small>
+<div class="row" style="margin-top:10px">
+<div style="flex:1"><label>識別模式</label>
+<select id="smartMode" class="full">
+<option value="auto">自動判斷（時間表／課程大綱）</option>
+<option value="tt">強制：時間表</option>
+<option value="syl">強制：課程大綱（計算比重）</option>
+</select></div>
+</div>
+<div class="dropzone">
+<input type="file" id="smartFile" accept="image/*,.pdf,application/pdf">
+<div id="smartFileInfo" style="margin-top:6px"><small>支援 JPG / PNG / WebP / PDF</small></div>
+</div>
+<img id="smartImg" alt="" class="hid" style="max-width:100%;max-height:320px;margin:8px auto;border-radius:8px;display:block">
+<canvas id="smartPdfPreview" class="hid" style="max-width:260px;margin:8px auto;border-radius:8px;border:1px solid var(--border)"></canvas>
+<button class="green" id="smartBtn" data-act="runSmart" disabled>開始分析歸納</button>
+<div id="smartStatus" style="margin-top:6px;font-weight:600"></div>
+</div>
+
+<div id="smartAdjust" class="card hid">
+<small>格仔課表模式：時間由方塊位置推算，請核對。</small>
+<div class="row"><div style="flex:1"><label>取整到</label><select id="ocrRound" class="full"><option value="0">不取整</option><option value="5" selected>5 分鐘</option><option value="10">10 分鐘</option><option value="15">15 分鐘</option></select></div>
+<div style="flex:1"><label>整體偏移(分鐘)</label><input id="ocrShift" class="full" type="number" step="5" value="0"></div></div>
+<button class="sec" data-act="applyGrid">重新計算時間</button>
+</div>
+
+<div id="smartResultCard" class="card hid">
+<h2 id="smartResultTitle">歸納結果預覽</h2>
+<div id="smartResult"></div>
+</div>
+
+<div class="card">
+<details><summary>查看識別出嚟嘅原始文字</summary><pre id="smartRaw"></pre></details>
 </div>
 </div>
 
@@ -311,7 +342,7 @@ function applyTheme(t){
 function toggleTheme(){applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");}
 
 function showPage(p){
-  ["gpa","tt","work","todo"].forEach(x=>{
+  ["gpa","tt","work","todo","smart"].forEach(x=>{
     $("page-"+x).classList.toggle("active",x===p);
     document.querySelector('[data-page="'+x+'"]').classList.toggle("active",x===p);
   });
@@ -347,8 +378,7 @@ function semStats(sem){
   return {pts,cr,gpa:cr?pts/cr:null};
 }
 function computeAllGpa(){
-  const replaced=new Set();
-  const seen={};
+  const replaced=new Set(),seen={};
   state.sems.forEach((sem,si)=>{
     sem.courses.forEach((c,ci)=>{
       const g=GRADES[c.grade],nm=(c.name||"").trim().toLowerCase();
@@ -365,25 +395,14 @@ function computeAllGpa(){
     sem.courses.forEach((c,ci)=>{
       const id=si+":"+ci,k=Math.max(0,parseFloat(c.cred)||0),g=GRADES[c.grade];
       if(!replaced.has(id)){
-        if(g!==undefined){
-          sPts+=g*k;sCr+=k;
-          if(!sem.whatIf){aPts+=g*k;aCr+=k;}
-        }
+        if(g!==undefined){sPts+=g*k;sCr+=k;if(!sem.whatIf){aPts+=g*k;aCr+=k;}}
         const passed=(g!==undefined&&g>0)||c.grade==="Pass(計學分)";
-        if(passed&&grad[c.cat]){
-          if(sem.whatIf)grad[c.cat].sim+=k;
-          else grad[c.cat].done+=k;
-        }
+        if(passed&&grad[c.cat]){if(sem.whatIf)grad[c.cat].sim+=k;else grad[c.cat].done+=k;}
       }
     });
     semRows.push({name:sem.name,whatIf:!!sem.whatIf,cr:t.cr,gpa:t.gpa,cumAct:aCr?aPts/aCr:null,cumSim:sCr?sPts/sCr:null});
   });
-  return {
-    replaced,
-    actual:{pts:aPts,cr:aCr,gpa:aCr?aPts/aCr:null},
-    sim:{pts:sPts,cr:sCr,gpa:sCr?sPts/sCr:null},
-    grad,semRows,hasWhatIf:state.sems.some(s=>s.whatIf)
-  };
+  return {replaced,actual:{pts:aPts,cr:aCr,gpa:aCr?aPts/aCr:null},sim:{pts:sPts,cr:sCr,gpa:sCr?sPts/sCr:null},grad,semRows,hasWhatIf:state.sems.some(s=>s.whatIf)};
 }
 const classify=(g,list)=>{for(const [n,m] of list)if(g>=m-1e-9)return n;return "未達最低等級(GPA < 2.00)";};
 const f2=x=>x===null?"—":x.toFixed(2);
@@ -545,11 +564,9 @@ function drawChart(){
   };
   ref(3.4,"#3b82f6","First / Distinction 3.40",false);
   if(!isNaN(tgt))ref(tgt,"#f26b1d","目標 "+tgt.toFixed(2),Math.abs(Y(tgt)-Y(3.4))<16);
-  // 學期 GPA
   ctx.strokeStyle="#8aa4c8";ctx.lineWidth=2;ctx.beginPath();
   pts.forEach((p,i)=>{if(i)ctx.lineTo(X(i),Y(p.sem));else ctx.moveTo(X(i),Y(p.sem));});ctx.stroke();
   pts.forEach((p,i)=>{ctx.fillStyle="#8aa4c8";ctx.beginPath();ctx.arc(X(i),Y(p.sem),3.5,0,7);ctx.fill();});
-  // 累積 GPA（實線=已出，虛線=預計）
   for(let i=1;i<pts.length;i++){
     ctx.save();
     if(pts[i].whatIf||pts[i-1].whatIf)ctx.setLineDash([5,4]);
@@ -719,13 +736,11 @@ function saveEvent(){
 }
 function clearTT(){if(!confirm("確定清除全部行程?"))return;tt.events=[];saveTT();cancelEdit();renderTT();}
 
-/* ===== .ics 匯出 ===== */
 function exportICS(){
   if(!tt.events.length){alert("未有行程可以匯出");return;}
   let startStr=tt.semStart;
   if(!isDateStr(startStr)){
-    const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));
-    startStr=ds(d);
+    const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));startStr=ds(d);
   }
   const base=parseDs(startStr),baseDow=(base.getDay()+6)%7;
   const weeks=Math.max(1,Math.min(30,+tt.totalWeeks||13));
@@ -733,8 +748,7 @@ function exportICS(){
   const dtFmt=(d,t)=>`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${t.replace(":","")}00`;
   const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//EdUHK Student Hub//ZH-HK//EN","CALSCALE:GREGORIAN","X-WR-TIMEZONE:Asia/Hong_Kong"];
   tt.events.forEach(e=>{
-    let offset=(e.day-baseDow+7)%7;
-    let interval=1,count=weeks;
+    let offset=(e.day-baseDow+7)%7,interval=1,count=weeks;
     if(e.freq==="odd"){interval=2;count=Math.ceil(weeks/2);}
     else if(e.freq==="even"){offset+=7;interval=2;count=Math.floor(weeks/2);}
     if(count<1)return;
@@ -750,7 +764,6 @@ function exportICS(){
   downloadBlob(new Blob([lines.join("\r\n")],{type:"text/calendar;charset=utf-8"}),"eduhk-timetable.ics");
 }
 
-/* ===== 鎖機牆紙 PNG ===== */
 function wrapText(ctx,text,maxW,maxLines){
   const chars=[...String(text||"")],lines=[];let cur="";
   for(const ch of chars){
@@ -772,10 +785,7 @@ function exportWallpaper(){
   ctx.fillStyle=dark?"#a2b0a9":"#556";ctx.font="bold 28px sans-serif";ctx.textAlign="center";
   ctx.fillText("EdUHK WEEKLY TIMETABLE",W/2,465);
   ctx.font="bold 24px sans-serif";
-  for(let d=0;d<maxDay;d++){
-    ctx.fillStyle=dark?"#e8eeeb":"#063";
-    ctx.fillText(DAYS[d],L+d*colW+colW/2,T-18);
-  }
+  for(let d=0;d<maxDay;d++){ctx.fillStyle=dark?"#e8eeeb":"#063";ctx.fillText(DAYS[d],L+d*colW+colW/2,T-18);}
   ctx.font="22px sans-serif";ctx.textAlign="right";ctx.textBaseline="middle";
   for(let h=minH;h<=maxH;h++){
     const y=T+(h-minH)*rowH;
@@ -790,13 +800,11 @@ function exportWallpaper(){
   const rrect=(x,y,w,h,r)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);};
   tt.events.filter(e=>e.day<maxDay).forEach(e=>{
     const y1=T+(toMin(e.start)/60-minH)*rowH+2,y2=T+(toMin(e.end)/60-minH)*rowH-2;
-    const x=L+e.day*colW+4,w=colW-8,h=Math.max(36,y2-y1);
-    const col=safeColor(e.color);
+    const x=L+e.day*colW+4,w=colW-8,h=Math.max(36,y2-y1),col=safeColor(e.color);
     ctx.fillStyle=dark?"#1f2a26":"#ffffff";rrect(x,y1,w,h,12);ctx.fill();
     ctx.fillStyle=col;rrect(x,y1,10,h,6);ctx.fill();
     ctx.strokeStyle=col;ctx.lineWidth=2;rrect(x,y1,w,h,12);ctx.stroke();
-    ctx.fillStyle=dark?"#f0f5f2":"#1a1a1a";ctx.textAlign="left";ctx.textBaseline="top";
-    ctx.font="bold 20px sans-serif";
+    ctx.fillStyle=dark?"#f0f5f2":"#1a1a1a";ctx.textAlign="left";ctx.textBaseline="top";ctx.font="bold 20px sans-serif";
     const fl=freqLabel(e.freq),tLines=wrapText(ctx,(fl?`[${fl}] `:"")+e.title,w-24,3);
     let ty=y1+10;
     tLines.forEach(ln=>{if(ty+22<y1+h){ctx.fillText(ln,x+16,ty);ty+=24;}});
@@ -810,247 +818,6 @@ function exportWallpaper(){
     const img=$("wallImg");if(img.dataset.u)URL.revokeObjectURL(img.dataset.u);
     const u=URL.createObjectURL(blob);img.dataset.u=u;img.src=u;$("wallPreview").classList.remove("hid");
   },"image/png");
-}
-
-/* ===== 截圖輸入 (OCR) ===== */
-let ocrFileObj=null,ocrImgUrl="",ocrItems=[],ocrGrid=null;
-const LABEL_OFF=0.28;
-function ocrPick(f){
-  if(ocrImgUrl){URL.revokeObjectURL(ocrImgUrl);ocrImgUrl="";}
-  ocrFileObj=f;ocrImgUrl=URL.createObjectURL(f);
-  const img=$("ocrImg");img.src=ocrImgUrl;img.classList.remove("hid");
-  $("ocrBtn").disabled=false;$("ocrResult").innerHTML="";$("ocrStatus").textContent="";$("ocrRaw").textContent="";
-  $("ocrAdjust").classList.add("hid");ocrGrid=null;ocrItems=[];
-}
-const loadTess=()=>new Promise((res,rej)=>{
-  if(window.Tesseract)return res();
-  const s=el("script",{src:"https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js",onload:res,onerror:()=>rej(new Error("載入 OCR 元件失敗,請檢查網絡"))});
-  document.head.append(s);
-});
-const loadImg=file=>new Promise((res,rej)=>{
-  const im=new Image(),u=URL.createObjectURL(file);
-  im.onload=()=>{URL.revokeObjectURL(u);res(im);};
-  im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("讀取圖片失敗"));};
-  im.src=u;
-});
-async function runOCR(){
-  if(!ocrFileObj)return;
-  const st=$("ocrStatus"),btn=$("ocrBtn");
-  btn.disabled=true;$("ocrResult").innerHTML="";$("ocrAdjust").classList.add("hid");ocrGrid=null;
-  let worker=null;
-  try{
-    st.textContent="載入 OCR 元件…(首次要下載語言包,請耐心等候)";
-    await loadTess();
-    worker=await Tesseract.createWorker(["eng","chi_tra"],1,{logger:m=>{if(m.status)st.textContent=m.status+(typeof m.progress==="number"?" "+Math.round(m.progress*100)+"%":"");}});
-    const ret=await worker.recognize(ocrFileObj,{},{blocks:true,text:true});
-    const lines=getLines(ret.data);
-    $("ocrRaw").textContent=lines.map(l=>l.text).join("\n")||(ret.data.text||"");
-    let items=parseOCR(lines),mode="text";
-    if(!items.length){
-      st.textContent="冇搵到文字時間,改用格仔課表分析…";
-      ocrGrid=await analyzeGrid(ocrFileObj,lines,worker,st);
-      items=gridToItems();mode="grid";$("ocrAdjust").classList.remove("hid");
-    }
-    ocrItems=items;
-    st.textContent=items.length?`辨識完成(${mode==="grid"?"格仔課表模式":"文字時間模式"}),搵到 ${items.length} 個行程,請檢查後再匯入。`:"辨識完成,但搵唔到行程。";
-    renderOcrItems();
-  }catch(err){st.textContent="辨識失敗:"+(err&&err.message?err.message:err);}
-  finally{try{if(worker)await worker.terminate();}catch(e){}btn.disabled=false;}
-}
-const cleanText=s=>String(s||"").replace(/\s+/g," ").trim().replace(/([\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])/g,"$1");
-function getLines(data){
-  let raw=[];
-  if(Array.isArray(data.lines)&&data.lines.length)raw=data.lines;
-  else if(Array.isArray(data.blocks))data.blocks.forEach(b=>(b.paragraphs||[]).forEach(p=>(p.lines||[]).forEach(l=>raw.push(l))));
-  let out=raw.filter(l=>l&&l.bbox).map(l=>({text:cleanText(l.text),x0:l.bbox.x0,x1:l.bbox.x1,y0:l.bbox.y0,y1:l.bbox.y1,
-    words:(l.words||[]).filter(w=>w.bbox).map(w=>({text:String(w.text||"").trim(),cx:(w.bbox.x0+w.bbox.x1)/2,cy:(w.bbox.y0+w.bbox.y1)/2,y1:w.bbox.y1}))})).filter(l=>l.text);
-  if(!out.length&&data.text)out=data.text.split("\n").map(t=>({text:cleanText(t),x0:0,x1:0,y0:0,y1:0,words:[]})).filter(l=>l.text);
-  return out;
-}
-const EN_DAY=/\b(mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)\b/i;
-const EN_FULL=/^(mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)$/i;
-const ZH_DAY=/(?:星期|週|周|禮拜)([一二三四五六日天])/;
-const EN_IDX={mon:0,tue:1,wed:2,thu:3,fri:4,sat:5,sun:6};
-function dayOf(text,strict){
-  const z=text.replace(/\s+/g,"");let m=ZH_DAY.exec(z);
-  if(m&&(!strict||z===m[0])){const i="一二三四五六日天".indexOf(m[1]);return i===7?6:i;}
-  m=(strict?EN_FULL:EN_DAY).exec(text.trim());
-  return m?EN_IDX[m[1].slice(0,3).toLowerCase()]:-1;
-}
-const TIME_RE=/(\d{1,2})\s*[:：.]\s*(\d{2})\s*(am|pm|a\.m\.|p\.m\.)?\s*[-–—~〜至到]+\s*(\d{1,2})\s*[:：.]\s*(\d{2})\s*(am|pm|a\.m\.|p\.m\.)?/i;
-function to24(h,m,ap){
-  h=+h;m=+m;
-  if(ap){ap=ap.toLowerCase();if(ap[0]==="p"&&h<12)h+=12;if(ap[0]==="a"&&h===12)h=0;}
-  return h>23||m>59?null:String(h).padStart(2,"0")+":"+String(m).padStart(2,"0");
-}
-const stripDay=t=>t.replace(/(?:星期|週|周|禮拜)\s*[一二三四五六日天]/g,"").replace(EN_DAY,"").replace(/^[\s,:;|·\-–—]+|[\s,:;|·\-–—]+$/g,"").trim();
-function parseOCR(lines){
-  let heads=[];
-  lines.forEach(l=>l.words.forEach(w=>{const d=dayOf(w.text,true);if(d>=0)heads.push({day:d,cx:w.cx,cy:w.cy});}));
-  if(heads.length){const ref=Math.min(...heads.map(h=>h.cy));heads=heads.filter(h=>Math.abs(h.cy-ref)<45);}
-  const grid=new Set(heads.map(h=>h.day)).size>=3,items=[];let curD=0;
-  for(let i=0;i<lines.length;i++){
-    const L=lines[i],m=TIME_RE.exec(L.text);
-    if(!m){const d=dayOf(L.text,false);if(d>=0&&L.text.length<=14)curD=d;continue;}
-    let ap1=m[3],ap2=m[6]||m[3];
-    if(!ap1&&ap2&&ap2.toLowerCase()[0]==="p"&&+m[1]<12&&+m[4]<12&&+m[1]<=+m[4])ap1=ap2;
-    const start=to24(m[1],m[2],ap1),end=to24(m[4],m[5],ap2);
-    if(!start||!end||toMin(end)<=toMin(start))continue;
-    let day=dayOf(L.text,false);
-    if(day<0){
-      if(grid&&L.x1>L.x0){const cx=(L.x0+L.x1)/2;let best=heads[0];heads.forEach(h=>{if(Math.abs(h.cx-cx)<Math.abs(best.cx-cx))best=h;});day=best.day;}
-      else day=curD;
-    }else curD=day;
-    let title=stripDay(L.text.replace(m[0]," ").replace(/\s+/g," ").trim()),place="",k=i+1;
-    const usable=x=>x&&!TIME_RE.test(x.text)&&dayOf(x.text,false)<0;
-    if(title.length<2){if(usable(lines[k])){title=lines[k].text;k++;}else if(usable(lines[i-1]))title=lines[i-1].text;else title="行程";}
-    if(usable(lines[k])&&lines[k].text.length<=30)place=lines[k].text;
-    items.push({ok:true,day,title,start,end,place,color:"#006633",warn:""});
-  }
-  const seen=new Set();
-  return items.filter(x=>{const key=[x.day,x.start,x.end,x.title].join("|");if(seen.has(key))return false;seen.add(key);return true;});
-}
-function rgb2hsv(r,g,b){
-  const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;
-  if(d>0){h=mx===r?60*(((g-b)/d)%6):mx===g?60*((b-r)/d+2):60*((r-g)/d+4);if(h<0)h+=360;}
-  return {h,s:mx?d/mx:0,v:mx/255};
-}
-const hex2=n=>Math.max(0,Math.min(255,Math.round(n))).toString(16).padStart(2,"0");
-async function ocrBlockText(worker,cv,cp,bgLum,darkText){
-  const sw=Math.max(8,cp.x1-cp.x0-4),sh=Math.max(8,Math.min(cp.y1-cp.y0-4,260)),sc=Math.min(4,Math.max(2,Math.ceil(400/sw)));
-  const tmp=el("canvas");tmp.width=sw*sc+40;tmp.height=sh*sc+40;
-  const tx=tmp.getContext("2d",{willReadFrequently:true});
-  tx.fillStyle="#fff";tx.fillRect(0,0,tmp.width,tmp.height);
-  tx.drawImage(cv,cp.x0+2,cp.y0+2,sw,sh,20,20,sw*sc,sh*sc);
-  const id=tx.getImageData(20,20,sw*sc,sh*sc),d=id.data;
-  const thr=darkText?bgLum*0.62:Math.min(240,bgLum+Math.max(28,(255-bgLum)*0.35));
-  for(let i=0;i<d.length;i+=4){
-    const lum=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
-    const v=darkText?(lum<thr?0:255):(lum>thr?0:255);
-    d[i]=d[i+1]=d[i+2]=v;d[i+3]=255;
-  }
-  tx.putImageData(id,20,20);
-  try{const r=await worker.recognize(tmp);return cleanTitle(r.data.text);}catch(e){return "";}
-}
-async function analyzeGrid(file,lines,worker,st){
-  const words=[];lines.forEach(l=>l.words.forEach(w=>words.push(w)));
-  let heads=words.filter(w=>dayOf(w.text,true)>=0).map(w=>({day:dayOf(w.text,true),cx:w.cx,cy:w.cy,y1:w.y1}));
-  if(heads.length){const ref=Math.min(...heads.map(x=>x.cy));heads=heads.filter(x=>Math.abs(x.cy-ref)<40);}
-  const byDay={};heads.forEach(x=>{if(!byDay[x.day])byDay[x.day]=x;});heads=Object.values(byDay);
-  if(heads.length<3)throw new Error("認唔到星期標題(Sunday、Monday…),請截圖時包括課表最上面嘅星期列");
-  const minHeadCx=Math.min(...heads.map(x=>x.cx)),startY=Math.max(...heads.map(x=>x.y1))+2;
-  const labs={};
-  words.forEach(w=>{
-    const m=/^(\d{1,2})(am|pm)$/i.exec(w.text.toLowerCase().replace(/[\s.]/g,""));
-    if(!m||w.cx>=minHeadCx||w.cy<startY)return;
-    let hr=+m[1];const ap=m[2].toLowerCase();
-    if(ap==="pm"&&hr<12)hr+=12;if(ap==="am"&&hr===12)hr=0;
-    if(hr<24&&!labs[hr])labs[hr]={hr,cy:w.cy};
-  });
-  const LB=Object.values(labs);
-  if(LB.length<2)throw new Error("認唔到左邊時間(8am、9am…),請截圖時包括時間欄");
-  const n=LB.length,mh=LB.reduce((a,x)=>a+x.hr,0)/n,my=LB.reduce((a,x)=>a+x.cy,0)/n;
-  let cov=0,vr=0;LB.forEach(x=>{cov+=(x.hr-mh)*(x.cy-my);vr+=(x.hr-mh)**2;});
-  const k=cov/vr,b=my-k*mh;
-  if(!(k>10))throw new Error("時間軸辨識有誤,請重試或換一張更清晰嘅截圖");
-  const lastLabelCy=Math.max(...LB.map(x=>x.cy));
-  st.textContent="分析顏色方塊…";
-  const im=await loadImg(file),W=im.naturalWidth,H=im.naturalHeight;
-  const cv=el("canvas");cv.width=W;cv.height=H;
-  const cx=cv.getContext("2d",{willReadFrequently:true});cx.drawImage(im,0,0);
-  const px=cx.getImageData(0,0,W,H).data;
-  const c=Math.max(3,Math.round(W/220)),gw=Math.ceil(W/c),gh=Math.ceil(H/c),N=gw*gh;
-  const R=new Float32Array(N),G=new Float32Array(N),B=new Float32Array(N),CT=new Float32Array(N);
-  for(let y=0;y<H;y++){const row=((y/c)|0)*gw;for(let x=0;x<W;x++){const i=(y*W+x)*4,ci=row+((x/c)|0);R[ci]+=px[i];G[ci]+=px[i+1];B[ci]+=px[i+2];CT[ci]++;}}
-  const HUE=new Float32Array(N),VAL=new Float32Array(N),mask=new Uint8Array(N),startCy=Math.ceil(startY/c);
-  for(let i=0;i<N;i++){
-    if(CT[i]){R[i]/=CT[i];G[i]/=CT[i];B[i]/=CT[i];}
-    const o=rgb2hsv(R[i],G[i],B[i]);HUE[i]=o.h;VAL[i]=o.v;
-    mask[i]=(((i/gw)|0)>=startCy&&o.s>0.22&&o.v>0.22)?1:0;
-  }
-  const hd=(a,b2)=>{const d=Math.abs(a-b2)%360;return d>180?360-d:d;};
-  const seen=new Uint8Array(N),comps=[],queue=new Int32Array(N);
-  for(let s=0;s<N;s++){
-    if(!mask[s]||seen[s])continue;
-    const sh0=HUE[s];let qh=0,qt=0;queue[qt++]=s;seen[s]=1;
-    let minx=1e9,maxx=-1,miny=1e9,maxy=-1;const cells=[];
-    while(qh<qt){
-      const i=queue[qh++],x=i%gw,y=(i/gw)|0;cells.push(i);
-      if(x<minx)minx=x;if(x>maxx)maxx=x;if(y<miny)miny=y;if(y>maxy)maxy=y;
-      for(const j of [x>0?i-1:-1,x<gw-1?i+1:-1,y>0?i-gw:-1,y<gh-1?i+gw:-1]){
-        if(j<0||seen[j]||!mask[j])continue;
-        if(hd(HUE[j],sh0)<9){seen[j]=1;queue[qt++]=j;}
-      }
-    }
-    const x0=minx*c,x1=(maxx+1)*c,y0=miny*c,y1=(maxy+1)*c;
-    if(x1-x0>=28&&y1-y0>=28&&(x1-x0)<W*0.85)comps.push({x0,x1,y0,y1,cells});
-  }
-  if(!comps.length)throw new Error("搵唔到顏色方塊,請確認截圖包括課表");
-  comps.sort((p,q)=>p.x0-q.x0||p.y0-q.y0);
-  await worker.setParameters({tessedit_pageseg_mode:"6"});
-  const blocks=[];
-  for(let bi=0;bi<comps.length;bi++){
-    const cp=comps[bi];st.textContent=`讀取課堂名稱 ${bi+1} / ${comps.length}…`;
-    const cells=cp.cells.slice().sort((p,q)=>VAL[p]-VAL[q]);
-    const mid=cells[Math.floor(cells.length*0.5)];
-    const rr=R[mid],gg=G[mid],bb=B[mid];
-    const color="#"+hex2(rr)+hex2(gg)+hex2(bb),bgLum=0.299*rr+0.587*gg+0.114*bb;
-    const preferDark=bgLum>=128;
-    let title=await ocrBlockText(worker,cv,cp,bgLum,preferDark);
-    if(!title)title=await ocrBlockText(worker,cv,cp,bgLum,!preferDark);
-    const bcx=(cp.x0+cp.x1)/2;let best=heads[0];
-    heads.forEach(x=>{if(Math.abs(x.cx-bcx)<Math.abs(best.cx-bcx))best=x;});
-    blocks.push({y0:cp.y0,y1:cp.y1,day:best.day,title:title||"未命名課堂",color,trunc:cp.y1>=lastLabelCy+0.9*k||cp.y0<=startY+c*1.5});
-  }
-  return {blocks,k,b};
-}
-const cleanTitle=t=>String(t||"").replace(/[\r\n]+/g," ").replace(/[|_\[\]{}©®✓✔@~`]/g," ").replace(/\s+/g," ").trim().replace(/^[^A-Za-z0-9\u4e00-\u9fff]+/,"").trim();
-const minToStr=m=>{m=Math.max(0,Math.min(1439,Math.round(m)));return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");};
-function gridTimes(bk){
-  const shift=parseInt($("ocrShift").value)||0,step=parseInt($("ocrRound").value)||0;
-  const conv=y=>{let m=((y-ocrGrid.b)/ocrGrid.k+LABEL_OFF)*60+shift;if(step>0)m=Math.round(m/step)*step;return minToStr(m);};
-  return {start:conv(bk.y0),end:conv(bk.y1)};
-}
-const gridToItems=()=>ocrGrid.blocks.map((bk,gi)=>{
-  const t=gridTimes(bk);
-  return {ok:true,gi,day:bk.day,title:bk.title,start:t.start,end:t.end,place:"",color:bk.color,
-    warn:bk.trunc?"⚠ 呢個方塊貼近截圖邊緣,可能被截斷,請核對時間(尤其結束時間)":""};
-});
-function applyGrid(){
-  if(!ocrGrid)return;
-  ocrItems.forEach(it=>{if(it.gi!==undefined){const t=gridTimes(ocrGrid.blocks[it.gi]);it.start=t.start;it.end=t.end;}});
-  renderOcrItems();
-}
-function renderOcrItems(){
-  const box=$("ocrResult");box.innerHTML="";
-  if(!ocrItems.length)return;
-  ocrItems.forEach((it,idx)=>{
-    const sel=el("select",{onchange:()=>{it.day=+sel.value;}});
-    DAYS.forEach((n,i)=>sel.append(el("option",{value:i,textContent:n,selected:i===it.day})));
-    const row=el("div",{className:"ocrrow"},
-      el("input",{type:"checkbox",checked:it.ok,onchange:e=>{it.ok=e.target.checked;}}),sel,
-      el("input",{type:"time",value:it.start,onchange:e=>{it.start=e.target.value;}}),
-      el("input",{type:"time",value:it.end,onchange:e=>{it.end=e.target.value;}}),
-      el("input",{type:"text",className:"tt",value:it.title,placeholder:"名稱",oninput:e=>{it.title=e.target.value;}}),
-      el("input",{type:"text",className:"tt",value:it.place,placeholder:"地點",oninput:e=>{it.place=e.target.value;}}),
-      el("input",{type:"color",value:safeColor(it.color),oninput:e=>{it.color=e.target.value;}}),
-      el("button",{className:"del sm",textContent:"✕",onclick:()=>{ocrItems.splice(idx,1);renderOcrItems();}}));
-    if(it.warn)row.append(el("div",{className:"wn",textContent:it.warn}));
-    box.append(row);
-  });
-  box.append(el("button",{className:"green",textContent:"匯入已剔選嘅行程",onclick:importOcr}));
-}
-function importOcr(){
-  let n=0,bad=0,first=null;
-  ocrItems.forEach(it=>{
-    if(!it.ok)return;
-    const title=(it.title||"").trim();
-    if(!title||!isTime(it.start)||!isTime(it.end)||toMin(it.end)<=toMin(it.start)){bad++;return;}
-    tt.events.push({id:uid(),day:it.day,title,start:it.start,end:it.end,place:(it.place||"").trim(),note:"",color:safeColor(it.color),freq:"all"});
-    if(first===null)first=it.day;n++;
-  });
-  if(n){saveTT();curDay=first;resetForm();renderTT();$("ocrResult").innerHTML="";ocrItems=[];}
-  $("ocrStatus").textContent=n?`已匯入 ${n} 個行程${bad?`,另有 ${bad} 個因資料不完整被略過`:""}。`:"冇可以匯入嘅行程,請檢查名稱同時間。";
 }
 
 /* ===== 功課、單科計分 & 出席率 ===== */
@@ -1146,7 +913,6 @@ function renderWork(){
       el("button",{className:"del sm",textContent:"刪除科目",onclick:()=>{if(confirm("刪除科目「"+c.name+"」?")){work.courses.splice(ci,1);saveWork();renderWork();}}})
     ));
 
-    // 出席率控制
     const att=el("div",{className:"attbox"});
     att.innerHTML=`<div style="font-size:13px"><b>出席率 ${curAtt.toFixed(1)}%</b>（缺席 ${c.missed} / ${c.totalClasses} 堂，要求 ≥ ${c.reqAtt}%）<br><span class="${leftMiss<0?"bad":"ok"}">${leftMiss<0?`⚠ 已超出安全缺席上限 ${-leftMiss} 堂`:`仲可以安全缺席 ${leftMiss} 堂`}</span></div>`;
     const attBtns=el("div",{className:"row",style:"margin:0"});
@@ -1158,10 +924,9 @@ function renderWork(){
     );
     att.append(attBtns);card.append(att);
 
-    // 單科計分試算
     const tgtIn=el("input",{type:"number",min:0,max:100,value:c.targetPct,style:"width:68px",onchange:()=>{c.targetPct=Math.max(0,Math.min(100,+tgtIn.value||75));saveWork();renderWork();}});
     const sumRow=el("div",{style:"font-size:13px;margin:6px 0;background:var(--sum);padding:8px;border-radius:8px"});
-    let gTxt=`已評核 <b>${calc.assW}%</b>${calc.totW>100?` <span class="bad">(總比重 ${calc.totW}% > 100%)</span>`:""} ・ 已穩袋 <b>${calc.earned.toFixed(1)}</b> / 100 分`;
+    let gTxt=`總設定比重 <b>${calc.totW}%</b> ・ 已評核 <b>${calc.assW}%</b>${calc.totW>100?` <span class="bad">(超過 100%)</span>`:""} ・ 已穩袋 <b>${calc.earned.toFixed(1)}</b> / 100 分`;
     if(calc.curAvg!==null)gTxt+=`（目前均分 ${calc.curAvg.toFixed(1)}%）`;
     if(calc.remW>0){
       gTxt+=`<br>要達目標 <b>${c.targetPct}%</b>：剩餘 ${calc.remW.toFixed(0)}% 項目平均須取 <b class="${calc.need>100?"bad":"ok"}">${calc.need<=0?"已達標 🎉":calc.need>100?calc.need.toFixed(1)+"% (無法達到)":calc.need.toFixed(1)+"%"}</b>`;
@@ -1169,10 +934,8 @@ function renderWork(){
       gTxt+=`<br>總分：<b>${calc.earned.toFixed(1)}%</b>（${calc.earned>=c.targetPct?"已達標 🎉":"未達目標"}）`;
     }
     sumRow.innerHTML=gTxt;
-    const tgtWrap=el("div",{className:"row",style:"margin:4px 0"},el("small",{textContent:"目標總分 (%)："}),tgtIn);
-    card.append(tgtWrap,sumRow);
+    card.append(el("div",{className:"row",style:"margin:4px 0"},el("small",{textContent:"目標總分 (%)："}),tgtIn),sumRow);
 
-    // 科目內 Assessment 列表
     c.items.forEach((it,ii)=>{
       const ir=el("div",{className:"citem"+(it.done?" done":"")});
       const chk=el("input",{type:"checkbox",checked:it.done,style:"width:18px;height:18px;flex:none",onchange:()=>{it.done=chk.checked;saveWork();renderWork();}});
@@ -1253,7 +1016,6 @@ function renderTodo(){
   const sk=streakCount();
   $("streakText").innerHTML=sk>0?`<small>🔥 連續 ${sk} 日完成所有事項</small>`:"<small>當日事項全部完成就會累積連續日數</small>";
 
-  // 當日 / 即將到期功課提醒
   const dls=getDeadlines(),dueToday=dls.filter(x=>x.item.dueDate===key);
   const soon=isTdy?dls.filter(x=>!x.item.done&&x.item.dueDate>key&&Math.round((parseDs(x.item.dueDate)-parseDs(key))/86400000)<=3):[];
   let dlHtml="";
@@ -1313,6 +1075,549 @@ function addGoal(){
 }
 function clearTodo(){if(!confirm("確定清除全部事項同目標?"))return;todo=normTodo(null);saveTodo();renderTodo();drawChart();}
 
+/* ===== 智能匯入：PDF & 圖片解析（時間表 + 課程大綱比重） ===== */
+let smartFileObj=null,smartImgUrl="",smartPdfFlag=false,smartTTItems=[],smartGrid=null,smartSyl=null;
+const LABEL_OFF=0.28;
+const isPdfFile=f=>!!(f&&(f.type==="application/pdf"||/\.pdf$/i.test(f.name)));
+
+function smartPick(f){
+  if(smartImgUrl){URL.revokeObjectURL(smartImgUrl);smartImgUrl="";}
+  smartFileObj=f;smartPdfFlag=isPdfFile(f);
+  smartTTItems=[];smartGrid=null;smartSyl=null;
+  $("smartBtn").disabled=false;
+  $("smartStatus").textContent="";$("smartRaw").textContent="";$("smartResult").innerHTML="";
+  $("smartAdjust").classList.add("hid");$("smartResultCard").classList.add("hid");
+  $("smartPdfPreview").classList.add("hid");
+  $("smartFileInfo").innerHTML=`<small>已選擇：<b>${esc(f.name)}</b>（${smartPdfFlag?"PDF 文件":"圖片"}・${Math.max(1,Math.round(f.size/1024))} KB）</small>`;
+  const img=$("smartImg");
+  if(!smartPdfFlag){
+    smartImgUrl=URL.createObjectURL(f);img.src=smartImgUrl;img.classList.remove("hid");
+  }else{
+    img.classList.add("hid");img.removeAttribute("src");
+  }
+}
+
+const loadScriptOnce=(src,check)=>new Promise((res,rej)=>{
+  if(check())return res();
+  const s=el("script",{src,onload:res,onerror:()=>rej(new Error("載入元件失敗，請檢查網絡連線"))});
+  document.head.append(s);
+});
+const loadTess=()=>loadScriptOnce("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js",()=>!!window.Tesseract);
+async function loadPdfJs(){
+  await loadScriptOnce("https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js",()=>!!window.pdfjsLib);
+  pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+}
+const loadImg=src=>new Promise((res,rej)=>{
+  if(src instanceof HTMLCanvasElement)return res(src);
+  const im=new Image(),u=URL.createObjectURL(src);
+  im.onload=()=>{URL.revokeObjectURL(u);res(im);};
+  im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("讀取圖片失敗"));};
+  im.src=u;
+});
+
+const cleanText=s=>String(s||"").replace(/\s+/g," ").trim().replace(/([\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])/g,"$1");
+function getLines(data){
+  let raw=[];
+  if(Array.isArray(data.lines)&&data.lines.length)raw=data.lines;
+  else if(Array.isArray(data.blocks))data.blocks.forEach(b=>(b.paragraphs||[]).forEach(p=>(p.lines||[]).forEach(l=>raw.push(l))));
+  let out=raw.filter(l=>l&&l.bbox).map(l=>({text:cleanText(l.text),x0:l.bbox.x0,x1:l.bbox.x1,y0:l.bbox.y0,y1:l.bbox.y1,
+    words:(l.words||[]).filter(w=>w.bbox).map(w=>({text:String(w.text||"").trim(),cx:(w.bbox.x0+w.bbox.x1)/2,cy:(w.bbox.y0+w.bbox.y1)/2,y1:w.bbox.y1}))})).filter(l=>l.text);
+  if(!out.length&&data.text)out=data.text.split("\n").map(t=>({text:cleanText(t),x0:0,x1:0,y0:0,y1:0,words:[]})).filter(l=>l.text);
+  return out;
+}
+
+async function extractPdf(file,st){
+  st.textContent="載入 PDF 解析元件…";
+  await loadPdfJs();
+  const buf=await file.arrayBuffer();
+  const pdf=await pdfjsLib.getDocument({data:buf}).promise;
+  const maxTextPages=Math.min(pdf.numPages,25);
+  let allLines=[],page1Canvas=null;
+
+  for(let p=1;p<=maxTextPages;p++){
+    st.textContent=`讀取 PDF 第 ${p} / ${pdf.numPages} 頁文字…`;
+    const page=await pdf.getPage(p);
+    const vp=page.getViewport({scale:1});
+    const content=await page.getTextContent();
+    const items=[];
+    content.items.forEach(it=>{
+      const str=String(it.str||"").trim();if(!str)return;
+      const x=it.transform[4],y=vp.height-it.transform[5],h=Math.abs(it.height||it.transform[3]||10),w=Math.abs(it.width||0);
+      items.push({str,x0:x,x1:x+w,y0:y-h,y1:y,cy:y-h/2,h});
+    });
+    items.sort((a,b)=>a.cy-b.cy||a.x0-b.x0);
+    const rows=[];
+    items.forEach(it=>{
+      let row=rows.find(r=>Math.abs(r.cy-it.cy)<=Math.max(4,it.h*0.55));
+      if(!row){row={cy:it.cy,items:[]};rows.push(row);}
+      row.items.push(it);
+    });
+    rows.forEach(r=>{
+      r.items.sort((a,b)=>a.x0-b.x0);
+      const words=r.items.flatMap(it=>it.str.split(/\s+/).filter(Boolean).map(w=>({text:w,cx:(it.x0+it.x1)/2,cy:it.cy+(p-1)*2000,y1:it.y1+(p-1)*2000})));
+      allLines.push({
+        text:cleanText(r.items.map(it=>it.str).join(" ")),
+        x0:Math.min(...r.items.map(it=>it.x0)),x1:Math.max(...r.items.map(it=>it.x1)),
+        y0:Math.min(...r.items.map(it=>it.y0))+(p-1)*2000,y1:Math.max(...r.items.map(it=>it.y1))+(p-1)*2000,
+        words
+      });
+    });
+  }
+
+  // 繪製第 1 頁作預覽（亦備作掃描 PDF / 格仔分析）
+  const p1=await pdf.getPage(1),vp1=p1.getViewport({scale:2});
+  page1Canvas=el("canvas");page1Canvas.width=vp1.width;page1Canvas.height=vp1.height;
+  await p1.render({canvasContext:page1Canvas.getContext("2d"),viewport:vp1}).promise;
+  const pv=$("smartPdfPreview");pv.width=vp1.width;pv.height=vp1.height;
+  pv.getContext("2d").drawImage(page1Canvas,0,0);pv.classList.remove("hid");
+
+  const charCount=allLines.reduce((s,l)=>s+l.text.replace(/\s/g,"").length,0);
+  if(charCount>=30)return {lines:allLines,canvas:page1Canvas,isScanned:false};
+
+  // 掃描型 PDF：改用 OCR
+  st.textContent="偵測為掃描版 PDF，載入 OCR 辨識中…";
+  await loadTess();
+  const worker=await Tesseract.createWorker(["eng","chi_tra"],1,{logger:m=>{if(m.status)st.textContent=m.status+(typeof m.progress==="number"?" "+Math.round(m.progress*100)+"%":"");}});
+  const ocrLines=[];
+  try{
+    const ocrPages=Math.min(pdf.numPages,5);
+    for(let p=1;p<=ocrPages;p++){
+      st.textContent=`OCR 辨識掃描 PDF 第 ${p} / ${ocrPages} 頁…`;
+      let cv=page1Canvas;
+      if(p>1){
+        const pg=await pdf.getPage(p),vp=pg.getViewport({scale:2});
+        cv=el("canvas");cv.width=vp.width;cv.height=vp.height;
+        await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;
+      }
+      const ret=await worker.recognize(cv,{},{blocks:true,text:true});
+      ocrLines.push(...getLines(ret.data));
+    }
+  }finally{try{await worker.terminate();}catch(e){}}
+  return {lines:ocrLines,canvas:page1Canvas,isScanned:true};
+}
+
+const EN_DAY=/\b(mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)\b/i;
+const EN_FULL=/^(mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)$/i;
+const ZH_DAY=/(?:星期|週|周|禮拜)([一二三四五六日天])/;
+const EN_IDX={mon:0,tue:1,wed:2,thu:3,fri:4,sat:5,sun:6};
+function dayOf(text,strict){
+  const z=text.replace(/\s+/g,"");let m=ZH_DAY.exec(z);
+  if(m&&(!strict||z===m[0])){const i="一二三四五六日天".indexOf(m[1]);return i===7?6:i;}
+  m=(strict?EN_FULL:EN_DAY).exec(text.trim());
+  return m?EN_IDX[m[1].slice(0,3).toLowerCase()]:-1;
+}
+const TIME_RE=/(\d{1,2})\s*[:：.]\s*(\d{2})\s*(am|pm|a\.m\.|p\.m\.)?\s*[-–—~〜至到]+\s*(\d{1,2})\s*[:：.]\s*(\d{2})\s*(am|pm|a\.m\.|p\.m\.)?/i;
+function to24(h,m,ap){
+  h=+h;m=+m;
+  if(ap){ap=ap.toLowerCase();if(ap[0]==="p"&&h<12)h+=12;if(ap[0]==="a"&&h===12)h=0;}
+  return h>23||m>59?null:String(h).padStart(2,"0")+":"+String(m).padStart(2,"0");
+}
+const stripDay=t=>t.replace(/(?:星期|週|周|禮拜)\s*[一二三四五六日天]/g,"").replace(EN_DAY,"").replace(/^[\s,:;|·\-–—]+|[\s,:;|·\-–—]+$/g,"").trim();
+function parseOCR(lines){
+  let heads=[];
+  lines.forEach(l=>l.words.forEach(w=>{const d=dayOf(w.text,true);if(d>=0)heads.push({day:d,cx:w.cx,cy:w.cy});}));
+  if(heads.length){const ref=Math.min(...heads.map(h=>h.cy));heads=heads.filter(h=>Math.abs(h.cy-ref)<45);}
+  const grid=new Set(heads.map(h=>h.day)).size>=3,items=[];let curD=0;
+  for(let i=0;i<lines.length;i++){
+    const L=lines[i];
+    const re=new RegExp(TIME_RE.source,"gi");
+    const matches=[...L.text.matchAll(re)];
+    if(!matches.length){const d=dayOf(L.text,false);if(d>=0&&L.text.length<=14)curD=d;continue;}
+    matches.forEach((m,mi)=>{
+      let ap1=m[3],ap2=m[6]||m[3];
+      if(!ap1&&ap2&&ap2.toLowerCase()[0]==="p"&&+m[1]<12&&+m[4]<12&&+m[1]<=+m[4])ap1=ap2;
+      const start=to24(m[1],m[2],ap1),end=to24(m[4],m[5],ap2);
+      if(!start||!end||toMin(end)<=toMin(start))return;
+      const nextIdx=mi+1<matches.length?matches[mi+1].index:L.text.length;
+      const seg=L.text.slice(m.index,nextIdx);
+      let day=dayOf(seg,false);
+      if(day<0){
+        if(grid&&L.words.length){
+          const targetTok=m[0].split(/\s+/)[0];
+          const wObj=L.words.find(w=>w.text.includes(m[1]+":"+m[2])||w.text.includes(targetTok))||L.words[Math.min(L.words.length-1,Math.floor(L.words.length*(m.index/Math.max(1,L.text.length))))];
+          const cx=wObj?wObj.cx:(L.x0+L.x1)/2;
+          let best=heads[0];heads.forEach(h=>{if(Math.abs(h.cx-cx)<Math.abs(best.cx-cx))best=h;});
+          day=best.day;
+        }else if(grid&&L.x1>L.x0){
+          const cx=(L.x0+L.x1)/2;let best=heads[0];heads.forEach(h=>{if(Math.abs(h.cx-cx)<Math.abs(best.cx-cx))best=h;});day=best.day;
+        }else day=curD;
+      }else curD=day;
+      let title=stripDay(seg.replace(m[0]," ").replace(/\s+/g," ").trim()),place="",k=i+1;
+      const usable=x=>x&&!TIME_RE.test(x.text)&&dayOf(x.text,false)<0;
+      if(title.length<2&&matches.length===1){if(usable(lines[k])){title=lines[k].text;k++;}else if(usable(lines[i-1]))title=lines[i-1].text;else title="行程";}
+      if(matches.length===1&&usable(lines[k])&&lines[k].text.length<=30)place=lines[k].text;
+      items.push({ok:true,day,title:title||"行程",start,end,place,color:"#006633",warn:""});
+    });
+  }
+  const seen=new Set();
+  return items.filter(x=>{const key=[x.day,x.start,x.end,x.title].join("|");if(seen.has(key))return false;seen.add(key);return true;});
+}
+function rgb2hsv(r,g,b){
+  const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;
+  if(d>0){h=mx===r?60*(((g-b)/d)%6):mx===g?60*((b-r)/d+2):60*((r-g)/d+4);if(h<0)h+=360;}
+  return {h,s:mx?d/mx:0,v:mx/255};
+}
+const hex2=n=>Math.max(0,Math.min(255,Math.round(n))).toString(16).padStart(2,"0");
+async function ocrBlockText(worker,cv,cp,bgLum,darkText){
+  const sw=Math.max(8,cp.x1-cp.x0-4),sh=Math.max(8,Math.min(cp.y1-cp.y0-4,260)),sc=Math.min(4,Math.max(2,Math.ceil(400/sw)));
+  const tmp=el("canvas");tmp.width=sw*sc+40;tmp.height=sh*sc+40;
+  const tx=tmp.getContext("2d",{willReadFrequently:true});
+  tx.fillStyle="#fff";tx.fillRect(0,0,tmp.width,tmp.height);
+  tx.drawImage(cv,cp.x0+2,cp.y0+2,sw,sh,20,20,sw*sc,sh*sc);
+  const id=tx.getImageData(20,20,sw*sc,sh*sc),d=id.data;
+  const thr=darkText?bgLum*0.62:Math.min(240,bgLum+Math.max(28,(255-bgLum)*0.35));
+  for(let i=0;i<d.length;i+=4){
+    const lum=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
+    const v=darkText?(lum<thr?0:255):(lum>thr?0:255);
+    d[i]=d[i+1]=d[i+2]=v;d[i+3]=255;
+  }
+  tx.putImageData(id,20,20);
+  try{const r=await worker.recognize(tmp);return cleanTitle(r.data.text);}catch(e){return "";}
+}
+async function analyzeGrid(src,lines,worker,st){
+  const words=[];lines.forEach(l=>l.words.forEach(w=>words.push(w)));
+  let heads=words.filter(w=>dayOf(w.text,true)>=0).map(w=>({day:dayOf(w.text,true),cx:w.cx,cy:w.cy,y1:w.y1}));
+  if(heads.length){const ref=Math.min(...heads.map(x=>x.cy));heads=heads.filter(x=>Math.abs(x.cy-ref)<40);}
+  const byDay={};heads.forEach(x=>{if(!byDay[x.day])byDay[x.day]=x;});heads=Object.values(byDay);
+  if(heads.length<3)throw new Error("認唔到星期標題(Sunday、Monday…),請確保截圖／PDF 包括課表最上面嘅星期列");
+  const minHeadCx=Math.min(...heads.map(x=>x.cx)),startY=Math.max(...heads.map(x=>x.y1))+2;
+  const labs={};
+  words.forEach(w=>{
+    const m=/^(\d{1,2})(am|pm)$/i.exec(w.text.toLowerCase().replace(/[\s.]/g,""));
+    if(!m||w.cx>=minHeadCx||w.cy<startY)return;
+    let hr=+m[1];const ap=m[2].toLowerCase();
+    if(ap==="pm"&&hr<12)hr+=12;if(ap==="am"&&hr===12)hr=0;
+    if(hr<24&&!labs[hr])labs[hr]={hr,cy:w.cy};
+  });
+  const LB=Object.values(labs);
+  if(LB.length<2)throw new Error("認唔到左邊時間(8am、9am…),請確保包括時間欄");
+  const n=LB.length,mh=LB.reduce((a,x)=>a+x.hr,0)/n,my=LB.reduce((a,x)=>a+x.cy,0)/n;
+  let cov=0,vr=0;LB.forEach(x=>{cov+=(x.hr-mh)*(x.cy-my);vr+=(x.hr-mh)**2;});
+  const k=cov/vr,b=my-k*mh;
+  if(!(k>10))throw new Error("時間軸辨識有誤,請重試或換一張更清晰嘅截圖");
+  const lastLabelCy=Math.max(...LB.map(x=>x.cy));
+  st.textContent="分析顏色方塊…";
+  const im=await loadImg(src),W=im.naturalWidth||im.width,H=im.naturalHeight||im.height;
+  const cv=el("canvas");cv.width=W;cv.height=H;
+  const cx=cv.getContext("2d",{willReadFrequently:true});cx.drawImage(im,0,0);
+  const px=cx.getImageData(0,0,W,H).data;
+  const c=Math.max(3,Math.round(W/220)),gw=Math.ceil(W/c),gh=Math.ceil(H/c),N=gw*gh;
+  const R=new Float32Array(N),G=new Float32Array(N),B=new Float32Array(N),CT=new Float32Array(N);
+  for(let y=0;y<H;y++){const row=((y/c)|0)*gw;for(let x=0;x<W;x++){const i=(y*W+x)*4,ci=row+((x/c)|0);R[ci]+=px[i];G[ci]+=px[i+1];B[ci]+=px[i+2];CT[ci]++;}}
+  const HUE=new Float32Array(N),VAL=new Float32Array(N),mask=new Uint8Array(N),startCy=Math.ceil(startY/c);
+  for(let i=0;i<N;i++){
+    if(CT[i]){R[i]/=CT[i];G[i]/=CT[i];B[i]/=CT[i];}
+    const o=rgb2hsv(R[i],G[i],B[i]);HUE[i]=o.h;VAL[i]=o.v;
+    mask[i]=(((i/gw)|0)>=startCy&&o.s>0.22&&o.v>0.22)?1:0;
+  }
+  const hd=(a,b2)=>{const d=Math.abs(a-b2)%360;return d>180?360-d:d;};
+  const seen=new Uint8Array(N),comps=[],queue=new Int32Array(N);
+  for(let s=0;s<N;s++){
+    if(!mask[s]||seen[s])continue;
+    const sh0=HUE[s];let qh=0,qt=0;queue[qt++]=s;seen[s]=1;
+    let minx=1e9,maxx=-1,miny=1e9,maxy=-1;const cells=[];
+    while(qh<qt){
+      const i=queue[qh++],x=i%gw,y=(i/gw)|0;cells.push(i);
+      if(x<minx)minx=x;if(x>maxx)maxx=x;if(y<miny)miny=y;if(y>maxy)maxy=y;
+      for(const j of [x>0?i-1:-1,x<gw-1?i+1:-1,y>0?i-gw:-1,y<gh-1?i+gw:-1]){
+        if(j<0||seen[j]||!mask[j])continue;
+        if(hd(HUE[j],sh0)<9){seen[j]=1;queue[qt++]=j;}
+      }
+    }
+    const x0=minx*c,x1=(maxx+1)*c,y0=miny*c,y1=(maxy+1)*c;
+    if(x1-x0>=28&&y1-y0>=28&&(x1-x0)<W*0.85)comps.push({x0,x1,y0,y1,cells});
+  }
+  if(!comps.length)throw new Error("搵唔到顏色方塊,請確認截圖包括課表");
+  comps.sort((p,q)=>p.x0-q.x0||p.y0-q.y0);
+  await worker.setParameters({tessedit_pageseg_mode:"6"});
+  const blocks=[];
+  for(let bi=0;bi<comps.length;bi++){
+    const cp=comps[bi];st.textContent=`讀取課堂名稱 ${bi+1} / ${comps.length}…`;
+    const cells=cp.cells.slice().sort((p,q)=>VAL[p]-VAL[q]);
+    const mid=cells[Math.floor(cells.length*0.5)];
+    const rr=R[mid],gg=G[mid],bb=B[mid];
+    const color="#"+hex2(rr)+hex2(gg)+hex2(bb),bgLum=0.299*rr+0.587*gg+0.114*bb;
+    const preferDark=bgLum>=128;
+    let title=await ocrBlockText(worker,cv,cp,bgLum,preferDark);
+    if(!title)title=await ocrBlockText(worker,cv,cp,bgLum,!preferDark);
+    const bcx=(cp.x0+cp.x1)/2;let best=heads[0];
+    heads.forEach(x=>{if(Math.abs(x.cx-bcx)<Math.abs(best.cx-bcx))best=x;});
+    blocks.push({y0:cp.y0,y1:cp.y1,day:best.day,title:title||"未命名課堂",color,trunc:cp.y1>=lastLabelCy+0.9*k||cp.y0<=startY+c*1.5});
+  }
+  return {blocks,k,b};
+}
+const cleanTitle=t=>String(t||"").replace(/[\r\n]+/g," ").replace(/[|_\[\]{}©®✓✔@~`]/g," ").replace(/\s+/g," ").trim().replace(/^[^A-Za-z0-9\u4e00-\u9fff]+/,"").trim();
+const minToStr=m=>{m=Math.max(0,Math.min(1439,Math.round(m)));return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");};
+function gridTimes(bk){
+  const shift=parseInt($("ocrShift").value)||0,step=parseInt($("ocrRound").value)||0;
+  const conv=y=>{let m=((y-ocrGrid.b)/ocrGrid.k+LABEL_OFF)*60+shift;if(step>0)m=Math.round(m/step)*step;return minToStr(m);};
+  return {start:conv(bk.y0),end:conv(bk.y1)};
+}
+const gridToItems=()=>smartGrid.blocks.map((bk,gi)=>{
+  const t=gridTimes(bk);
+  return {ok:true,gi,day:bk.day,title:bk.title,start:t.start,end:t.end,place:"",color:bk.color,
+    warn:bk.trunc?"⚠ 呢個方塊貼近截圖邊緣,可能被截斷,請核對時間(尤其結束時間)":""};
+});
+function applyGrid(){
+  if(!smartGrid)return;
+  const shift=parseInt($("ocrShift").value)||0,step=parseInt($("ocrRound").value)||0;
+  const conv=y=>{let m=((y-smartGrid.b)/smartGrid.k+LABEL_OFF)*60+shift;if(step>0)m=Math.round(m/step)*step;return minToStr(m);};
+  smartTTItems.forEach(it=>{if(it.gi!==undefined){const bk=smartGrid.blocks[it.gi];it.start=conv(bk.y0);it.end=conv(bk.y1);}});
+  renderSmartTT();
+}
+
+/* ===== 課程大綱 (Syllabus) 解析與比重計算 ===== */
+const MON_MAP={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,sept:9,oct:10,nov:11,dec:12};
+function extractDateFromText(str){
+  let m=/\b(20\d{2})[-\/.](\d{1,2})[-\/.](\d{1,2})\b/.exec(str);
+  if(m){const y=+m[1],mo=+m[2],d=+m[3];if(mo>=1&&mo<=12&&d>=1&&d<=31)return `${y}-${pad(mo)}-${pad(d)}`;}
+  m=/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](20\d{2})\b/.exec(str);
+  if(m){const d=+m[1],mo=+m[2],y=+m[3];if(mo>=1&&mo<=12&&d>=1&&d<=31)return `${y}-${pad(mo)}-${pad(d)}`;}
+  m=/\b(\d{1,2})\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*[\s,]+(20\d{2})\b/i.exec(str);
+  if(m){const d=+m[1],mo=MON_MAP[m[2].toLowerCase().slice(0,3)],y=+m[3];if(mo&&d>=1&&d<=31)return `${y}-${pad(mo)}-${pad(d)}`;}
+  m=/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\s+(\d{1,2})[\s,]+(20\d{2})\b/i.exec(str);
+  if(m){const mo=MON_MAP[m[1].toLowerCase().slice(0,3)],d=+m[2],y=+m[3];if(mo&&d>=1&&d<=31)return `${y}-${pad(mo)}-${pad(d)}`;}
+  return "";
+}
+function inferAssessType(text){
+  const t=text.toLowerCase();
+  if(/\b(final\s*)?exam(ination)?\b|期末考|考試/.test(t))return "Exam";
+  if(/\bmid-?\s*term\b|期中/.test(t))return "Mid-term";
+  if(/\b(quiz|test)\b|測驗|小測/.test(t))return "Quiz";
+  if(/\b(present(ation)?|oral|micro-?\s*teach(ing)?)\b|匯報|簡報|口頭|試教/.test(t))return "Presentation";
+  if(/\b(project|group\s*work)\b|專題|計劃書/.test(t))return "Project";
+  if(/\b(essay|paper|report|journal|reflection|assignment|critique|proposal|portfolio|review|case\s*study)\b|論文|報告|反思|習作|作業/.test(t))return "Essay";
+  return "其他";
+}
+function parseSyllabus(lines){
+  const texts=lines.map(l=>l.text).filter(Boolean);
+  let courseCode="",courseTitle="",reqAtt="";
+  for(let i=0;i<Math.min(texts.length,35);i++){
+    const t=texts[i];
+    if(!courseCode){const cm=/\b([A-Z]{2,5}\s?\d{4}[A-Z]?)\b/.exec(t);if(cm)courseCode=cm[1].replace(/\s+/g,"");}
+    if(!courseTitle){
+      const tm=/(?:Course\s*(?:Title|Name)|Subject(?:\s*Title)?|課程名稱|科目名稱)\s*[:：]\s*(.+)/i.exec(t);
+      if(tm)courseTitle=tm[1].trim();
+    }
+  }
+  if(!courseTitle&&courseCode){
+    const lineWithCode=texts.slice(0,25).find(t=>t.includes(courseCode)&&t.length>courseCode.length+3&&t.length<90);
+    if(lineWithCode)courseTitle=lineWithCode.replace(/course\s*(code|title)\s*[:：]?/gi,"").trim();
+  }
+  const fullCourseName=(courseCode&&courseTitle&&!courseTitle.toUpperCase().includes(courseCode))?`${courseCode} ${courseTitle}`:(courseTitle||courseCode||"未命名科目");
+
+  // 偵測最低出席率要求
+  for(const t of texts){
+    let am=/(?:attendance|出席(?:率)?)\D{0,25}(\d{2,3})\s*[%％]/i.exec(t)||/(\d{2,3})\s*[%％]\D{0,20}(?:attendance|出席)/i.exec(t);
+    if(am&&+am[1]>=50&&+am[1]<=100){reqAtt=String(+am[1]);break;}
+  }
+
+  const ASSESS_HD=/(?:assessment\s*(?:tasks?|methods?|scheme|criteria|breakdown)?|evaluation|grading|評核(?:方式|項目|標準)?|成績評核|作業及評核)/i;
+  const STOP_HD=/^(?:required\s*reading|recommended\s*reading|references?|bibliography|academic\s*honesty|plagiarism|參考書目|參考資料)\b/i;
+  const NOISE_RE=/(?:plagiarism|turnitin|similarity|late\s*(?:submission|penalty)|passing\s*(?:mark|grade)|minimum\s*(?:requirement|attendance)|must\s*attend|抄襲|相似度|遲交|扣分|最低要求|出席率須達)/i;
+  const TASK_KW=/(?:essay|paper|report|assignment|present|group|individual|mid-?\s*term|test|quiz|exam|participation|discussion|journal|reflection|portfolio|project|lesson\s*plan|micro-?\s*teach|field|lab|tutorial|case\s*study|proposal|critique|報告|論文|測驗|考試|匯報|簡報|習作|作業|課堂參與|討論|反思|計劃|試教)/i;
+
+  let inAssess=false;
+  const items=[];
+  for(let i=0;i<texts.length;i++){
+    const t=texts[i];
+    if(ASSESS_HD.test(t)&&t.length<70)inAssess=true;
+    else if(STOP_HD.test(t))inAssess=false;
+
+    if(NOISE_RE.test(t))continue;
+    if(/(?:attendance|出席)\b/i.test(t)&&!/participation|參與/i.test(t))continue;
+
+    const pctMatches=[...t.matchAll(/(\d{1,3}(?:\.\d+)?)\s*[%％]/g)];
+    if(!pctMatches.length)continue;
+    const w=parseFloat(pctMatches[pctMatches.length-1][1]);
+    if(!(w>0&&w<=100))continue;
+    if(w===100&&/total|合計|總計/i.test(t))continue;
+
+    let clean=t.replace(/(\d{1,3}(?:\.\d+)?)\s*[%％]/g," ")
+      .replace(/(?:weight(?:ing)?|percentage|比重|佔分|比重為)\s*[:：]?/gi," ")
+      .replace(/\b(?:due(?:\s*date)?|deadline|submit(?:ted)?\s*by|截止日期)\s*[:：]?/gi," ")
+      .replace(/^[\d.\-•·●○\s]+|[:：\-–—\s]+$/g," ").replace(/\s+/g," ").trim();
+    const dueDate=extractDateFromText(t)||(texts[i+1]?extractDateFromText(texts[i+1]):"");
+    if(dueDate){
+      clean=clean.replace(/\b20\d{2}[-\/.]\d{1,2}[-\/.]\d{1,2}\b|\b\d{1,2}[\/\-]\d{1,2}[\/\-]20\d{2}\b|\b\d{1,2}\s+[A-Za-z]{3,9}[\s,]+20\d{2}\b|\b[A-Za-z]{3,9}\s+\d{1,2}[\s,]+20\d{2}\b/g," ").replace(/\s+/g," ").trim();
+    }
+    if(clean.length<2&&i>0&&!NOISE_RE.test(texts[i-1])&&texts[i-1].length<70){
+      clean=texts[i-1].replace(/^[\d.\-•·\s]+/,"").trim();
+    }
+    if(!clean||clean.length<2)continue;
+    if(!inAssess&&!TASK_KW.test(clean))continue;
+    if(clean.length>75&&!TASK_KW.test(clean))continue;
+
+    items.push({ok:true,title:clean,type:inferAssessType(clean),weight:w,dueDate});
+  }
+  return {courseName:fullCourseName,reqAtt,items};
+}
+
+async function runSmart(){
+  if(!smartFileObj)return;
+  const st=$("smartStatus"),btn=$("smartBtn"),modeChoice=$("smartMode").value;
+  btn.disabled=true;
+  $("smartResult").innerHTML="";$("smartResultCard").classList.add("hid");$("smartAdjust").classList.add("hid");
+  smartTTItems=[];smartGrid=null;smartSyl=null;
+  let worker=null;
+  try{
+    let lines=[],canvas=null,isScanned=false;
+    if(smartPdfFlag){
+      const res=await extractPdf(smartFileObj,st);
+      lines=res.lines;canvas=res.canvas;isScanned=res.isScanned;
+    }else{
+      st.textContent="載入 OCR 元件…(首次要下載語言包，請耐心等候)";
+      await loadTess();
+      worker=await Tesseract.createWorker(["eng","chi_tra"],1,{logger:m=>{if(m.status)st.textContent=m.status+(typeof m.progress==="number"?" "+Math.round(m.progress*100)+"%":"");}});
+      const ret=await worker.recognize(smartFileObj,{},{blocks:true,text:true});
+      lines=getLines(ret.data);
+    }
+    $("smartRaw").textContent=lines.map(l=>l.text).join("\n");
+
+    const ttParsed=parseOCR(lines);
+    const sylParsed=parseSyllabus(lines);
+
+    let mode=modeChoice;
+    if(mode==="auto"){
+      if(ttParsed.length>=2)mode="tt";
+      else if(sylParsed.items.length>=1)mode="syl";
+      else mode="tt";
+    }
+
+    if(mode==="syl"){
+      smartSyl=sylParsed;
+      if(!smartSyl.items.length)st.textContent="已分析文件，但未搵到明確嘅 % 比重項目，你可以手動新增或改用「查看原始文字」核對。";
+      else st.textContent=`課程大綱歸納完成：搵到 ${smartSyl.items.length} 個評核項目（總比重 ${smartSyl.items.reduce((a,x)=>a+x.weight,0).toFixed(1)}%）。`;
+      renderSmartSyllabus();
+      return;
+    }
+
+    // 時間表模式
+    if(ttParsed.length){
+      smartTTItems=ttParsed;
+      st.textContent=`時間表歸納完成（文字時間模式），搵到 ${smartTTItems.length} 個行程，請檢查後匯入。`;
+      renderSmartTT();
+    }else{
+      st.textContent="未搵到文字時間，嘗試分析格仔課表方塊…";
+      if(!worker){
+        await loadTess();
+        worker=await Tesseract.createWorker(["eng","chi_tra"],1,{logger:m=>{if(m.status)st.textContent=m.status+(typeof m.progress==="number"?" "+Math.round(m.progress*100)+"%":"");}});
+      }
+      let gridLines=lines;
+      if(smartPdfFlag&&!isScanned&&canvas){
+        // 若文字 PDF 版面無足夠詞座標，亦可重掃 canvas
+        const r2=await worker.recognize(canvas,{},{blocks:true,text:true});
+        gridLines=getLines(r2.data);
+      }
+      smartGrid=await analyzeGrid(smartPdfFlag?canvas:smartFileObj,gridLines,worker,st);
+      smartTTItems=gridToItems();
+      $("smartAdjust").classList.remove("hid");
+      st.textContent=`時間表歸納完成（格仔課表模式），搵到 ${smartTTItems.length} 個行程，請檢查後匯入。`;
+      renderSmartTT();
+    }
+  }catch(err){
+    st.textContent="分析失敗："+(err&&err.message?err.message:err);
+  }finally{
+    try{if(worker)await worker.terminate();}catch(e){}
+    btn.disabled=false;
+  }
+}
+
+function renderSmartTT(){
+  $("smartResultCard").classList.remove("hid");
+  $("smartResultTitle").textContent="📅 時間表歸納結果預覽";
+  const box=$("smartResult");box.innerHTML="";
+  if(!smartTTItems.length){box.innerHTML="<small>搵唔到行程，可嘗試切換識別模式或更清晰圖片。</small>";return;}
+  smartTTItems.forEach((it,idx)=>{
+    const sel=el("select",{onchange:()=>{it.day=+sel.value;}});
+    DAYS.forEach((n,i)=>sel.append(el("option",{value:i,textContent:n,selected:i===it.day})));
+    const row=el("div",{className:"ocrrow"},
+      el("input",{type:"checkbox",checked:it.ok,onchange:e=>{it.ok=e.target.checked;}}),sel,
+      el("input",{type:"time",value:it.start,onchange:e=>{it.start=e.target.value;}}),
+      el("input",{type:"time",value:it.end,onchange:e=>{it.end=e.target.value;}}),
+      el("input",{type:"text",className:"tt",value:it.title,placeholder:"名稱",oninput:e=>{it.title=e.target.value;}}),
+      el("input",{type:"text",className:"tt",value:it.place,placeholder:"地點",oninput:e=>{it.place=e.target.value;}}),
+      el("input",{type:"color",value:safeColor(it.color),oninput:e=>{it.color=e.target.value;}}),
+      el("button",{className:"del sm",textContent:"✕",onclick:()=>{smartTTItems.splice(idx,1);renderSmartTT();}}));
+    if(it.warn)row.append(el("div",{className:"wn",textContent:it.warn}));
+    box.append(row);
+  });
+  box.append(el("button",{className:"green",textContent:"匯入已剔選行程到「時間表」",onclick:importSmartTT}));
+}
+function importSmartTT(){
+  let n=0,bad=0,first=null;
+  smartTTItems.forEach(it=>{
+    if(!it.ok)return;
+    const title=(it.title||"").trim();
+    if(!title||!isTime(it.start)||!isTime(it.end)||toMin(it.end)<=toMin(it.start)){bad++;return;}
+    tt.events.push({id:uid(),day:it.day,title,start:it.start,end:it.end,place:(it.place||"").trim(),note:"",color:safeColor(it.color),freq:"all"});
+    if(first===null)first=it.day;n++;
+  });
+  if(n){saveTT();curDay=first;resetForm();renderTT();$("smartResult").innerHTML="";$("smartResultCard").classList.add("hid");smartTTItems=[];}
+  $("smartStatus").innerHTML=n?`<span class="ok">已匯入 ${n} 個行程到時間表${bad?`（略過 ${bad} 個不完整項目）`:""}！</span> <button class="sm" onclick="showPage('tt')">前往時間表</button>`:"冇可以匯入嘅行程，請檢查名稱同時間。";
+}
+
+function renderSmartSyllabus(){
+  $("smartResultCard").classList.remove("hid");
+  $("smartResultTitle").textContent="📑 課程大綱比重歸納預覽";
+  const box=$("smartResult");box.innerHTML="";
+  if(!smartSyl)return;
+
+  const head=el("div",{className:"row"});
+  const cIn=el("input",{className:"cname",value:smartSyl.courseName,placeholder:"科目名稱 (例如 EDUC1234)",oninput:()=>{smartSyl.courseName=cIn.value;}});
+  const aIn=el("input",{type:"number",min:0,max:100,value:smartSyl.reqAtt||80,style:"max-width:110px",title:"最低出席率%",oninput:()=>{smartSyl.reqAtt=aIn.value;}});
+  head.append(el("small",{textContent:"科目："}),cIn,el("small",{textContent:"要求出席%："}),aIn);
+  box.append(head);
+
+  const sumBox=el("div",{className:"semsum",style:"margin-bottom:10px"});
+  const updateSum=()=>{
+    const tot=smartSyl.items.filter(x=>x.ok).reduce((a,x)=>a+(parseFloat(x.weight)||0),0);
+    const diff=100-tot;
+    sumBox.innerHTML=`已剔選項目總比重：<b>${tot.toFixed(1)}%</b> `+(Math.abs(diff)<0.05?`<span class="ok">✓ 剛剛好 100%</span>`:diff>0?`<span class="bad">（仲差 ${diff.toFixed(1)}% 先滿 100%）</span>`:`<span class="bad">（超出 100% ${(-diff).toFixed(1)}%）</span>`);
+  };
+  box.append(sumBox);
+
+  smartSyl.items.forEach((it,idx)=>{
+    const tSel=el("select",{style:"max-width:120px",onchange:()=>{it.type=tSel.value;}});
+    ["Essay","Presentation","Mid-term","Exam","Quiz","Project","其他"].forEach(tp=>tSel.append(el("option",{textContent:tp,selected:tp===it.type})));
+    const wIn=el("input",{type:"number",min:0,max:100,step:"any",value:it.weight,style:"max-width:78px",placeholder:"比重%",oninput:()=>{it.weight=parseFloat(wIn.value)||0;updateSum();}});
+    const dIn=el("input",{type:"date",value:it.dueDate||"",style:"max-width:145px",onchange:()=>{it.dueDate=dIn.value;}});
+    const row=el("div",{className:"ocrrow"},
+      el("input",{type:"checkbox",checked:it.ok,onchange:e=>{it.ok=e.target.checked;updateSum();}}),
+      el("input",{type:"text",className:"tt",value:it.title,placeholder:"Assessment 名稱",oninput:e=>{it.title=e.target.value;}}),
+      tSel,wIn,el("small",{textContent:"%"}),dIn,
+      el("button",{className:"del sm",textContent:"✕",onclick:()=>{smartSyl.items.splice(idx,1);renderSmartSyllabus();}})
+    );
+    box.append(row);
+  });
+  updateSum();
+  box.append(
+    el("button",{className:"sec",textContent:"+ 手動加一項",onclick:()=>{smartSyl.items.push({ok:true,title:"新評核項目",type:"Essay",weight:0,dueDate:""});renderSmartSyllabus();}}),
+    el("button",{className:"green",textContent:"匯入到「功課計分」",onclick:importSmartSyllabus})
+  );
+}
+function importSmartSyllabus(){
+  if(!smartSyl)return;
+  const cname=(smartSyl.courseName||"").trim()||"未命名科目";
+  const chosen=smartSyl.items.filter(x=>x.ok&&(x.title||"").trim());
+  if(!chosen.length){alert("請至少保留一個評核項目");return;}
+  let c=work.courses.find(x=>x.name.toLowerCase()===cname.toLowerCase());
+  if(!c){
+    c={id:uid(),name:cname,totalClasses:13,reqAtt:Math.max(0,Math.min(100,parseFloat(smartSyl.reqAtt)||80)),missed:0,targetPct:75,items:[]};
+    work.courses.push(c);
+  }else if(smartSyl.reqAtt){
+    c.reqAtt=Math.max(0,Math.min(100,parseFloat(smartSyl.reqAtt)||c.reqAtt));
+  }
+  chosen.forEach(it=>{
+    c.items.push({id:uid(),title:it.title.trim(),type:it.type||"Essay",weight:Math.max(0,Math.min(100,parseFloat(it.weight)||0)),
+      maxScore:100,score:"",dueDate:isDateStr(it.dueDate)?it.dueDate:"",dueTime:"",done:false});
+  });
+  saveWork();renderWork();renderTodo();
+  $("smartResult").innerHTML="";$("smartResultCard").classList.add("hid");
+  $("smartStatus").innerHTML=`<span class="ok">已將「${esc(cname)}」及 ${chosen.length} 項比重匯入「功課計分」！</span> <button class="sm" onclick="showPage('work')">前往功課計分</button>`;
+  smartSyl=null;
+}
+
 /* ===== 全機備份 ===== */
 function exportAll(){
   download({app:"eduhk_student_hub",version:3,exportedAt:new Date().toISOString(),gpa:state,timetable:tt,todo,courses:work,theme:document.documentElement.dataset.theme||"light"},`eduhk-full-backup-${todayStr()}.json`);
@@ -1323,7 +1628,10 @@ const ACT={
   addSem(){state.sems.push(newSem(state.sems.length+1));render();refresh();save();},
   calcTarget,exportData(){download(state,"gpa-records.json");},clearAll,
   saveEvent,cancelEdit,exportTT(){download(tt,"timetable.json");},clearTT,
-  exportICS,exportWallpaper,runOCR,applyGrid,
+  exportICS,exportWallpaper,
+  goSmartTT(){$("smartMode").value="tt";showPage("smart");},
+  goSmartSyl(){$("smartMode").value="syl";showPage("smart");},
+  runSmart,applyGrid,
   addCourse,addAssessment,
   prevDay(){shiftDay(-1);},nextDay(){shiftDay(1);},goToday,addTodo,carryOver,clearDone,addGoal,
   exportTodo(){download(todo,"todo-goals.json");},clearTodo,
@@ -1378,7 +1686,7 @@ $("allImport").addEventListener("change",e=>{
   });
   e.target.value="";
 });
-$("ocrFile").addEventListener("change",e=>{if(e.target.files[0])ocrPick(e.target.files[0]);e.target.value="";});
+$("smartFile").addEventListener("change",e=>{if(e.target.files[0])smartPick(e.target.files[0]);e.target.value="";});
 ["curGPA","curCred","remCred"].forEach(id=>$(id).addEventListener("input",()=>{state[id]=$(id).value;save();}));
 [["reqMajor","major"],["reqGe","ge"],["reqElec","elective"],["reqFe","fe"]].forEach(([id,k])=>$(id).addEventListener("input",()=>{
   state.gradReq[k]=Math.max(0,+$(id).value||0);refresh();save();
@@ -1401,7 +1709,7 @@ function init(){
   tt=normTT(store.get(TT_KEY));
   work=normWork(store.get(WORK_KEY));
   render();refresh();curDay=todayIdx;buildDayBar();resetForm();renderTT();renderWork();renderTodo();
-  const p=store.get("eduhk_last_page");if(p==="tt"||p==="work"||p==="todo")showPage(p);
+  const p=store.get("eduhk_last_page");if(p==="tt"||p==="work"||p==="todo"||p==="smart")showPage(p);
 }
 try{init();}catch(err){
   document.body.prepend(el("pre",{textContent:"啟動出錯:"+(err&&err.stack?err.stack:err),style:"color:#c00;background:#fee;padding:10px;white-space:pre-wrap"}));
