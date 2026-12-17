@@ -561,6 +561,14 @@ body.in-game{height:100dvh;overflow:hidden}
 .dock-stat{flex:1;text-align:center;background:rgba(255,255,255,.05);border-radius:12px;padding:4px 2px 3px}
 .dock-stat .dv{font-size:19px;font-weight:900;color:#fff7e6;line-height:1.15}
 .dock-stat .dl{font-size:11px;color:var(--mut);font-weight:700}
+.du{font-size:10px;font-weight:800;color:var(--mut);margin-left:2px;white-space:nowrap}
+.ss-unit{font-size:10px;color:var(--mut);font-weight:700;white-space:nowrap}
+.dock-stat .dv{white-space:nowrap}
+.seat-stats .ss{flex-wrap:wrap;min-width:0}
+.seat-top .seat-stats{flex-wrap:wrap;justify-content:center}
+.goal-strip{flex-wrap:wrap}
+.goal-strip .gs-goal{flex:1 1 128px}
+.goal-strip .gs-val{white-space:nowrap}
 .dock-stat.warn .dv{color:#ff9d99}
 .dock-btns{display:flex;gap:6px;margin-top:7px}
 .dock-btns button{flex:1;min-height:38px;border-radius:12px;border:1.5px solid var(--line);
@@ -1310,19 +1318,22 @@ details.setup-guide summary{min-height:52px;display:flex;align-items:center;gap:
 var LANG="zh";
 try{var savedLang=window.localStorage.getItem("gongsheng-lang");if(savedLang==="en"||savedLang==="zh")LANG=savedLang;}catch(e){}
 var TR_PATTERNS_A=[
- [/工廠\s*(\d+)／(\d+)，差\s*(\d+)\s*間爆/g,"Factories $1/$2, $3 away from triggering"],
- [/大自然\s*(\d+)，再跌\s*(\d+)\s*爆/g,"Nature $1, falls $2 more to trigger"],
- [/最多\s*(\d+)／5，差\s*(\d+)\s*座爆/g,"Most common $1/5, $2 away from triggering"],
- [/開心總和\s*(\d+)，再跌\s*(\d+)\s*爆/g,"Total happiness $1, falls $2 more to trigger"],
- [/差\s*(\d+)\s*爆/g,"$1 away"],
- [/秘密出\s*(\d+)\s*粒救城/g,"Secretly contribute $1 coins to the rescue"],
- [/秘密出價\s*(\d+)\s*粒/g,"Secret bid $1 coins"],
+ [/工廠\s*(\d+)\s*座／(\d+)\s*座，差\s*(\d+)\s*座爆/g,"Factories $1 buildings/$2 buildings, $3 buildings away from triggering"],
+ [/大自然標記\s*(\d+)\s*格，再跌\s*(\d+)\s*格爆/g,"Nature marker $1 spaces, falls $2 more spaces to trigger"],
+ [/Nature marker\s*(\d+)\s*格，再跌\s*(\d+)\s*格爆/g,"Nature marker $1 spaces, falls $2 more spaces to trigger"],
+ [/欠多\s*(\d+)\s*粒金幣/g,"owe $1 more coins"],
+ [/(\d+)\s*人夾\s*(\d+)\s*粒金幣/g,"$1 players contribute $2 coins"],
+ [/最多\s*(\d+)\s*座／5\s*座，差\s*(\d+)\s*座爆/g,"Most common $1 buildings/5 buildings, $2 buildings away from triggering"],
+ [/開心值總和\s*(\d+)\s*格，再跌\s*(\d+)\s*格爆/g,"Total happiness $1 spaces, falls $2 more spaces to trigger"],
+ [/差\s*(\d+)\s*(格|座)爆/g,"$1 away"],
+ [/秘密夾\s*(\d+)\s*粒金幣救城/g,"Secretly contribute $1 coins to the rescue"],
+  [/秘密出價\s*(\d+)\s*粒金幣/g,"Secret bid $1 coins"],
  [/第\s*(\d+)\s*年/g,"Year $1"],
+ [/(\d+)\s*粒金幣嘅債/g,"$1 debt coins"],
  [/(\d+)\s*粒金幣/g,"$1 coins"],
- [/(\d+)\s*粒債/g,"$1 coins of debt"],
  [/(\d+)\s*票對\s*(\d+)\s*票/g,"$1 votes to $2"],
- [/以\s*(\d+)\s*粒/g,"bid $1 coins"],
- [/出\s*(\d+)\s*粒/g,"offer $1 coins"],
+ [/以\s*(\d+)\s*粒金幣/g,"bid $1 coins"],
+ [/出\s*(\d+)\s*粒金幣/g,"offer $1 coins"],
  [/(\d+)\s*張卡/g,"$1 cards"],
  [/(\d+)\s*人局/g,"$1-player game"],
  [/搭便車記錄\s*(\d+)\s*次/g,"Free-rode $1 times"],
@@ -1332,19 +1343,20 @@ var TR_PATTERNS_A=[
  [/終局計分每次\s*−2\s*分/g,"−2 pts each in final scoring"],
  [/終局\s*−(\d+)\s*分/g,"final −$1 pts"],
  [/搭便車扣分\s*−(\d+)/g,"Free-riding penalty −$1"],
- [/銀行俾\s*(\d+)\s*粒/g,"the bank pays $1 coins"],
- [/估中獎\s*(\d+)\s*粒/g,"correct-guess reward $1 coins"],
- [/大自然標記由\s*(\d+)\s*推到\s*(\d+)/g,"Nature marker pushed from $1 to $2"],
- [/開心標記由\s*(\d+)\s*推到\s*(\d+)/g,"Happiness marker pushed from $1 to $2"],
- [/收入\s*(\d+)\s*粒/g,"income $1 coins"],
- [/還債\s*(\d+)\s*粒/g,"debt repaid $1 coins"]
+ [/銀行俾\s*(\d+)\s*粒金幣/g,"the bank pays $1 coins"],
+ [/估中獎\s*(\d+)\s*粒金幣/g,"correct-guess reward $1 coins"],
+ [/大自然標記由\s*(\d+)\s*格推到\s*(\d+)\s*格/g,"Nature marker pushed from $1 spaces to $2 spaces"],
+ [/開心值標記由\s*(\d+)\s*格推到\s*(\d+)\s*格/g,"Happiness marker pushed from $1 spaces to $2 spaces"],
+ [/收入\s*(\d+)\s*粒金幣/g,"income $1 coins"],
+ [/還債\s*(\d+)\s*粒金幣/g,"debt repaid $1 coins"]
 ];
 var TR_PATTERNS=[
  [/第\s*(\d+)/g,"Year $1"],
  [/(\d+)\s*年/g,"$1 years"],
- [/\b1\s*粒/g,"1 coin"],
- [/(\d+)\s*粒/g,"$1 coins"],
- [/Total\s*(\d+)\s*個/g,"$1 in total"],
+ [/\b1\s*粒金幣/g,"1 coin"],
+ [/(\d+)\s*粒金幣/g,"$1 coins"],
+ [/Total\s*(\d+)\s*座/g,"$1 buildings in total"],
+ [/(\d+)\s*格/g,"$1 spaces"],
  [/(\d+)\s*座建築/g,"$1 buildings"],
  [/(\d+)\s*座/g,"$1 buildings"],
  [/(\d+)\s*間/g,"$1"],
@@ -1354,22 +1366,23 @@ var TR_PATTERNS=[
  [/(\d+)\s*分/g,"$1 pts"]
 ];
 var TR_PHRASES={
+ "手上有":"you have","而家欠":"you now owe","粒金幣":"coins","格":"spaces","座":"buildings","大自然標記":"Nature marker","每座最多":"max per building","每條紅線要夾嘅金幣":"coins to contribute per red line","夾金幣救城":"contribute coins to save the city","若買到收入加":"If you win, income +","收入加":"income +","要夾嘅金幣總數（粒金幣）":"Coins to contribute in total","救援盤金幣總數（粒金幣）":"Rescue pot coins total",
  /* 標題 / 開局 */
  "共生城市":"Symbiotic City","2–6 人 · 玩 8 年":"2–6 players · 8 years",
  "每人一個秘密身份，兩個目標。":"Everyone has a secret identity and two goals.",
  "完成目標、清債、紅線解除嗰個人贏；城市救唔返，全枱輸。":"Complete your goals, clear your debt and lift the red lines to win. If the city cannot be saved, everyone loses.",
  "幾多人玩？":"How many players?",
- "開局每人 12 粒金幣、欠債 6 粒、開心 14，大自然標記放喺 10。身份隨機抽，唔會重複，自己收埋唔好俾人睇。":"Everyone starts with 12 coins, 6 coins of debt and 14 happiness. The nature marker starts at 10. Identities are drawn at random with no repeats — keep yours secret.",
+ "開局每人 12 粒金幣、欠 6 粒金幣、開心值 14 格，大自然標記 10 格。身份隨機抽，唔會重複，自己收埋唔好俾人睇。":"Everyone starts with 12 coins, owing 6 debt coins, and 14 happiness spaces. The nature marker starts at 10 spaces. Identities are drawn at random with no repeats — keep yours secret.",
  "每年做咩？":"What happens each year?",
  "揭開今年嘅大事卡，投票或者即時生效，全枱一齊面對。":"Reveal this year's event card. Vote on it or apply it at once — face it together.",
  "秘密出價買土地起建築：工廠商場賺錢多但污染，公園農田保大自然，住宅學校令城市平衡。":"Bid secretly for land and build: factories and malls earn more but pollute; parks and farms protect nature; homes and schools keep the city balanced.",
  "升級、賣樓、買保險、借錢，或者估下人哋係咩身份。":"Upgrade, sell, buy insurance, borrow — or guess someone's identity.",
- "拎 3 張屋企卡加 1 張命運卡，暗揀 1 張。加班賺多啲，陪屋企人開心啲，你人生你話事。":"Take 3 family cards plus 1 fate card and secretly pick 1. Overtime earns more; family time makes you happier. Your life, your call.",
- "收收入先還債，推大自然同開心，查四條紅線，觸發就一齊出錢救城。":"Collect income and repay debt first, move nature and happiness, check the four red lines, and fund the rescue together if one is triggered.",
+ "拎 3 張屋企卡加 1 張命運卡，暗揀 1 張。加班賺多啲，陪屋企人開心值升多啲，你人生你話事。":"Take 3 family cards plus 1 fate card and secretly pick 1. Overtime earns more; family time makes you happier. Your life, your call.",
+ "收收入先還債，推大自然標記同開心值標記，查四條紅線，觸發就一齊夾金幣救城。":"Collect income and repay debt first, move nature and happiness, check the four red lines, and fund the rescue together if one is triggered.",
  "點先算贏":"How to win",
  "目標一、目標二、清債、紅線解除，四樣齊先贏，而且得一個贏家。估中人哋身份有獎，估錯要賠。":"Goal 1, Goal 2, debt cleared and red lines lifted — all four to win, and there is only one winner. Guess an identity right for a reward; guess wrong and you pay.",
  "點會全枱輸":"How everyone loses",
- "紅線入咗危險區要一齊出錢救城。第一次救唔返放警告牌；下一年同一條紅線再觸發又救唔到，城市停擺，全部人一齊輸。":"When a red line enters the danger zone, everyone pays to save the city. Fail once and a warning token is placed; trigger the same line again next year and fail, and the city shuts down — everyone loses.",
+ "紅線入咗危險區要一齊夾金幣救城。第一次救唔返放警告牌；下一年同一條紅線再觸發又救唔到，城市停擺，全部人一齊輸。":"When a red line enters the danger zone, everyone pays to save the city. Fail once and a warning token is placed; trigger the same line again next year and fail, and the city shuts down — everyone loses.",
  "開局，抽我嘅秘密身份":"Start — draw my secret identity",
  "試玩版數字跟實物原型 V1 · 救城嗰陣唔好等其他人俾，人人都等，城市救唔返":"Playtest numbers from physical prototype V1 · Do not wait for others to fund the rescue — if everyone waits, the city cannot be saved",
  /* 階段 */
@@ -1382,9 +1395,9 @@ var TR_PHRASES={
  "賺錢多，但污染大自然":"Earns a lot, but pollutes nature","城市發展，賺錢多":"City growth, earns a lot",
  "雀仔蝴蝶返嚟":"Birds and butterflies return","本地種植，保住大自然":"Local growing, protects nature",
  "俾人住":"Homes for people","俾小朋友讀書":"Schooling for children",
- "大自然 −2":"Nature −2","大自然 −1":"Nature −1","大自然 +2":"Nature +2","大自然 +1":"Nature +1",
- "開心 +1":"Happiness +1","開心 +2":"Happiness +2","開心 +3":"Happiness +3",
- "開心 −1":"Happiness −1","開心 −2":"Happiness −2","開心 −3":"Happiness −3",
+ "大自然標記 −2 格":"Nature marker −2 spaces","大自然標記 −1 格":"Nature marker −1 spaces","大自然標記 +2 格":"Nature marker +2 spaces","大自然標記 +1 格":"Nature marker +1 spaces",
+ "開心值 +1 格":"Happiness +1 spaces","開心值 +2 格":"Happiness +2 spaces","開心值 +3 格":"Happiness +3 spaces",
+ "開心值 −1 格":"Happiness −1 spaces","開心值 −2 格":"Happiness −2 spaces","開心值 −3 格":"Happiness −3 spaces",
  "未起建築":"No buildings yet","座":"buildings",
  /* 土地名 */
  "葵涌工廠":"Kwai Chung Factory","觀塘工廠":"Kwun Tong Factory","荃灣工廠":"Tsuen Wan Factory","火炭工廠":"Fo Tan Factory","元朗工廠":"Yuen Long Factory","將軍澳工廠":"Tseung Kwan O Factory",
@@ -1401,92 +1414,92 @@ var TR_PHRASES={
  "科學家":"Scientist","用研究同證據，搵城市同自然共存嘅方法。":"Uses research and evidence to find how city and nature can coexist.",
  "藝術家":"Artist","想城市有生活、有記憶，唔係得商場工廠。":"Wants a city with life and memory, not only malls and factories.",
  "清債後手上有":"After clearing debt, hold","商場／工廠 Total":"Malls / factories:",
- "大自然標記 15 或以上":"Nature marker at 15 or above","公園／農田 Total 3 個":"Parks / farms: 3 in total",
+ "大自然標記 15 格或以上":"Nature marker at 15 spaces or above","公園／農田 Total 3 座":"Parks / farms: 3 buildings in total",
  "自己有 6 座建築":"Own 6 buildings","建築種類最少 4 類":"At least 4 building types",
- "救城＋社區幫手累計 8 粒或以上":"Rescue + community-helper total of 8 or more","住宅／學校 Total 2 個":"Homes / schools: 2 in total",
- "大自然標記 13 或以上":"Nature marker at 13 or above","公園／農田／學校 Total 4 個":"Parks / farms / schools: 4 in total",
- "自己開心 21 或以上":"Your happiness at 21 or above","自己開心 20 或以上":"Your happiness at 20 or above","公園／學校 Total 2 個":"Parks / schools: 2 in total",
+ "救城＋社區幫手累計夾 8 粒金幣或以上":"Rescue + community-helper total of 8 coins or more","住宅／學校 Total 2 座":"Homes / schools: 2 buildings in total",
+ "大自然標記 13 格或以上":"Nature marker at 13 spaces or above","公園／農田／學校 Total 4 座":"Parks / farms / schools: 4 buildings in total",
+ "自己開心值 21 格或以上":"Your happiness at 21 spaces or above","自己開心值 20 格或以上":"Your happiness at 20 spaces or above","公園／學校 Total 2 座":"Parks / schools: 2 buildings in total",
  "目標一":"Goal 1","目標二":"Goal 2",
  /* 屋企卡 / 命運卡 */
- "加班":"Overtime","金幣 +3，開心 −2":"Coins +3, Happiness −2",
- "陪屋企人":"Family time","開心 +3，金幣 −1":"Happiness +3, Coins −1",
- "讀書進修":"Study","金幣 −2，開心 +1，拎 1 個進修標記":"Coins −2, Happiness +1, gain 1 study token",
- "照顧父母":"Care for parents","金幣 −1，開心 +2":"Coins −1, Happiness +2",
- "去旅行":"Travel","金幣 −3，開心 +4":"Coins −3, Happiness +4",
- "休息回復":"Rest & recover","兼職幫補":"Part-time work","金幣 +2，開心 −1":"Coins +2, Happiness −1",
- "社區幫手":"Community helper","開心 +2，救城＋社區幫手累計 +2（唔使俾錢）":"Happiness +2, rescue + community-helper total +2 (free)",
- "機會：舊同學介紹":"Chance: Old classmate referral","金幣 +3":"Coins +3",
- "機會：社區資助":"Chance: Community grant","拎 2 粒，開心 +1":"Gain 2 coins, Happiness +1",
- "機會：靈感爆發":"Chance: Burst of inspiration","拎 1 個進修標記，開心 +1":"Gain 1 study token, Happiness +1",
+ "加班":"Overtime","+3 粒金幣，開心值 −2 格":"+3 coins, Happiness −2 spaces",
+ "陪屋企人":"Family time","開心值 +3 格，−1 粒金幣":"Happiness +3 spaces, −1 coins",
+ "讀書進修":"Study","−2 粒金幣，開心值 +1 格，拎 1 個進修標記":"−2 coins, Happiness +1 spaces, gain 1 study token",
+ "照顧父母":"Care for parents","−1 粒金幣，開心值 +2 格":"−1 coins, Happiness +2 spaces",
+ "去旅行":"Travel","−3 粒金幣，開心值 +4 格":"−3 coins, Happiness +4 spaces",
+ "休息回復":"Rest & recover","兼職幫補":"Part-time work","+2 粒金幣，開心值 −1 格":"+2 coins, Happiness −1 spaces",
+ "社區幫手":"Community helper","開心值 +2 格，救城＋社區幫手累計加 2 粒金幣（唔使俾錢）":"Happiness +2 spaces, rescue + community-helper total +2 coins (free)",
+ "機會：舊同學介紹":"Chance: Old classmate referral","+3 粒金幣":"+3 coins",
+ "機會：社區資助":"Chance: Community grant","拎 2 粒金幣，開心值 +1 格":"Gain 2 coins, Happiness +1 spaces",
+ "機會：靈感爆發":"Chance: Burst of inspiration","拎 1 個進修標記，開心值 +1 格":"Gain 1 study token, Happiness +1 spaces",
  "機會：街坊請食飯":"Chance: Neighbour treats you to dinner",
- "機會：二手傢俬":"Chance: Second-hand furniture","下一年升級建築平 2 粒":"Building upgrades cost 2 less next year",
- "機會：好天氣":"Chance: Fine weather","大自然 +1，開心 +1":"Nature +1, Happiness +1",
- "城市暗礁：水管爆裂":"City hazard: Burst pipe","金幣 −3；冇錢就欠債 +3":"Coins −3; if you cannot pay, debt +3",
+ "機會：二手傢俬":"Chance: Second-hand furniture","下一年升級建築平 2 粒金幣":"Building upgrades cost 2 less next year",
+ "機會：好天氣":"Chance: Fine weather","大自然標記 +1 格，開心值 +1 格":"Nature marker +1 spaces, Happiness +1 spaces",
+ "城市暗礁：水管爆裂":"City hazard: Burst pipe","−3 粒金幣；冇錢就欠多 3 粒金幣":"−3 coins; if you cannot pay, owe 3 more coins",
  "城市暗礁：病咗":"City hazard: Fell ill",
- "城市暗礁：被投訴":"City hazard: Complaint filed","金幣 −2，開心 −1":"Coins −2, Happiness −1",
+ "城市暗礁：被投訴":"City hazard: Complaint filed","−2 粒金幣，開心值 −1 格":"−2 coins, Happiness −1 spaces",
  "城市暗礁：交通大塞車":"City hazard: Traffic gridlock",
- "城市暗礁：維修費":"City hazard: Maintenance","每座建築俾 1 粒，最多 3 粒":"Pay 1 coin per building, up to 3",
- "城市暗礁：噪音滋擾":"City hazard: Noise nuisance","開心 −2；有公園改 −1":"Happiness −2; −1 instead if you have a park",
- "機會：義工嘉許":"Chance: Volunteer award","開心 +2，救城累計出資 +1":"Happiness +2, rescue total +1",
+ "城市暗礁：維修費":"City hazard: Maintenance","每座建築俾 1 粒金幣，最多 3 粒金幣":"Pay 1 coin per building, up to 3 coins",
+ "城市暗礁：噪音滋擾":"City hazard: Noise nuisance","開心值 −2 格；有公園改為開心值 −1 格":"Happiness −2 spaces; −1 instead if you have a park",
+ "機會：義工嘉許":"Chance: Volunteer award","開心值 +2 格，救城累計出資 +1 粒金幣":"Happiness +2 spaces, rescue total +1 coin",
  "機會：新技能":"Chance: New skill","拎 1 個進修標記":"Gain 1 study token",
- "城市暗礁：租金加價":"City hazard: Rent increase","金幣 −2":"Coins −2",
- "城市暗礁：家人唔舒服":"City hazard: Family member unwell","金幣 −1，開心 −2":"Coins −1, Happiness −2",
- "機會：中獎":"Chance: Won a prize","金幣 +4":"Coins +4",
+ "城市暗礁：租金加價":"City hazard: Rent increase","−2 粒金幣":"−2 coins",
+ "城市暗礁：家人唔舒服":"City hazard: Family member unwell","−1 粒金幣，開心值 −2 格":"−1 coins, Happiness −2 spaces",
+ "機會：中獎":"Chance: Won a prize","+4 粒金幣":"+4 coins",
  "城市暗礁：電器壞咗":"City hazard: Appliance broke down",
  "命運卡":"Fate card","城市暗礁，買咗保險可以擋 1 次。":"A city hazard — insurance can block it once.",
  "用保險擋咗":"Insurance blocked","，冇事。":" — no effect.","冇事發生":"Nothing happens",
- "維修費俾":"Maintenance: pay","下一年升級平 2 粒":"Upgrades cost 2 less next year",
+ "維修費俾":"Maintenance: pay","下一年升級平 2 粒金幣":"Upgrades cost 2 less next year",
  "救城累計出資 +":"Rescue total +","進修標記 +":"Study token +",
  /* 玩家名 */
  "玩家1":"Player 1","玩家2":"Player 2","玩家3":"Player 3","玩家4":"Player 4","玩家5":"Player 5","玩家6":"Player 6","你":"You ",
  /* 大事卡 */
  "暴雨水浸":"Rainstorm flooding",
- "全枱投票：每人俾 2 粒做排水，定大自然 −1？平票主席決定。":"Table vote: everyone pays 2 coins for drainage, or Nature −1? The chair breaks ties.",
- "每人俾 2 粒做排水":"Everyone pays 2 for drainage","排水工程完成，每人俾咗 2 粒。":"Drainage works done; everyone paid 2 coins.",
- "冇做排水，大自然 −1（而家":"No drainage; Nature −1 (now",
- "酷熱天氣":"Heatwave","即時：大自然 −1；有公園嘅玩家開心 +1。":"Immediate: Nature −1; players with a park gain Happiness +1.",
- "酷熱天氣，大自然 −1（而家":"Heatwave; Nature −1 (now","）；有公園嘅人開心 +1。":"); park owners gain Happiness +1.",
- "樓價波動":"Property price swing","即時：有住宅嘅玩家拎 2 粒；冇住宅開心 −1。":"Immediate: players with a home gain 2 coins; those without lose Happiness −1.",
- "樓價波動，有住宅拎 2 粒，冇住宅開心 −1。":"Property swing: home owners gain 2 coins, others lose Happiness −1.",
+ "全枱投票：每人俾 2 粒金幣做排水，定大自然標記 −1 格？平票主席決定。":"Table vote: everyone pays 2 coins for drainage, or Nature marker −1 spaces? The chair breaks ties.",
+ "每人俾 2 粒金幣做排水":"Everyone pays 2 coins for drainage","排水工程完成，每人俾咗 2 粒金幣。":"Drainage works done; everyone paid 2 coins.",
+ "冇做排水，大自然標記 −1 格（而家":"No drainage; Nature marker −1 spaces (now",
+ "酷熱天氣":"Heatwave","即時：大自然標記 −1 格；有公園嘅玩家開心值 +1 格。":"Immediate: Nature marker −1 spaces; players with a park gain Happiness +1 spaces.",
+ "酷熱天氣，大自然標記 −1 格（而家":"Heatwave; Nature marker −1 spaces (now","）；有公園嘅人開心值 +1 格。":"); park owners gain Happiness +1 spaces.",
+ "樓價波動":"Property price swing","即時：有住宅嘅玩家拎 2 粒金幣；冇住宅開心值 −1 格。":"Immediate: players with a home gain 2 coins; those without lose Happiness −1 spaces.",
+ "樓價波動，有住宅拎 2 粒金幣，冇住宅開心值 −1 格。":"Property swing: home owners gain 2 coins, others lose Happiness −1 spaces.",
  "流感高峰":"Flu peak",
- "全枱投票：每人俾 1 粒支援社區，定全體開心 −1？平票主席決定。":"Table vote: everyone pays 1 coin to support the community, or everyone loses Happiness −1? The chair breaks ties.",
- "每人俾 1 粒支援社區":"Everyone pays 1 to support the community","全體開心 −1":"Everyone Happiness −1",
- "全枱出錢支援社區，每人俾 1 粒。":"The table funded community support; everyone paid 1 coin.",
- "冇支援社區，全體開心 −1。":"No community support; everyone loses Happiness −1.",
- "海濱市集":"Harbourfront market","即時：有商場嘅玩家拎 2 粒；全體開心 +1。":"Immediate: players with a mall gain 2 coins; everyone gains Happiness +1.",
- "海濱市集熱鬧，全體開心 +1，有商場再拎 2 粒。":"The market is buzzing: everyone Happiness +1, mall owners gain 2 more coins.",
+ "全枱投票：每人俾 1 粒金幣支援社區，定全體開心值 −1 格？平票主席決定。":"Table vote: everyone pays 1 coin to support the community, or everyone loses Happiness −1 spaces? The chair breaks ties.",
+ "每人俾 1 粒金幣支援社區":"Everyone pays 1 coins to support the community","全體開心值 −1 格":"Everyone Happiness −1 spaces",
+ "全枱夾金幣支援社區，每人俾 1 粒金幣。":"The table funded community support; everyone paid 1 coin.",
+ "冇支援社區，全體開心值 −1 格。":"No community support; everyone loses Happiness −1 spaces.",
+ "海濱市集":"Harbourfront market","即時：有商場嘅玩家拎 2 粒金幣；全體開心值 +1 格。":"Immediate: players with a mall gain 2 coins; everyone gains Happiness +1 spaces.",
+ "海濱市集熱鬧，全體開心值 +1 格，有商場再拎 2 粒金幣。":"The market is buzzing: everyone Happiness +1 spaces, mall owners gain 2 more coins.",
  "植樹日":"Tree planting day",
- "全枱投票：每人俾 1 粒，大自然 +2；定唔俾，冇事發生？平票主席決定。":"Table vote: everyone pays 1 coin for Nature +2, or pay nothing and nothing happens? The chair breaks ties.",
- "每人俾 1 粒植樹":"Everyone pays 1 to plant trees","唔俾，冇事":"Pay nothing",
- "植樹日成功，大自然 +2（而家":"Tree planting succeeded; Nature +2 (now","今年冇植樹，冇事發生。":"No tree planting this year; nothing happened.",
- "工廠意外":"Factory accident","即時：每間工廠令大自然 −1，最多 −3。":"Immediate: each factory causes Nature −1, up to −3.",
+ "全枱投票：每人俾 1 粒金幣，大自然標記 +2 格；定唔俾，冇事發生？平票主席決定。":"Table vote: everyone pays 1 coin for Nature marker +2 spaces, or pay nothing and nothing happens? The chair breaks ties.",
+ "每人俾 1 粒金幣植樹":"Everyone pays 1 coins to plant trees","唔俾，冇事":"Pay nothing",
+ "植樹日成功，大自然標記 +2 格（而家":"Tree planting succeeded; Nature marker +2 spaces (now","今年冇植樹，冇事發生。":"No tree planting this year; nothing happened.",
+ "工廠意外":"Factory accident","即時：每座工廠令大自然標記 −1 格，最多大自然標記 −3 格。":"Immediate: each factory building causes Nature marker −1 space, up to −3 spaces.",
  "工廠意外，大自然 −":"Factory accident; Nature −","全城冇工廠，工廠意外冇影響。":"No factories in the city, so the accident had no effect.",
- "學校開放日":"School open day","即時：有學校嘅玩家開心 +2；全體開心 +1。":"Immediate: players with a school gain Happiness +2; everyone gains Happiness +1.",
- "學校開放日，全體開心 +1，有學校再 +2。":"School open day: everyone Happiness +1, school owners +2 more.",
+ "學校開放日":"School open day","即時：有學校嘅玩家開心值 +2 格；全體開心值 +1 格。":"Immediate: players with a school gain Happiness +2 spaces; everyone gains Happiness +1 spaces.",
+ "學校開放日，全體開心值 +1 格，有學校開心值再 +2 格。":"School open day: everyone Happiness +1 spaces, school owners +2 more.",
  "颱風逼近":"Typhoon approaching",
- "全枱投票：每人俾 3 粒加固城市，定今年屋企選擇少拎 1 張卡？平票主席決定。":"Table vote: everyone pays 3 coins to fortify the city, or draw 1 fewer family card this year? The chair breaks ties.",
- "每人俾 3 粒加固城市":"Everyone pays 3 to fortify the city","今年屋企選擇少拎 1 張卡":"Draw 1 fewer family card this year",
- "加固城市完成，每人俾 3 粒。":"City fortified; everyone paid 3 coins.",
+ "全枱投票：每人俾 3 粒金幣加固城市，定今年屋企選擇少拎 1 張卡？平票主席決定。":"Table vote: everyone pays 3 coins to fortify the city, or draw 1 fewer family card this year? The chair breaks ties.",
+ "每人俾 3 粒金幣加固城市":"Everyone pays 3 coins to fortify the city","今年屋企選擇少拎 1 張卡":"Draw 1 fewer family card this year",
+ "加固城市完成，每人俾 3 粒金幣。":"City fortified; everyone paid 3 coins.",
  "颱風打亂生活，今年屋企選擇少拎 1 張卡。":"The typhoon disrupted daily life: 1 fewer family card this year.",
- "社區飯堂":"Community canteen","即時：開心最低嘅玩家開心 +3。":"Immediate: the least happy player gains Happiness +3.",
- "社區飯堂開飯，":"The community canteen served a meal;","開心 +3。":"Happiness +3.",
- "空氣污染警告":"Air pollution warning","即時：大自然 8 或以下，全體開心 −2；否則冇事。":"Immediate: if Nature is 8 or below, everyone loses Happiness −2; otherwise nothing.",
- "空氣污染警告，全體開心 −2。":"Air pollution warning: everyone loses Happiness −2.",
+ "社區飯堂":"Community canteen","即時：開心值最低嘅玩家開心值 +3 格。":"Immediate: the least happy player gains Happiness +3 spaces.",
+ "社區飯堂開飯，":"The community canteen served a meal;","開心值 +3 格。":"Happiness +3 spaces.",
+ "空氣污染警告":"Air pollution warning","即時：大自然標記 8 格或以下，全體開心值 −2 格；否則冇事。":"Immediate: if Nature is 8 or below, everyone loses Happiness −2 spaces; otherwise nothing.",
+ "空氣污染警告，全體開心值 −2 格。":"Air pollution warning: everyone loses Happiness −2 spaces.",
  "空氣尚可，污染警告冇影響。":"The air is acceptable; the warning had no effect.",
- "街坊互助":"Neighbours helping neighbours","即時：救城累計出資最高嘅玩家拎 2 粒。":"Immediate: the player with the highest rescue total gains 2 coins.",
- "街坊互助，救城出資最高嘅":"Mutual aid: top rescue contributor","拎 2 粒。":"gains 2 coins.",
- "租金上升":"Rising rents","即時：有商場／工廠拎 1 粒；冇建築玩家俾 1 粒俾銀行。":"Immediate: mall/factory owners gain 1 coin; players with no buildings pay 1 coin to the bank.",
- "租金上升，有商場／工廠拎 1 粒，冇建築俾 1 粒。":"Rents rose: mall/factory owners gain 1 coin, players with no buildings pay 1.",
- "蝴蝶返嚟喇，全體開心 +2。":"The butterflies are back: everyone Happiness +2.",
- "蝴蝶返嚟":"Butterflies return","即時：大自然 12 或以上，全體開心 +2。":"Immediate: if Nature is 12 or above, everyone gains Happiness +2.",
+ "街坊互助":"Neighbours helping neighbours","即時：救城累計出資最高嘅玩家拎 2 粒金幣。":"Immediate: the player with the highest rescue total gains 2 coins.",
+ "街坊互助，救城夾金幣最高嘅":"Mutual aid: top rescue contributor","拎 2 粒金幣。":"gains 2 coins.",
+ "租金上升":"Rising rents","即時：有商場／工廠拎 1 粒金幣；冇建築玩家俾 1 粒金幣俾銀行。":"Immediate: mall/factory owners gain 1 coin; players with no buildings pay 1 coin to the bank.",
+ "租金上升，有商場／工廠拎 1 粒金幣，冇建築俾 1 粒金幣。":"Rents rose: mall/factory owners gain 1 coin, players with no buildings pay 1.",
+ "蝴蝶返嚟喇，全體開心值 +2 格。":"The butterflies are back: everyone Happiness +2 spaces.",
+ "蝴蝶返嚟":"Butterflies return","即時：大自然標記 12 格或以上，全體開心值 +2 格。":"Immediate: if Nature is 12 or above, everyone gains Happiness +2 spaces.",
  "大自然未夠好，蝴蝶未返嚟。":"Nature is not healthy enough yet; the butterflies have not returned.",
  "停電一晚":"Blackout for a night",
- "全枱投票：每人俾 2 粒搶修，定今年建築收入每人少 1 粒？平票主席決定。":"Table vote: everyone pays 2 coins for emergency repairs, or building income is 1 less per player this year? The chair breaks ties.",
- "每人俾 2 粒搶修":"Everyone pays 2 for repairs","今年建築收入每人少 1 粒":"Building income −1 per player this year",
- "搶修完成，每人俾 2 粒。":"Repairs done; everyone paid 2 coins.",
- "停電影響生意，今年建築收入每人少 1 粒。":"The blackout hurt business: building income −1 per player this year.",
- "城市嘉年華":"City carnival","即時：全體開心 +2；有公園再 +1。":"Immediate: everyone gains Happiness +2; park owners +1 more.",
- "城市嘉年華，全體開心 +2，有公園再 +1。":"City carnival: everyone Happiness +2, park owners +1 more.",
+ "全枱投票：每人俾 2 粒金幣搶修，定今年建築收入每人少 1 粒金幣？平票主席決定。":"Table vote: everyone pays 2 coins for emergency repairs, or building income is 1 less per player this year? The chair breaks ties.",
+ "每人俾 2 粒金幣搶修":"Everyone pays 2 coins for repairs","今年建築收入每人少 1 粒金幣":"Building income −1 per player this year",
+ "搶修完成，每人俾 2 粒金幣。":"Repairs done; everyone paid 2 coins.",
+ "停電影響生意，今年建築收入每人少 1 粒金幣。":"The blackout hurt business: building income −1 per player this year.",
+ "城市嘉年華":"City carnival","即時：全體開心值 +2 格；有公園開心值再 +1 格。":"Immediate: everyone gains Happiness +2 spaces; park owners +1 more.",
+ "城市嘉年華，全體開心值 +2 格，有公園開心值再 +1 格。":"City carnival: everyone Happiness +2 spaces, park owners +1 more.",
  "投票結果：":"Vote result:","，平票由主席":", tie broken by chair","決定":"decides","，執行":"— carrying out",
  "揀":"chose","今年大事「":"Year event \"","」投票":"\" vote","，執行「":" — carrying out \"",
  "全枱同時投票，你揀邊樣？其他玩家會同時揀，平票由主席決定。":"Everyone votes at the same time. Which do you choose? The chair breaks ties.",
@@ -1506,75 +1519,75 @@ var TR_PHRASES={
  /* 交換 */
  "你今年休息，唔主動交換同估身份。還債就任何時間都得。":"You are resting this year: no trading or identity guessing. Repaying debt is always allowed.",
  "你仲有":"You have","個行動。唔想做可以跳過，唔會卡住流程。還債唔扣行動。":" actions left. Skip if you like — the game will not stall. Repaying debt costs no action.",
- "升級建築":"Upgrade a building","俾":"Pay","，收入 +1":", income +1","（二手傢俬優惠）":" (second-hand furniture discount)",
- "賣樓":"Sell a building","銀行俾底價一半":"Bank pays half the base price",
- "買保險":"Buy insurance","俾 3 粒，擋 1 次城市暗礁（而家":"Pay 3 coins to block 1 city hazard (now","個）":")",
- "借錢":"Borrow","拎 5 粒，欠債 +6":"Gain 5 coins, debt +6","（今年借咗）":" (already borrowed this year)",
- "估身份":"Guess an identity","估中銀行俾 3 粒，估錯俾 2 粒俾對方":"Right: bank pays you 3. Wrong: pay them 2","（今年估咗）":" (already guessed this year)",
- "同人交易":"Trade with a player","用底價 +1 向對手買建築":"Buy a building from an opponent at base price +1",
+ "升級建築":"Upgrade a building","俾":"Pay","，收入加 1 粒金幣":", income +1 coin","（二手傢俬優惠）":" (second-hand furniture discount)",
+ "賣樓":"Sell a building","銀行俾返底價一半嘅金幣":"Bank pays half the base price",
+ "買保險":"Buy insurance","俾 3 粒金幣，擋 1 次城市暗礁（而家":"Pay 3 coins to block 1 city hazard (now","個）":")",
+ "借錢":"Borrow","拎 5 粒金幣，欠多 6 粒金幣":"Gain 5 coins, owe 6 more coins","（今年借咗）":" (already borrowed this year)",
+ "估身份":"Guess an identity","估中銀行俾 3 粒金幣，估錯俾 2 粒金幣俾對方":"Right: bank pays you 3. Wrong: pay them 2 coins","（今年估咗）":" (already guessed this year)",
+ "同人交易":"Trade with a player","用底價加 1 粒金幣向對手買建築":"Buy a building from an opponent at base price plus 1 coin",
  "升級邊座？（俾":"Upgrade which building? (pay","收入":"Income",
  "賣邊座？":"Sell which building?","拎返":"Get back",
- "估邊個嘅身份？":"Whose identity will you guess?","建築":"Buildings","座 · 開心":" · Happiness",
+ "估邊個嘅身份？":"Whose identity will you guess?","建築":"Buildings","座 · 開心值":" · Happiness",
  "你估":"You guess","係邊個？":" is who?",
  "向對手買邊座？對方可以唔賣，傾唔成唔扣行動。":"Buy which building? They may refuse; a failed deal costs no action.",
  "嘅「":"'s \"","」）":"\")","其他玩家未有建築，冇嘢好交易。":"Other players have no buildings to trade yet.",
- "還債（唔扣行動，而家欠":"Repay debt (no action cost; you owe","還 1 粒":"Repay 1 coin","還 3 粒":"Repay 3 coins","還清（":"Repay all (",
+ "還債（唔扣行動，而家欠":"Repay debt (no action cost; you owe","還 1 粒金幣":"Repay 1 coin","還 3 粒金幣":"Repay 3 coins","還清（":"Repay all (",
  "完成交換，下一步：屋企選擇":"Done trading — Next: Family choice","下一步：屋企選擇":"Next: Family choice",
  "買咗保險，而家有":"Insurance bought; you now have","個保險標記，可以擋城市暗礁。":" insurance tokens to block city hazards.",
  "買咗 1 個保險。":"bought 1 insurance.","買咗保險。":"bought insurance.",
- "借咗錢：金幣 +5，欠債 +6（而家欠":"Borrowed: coins +5, debt +6 (you now owe",
- "借咗錢，欠債變":"borrowed; debt is now","借咗錢（金幣 +5，欠債 +6）。":"borrowed (coins +5, debt +6).",
- "還咗":"repaid","粒債，仲欠":"coins of debt; still owes","粒債。":"coins of debt.",
- "」升級咗，之後每年收入 +1（而家收入":"\" upgraded; yearly income +1 (now ","升級咗「":"upgraded \"",
+ "借咗錢：+5 粒金幣，欠多 6 粒金幣（而家欠":"Borrowed: +5 coins, owe 6 more coins (you now owe",
+ "借咗錢，而家欠":"borrowed; you now owe","借咗錢（+5 粒金幣，欠多 6 粒金幣）。":"borrowed (+5 coins, owe 6 more coins).",
+ "還咗":"repaid","粒金幣嘅債，仲欠":"debt coins; still owes","粒金幣嘅債。":"debt coins.",
+ "」升級咗，之後每年收入加 1 粒金幣（而家收入":"\" upgraded; yearly income +1 coin (now ","升級咗「":"upgraded \"",
  "賣咗「":"sold \"","」俾銀行，拎返":"\" to the bank and got back","」，拎":"\", gaining",
- "估中！":"Correct!","係「":"is \"","」，銀行俾你 3 粒。":"\" — the bank pays you 3 coins.",
- "估錯咗，你俾 2 粒俾":"Wrong — you pay 2 coins to",
- "估中":"guessed correctly that","」，銀行俾 3 粒，身份公開。":"\" — bank pays 3 coins, identity revealed.",
- "估錯":"guessed wrong about","嘅身份，俾 2 粒俾對方。":"'s identity and pays them 2 coins.",
+ "估中！":"Correct!","係「":"is \"","」，銀行俾你 3 粒金幣。":"\" — the bank pays you 3 coins.",
+ "估錯咗，你俾 2 粒金幣俾":"Wrong — you pay 2 coins to",
+ "估中":"guessed correctly that","」，銀行俾 3 粒金幣，身份公開。":"\" — bank pays 3 coins, identity revealed.",
+ "估錯":"guessed wrong about","嘅身份，俾 2 粒金幣俾對方。":"'s identity and pays them 2 coins.",
  "你唔夠錢，買「":"Not enough coins: buying \"","」要":"\" costs",
  "唔肯賣「":"refused to sell \"","」俾你，今次傾唔成，唔扣行動。":"\" to you. No deal, no action spent.",
- "成交！你用":"Deal! You paid","粒向":"coins to","買咗「":"and bought \"",
+ "成交！你用":"Deal! You paid","粒金幣向":"coins to","買咗「":"and bought \"",
  /* 屋企選擇階段 */
  "全枱一齊揭開咗，即時生效，結算唔會重複計。":"Everyone revealed together; effects apply now and are not counted again at settlement.",
  "下一步：數一數一齊救城市":"Next: Settle & save the city",
- "你開心跌到要休息，今年屋企選擇強制休息回復，開心 +4（最少去到 11）。":"Your happiness dropped too low: this year you must rest and recover, Happiness +4 (minimum 11).",
+ "你開心值跌到要休息，今年屋企選擇強制休息回復，開心值 +4 格（最少去到 11 格）。":"Your happiness dropped too low: this year you must rest and recover, Happiness +4 spaces (minimum 11 spaces).",
  "休息回復，一齊揭開":"Rest and recover — reveal together",
  "你揀咗城市暗礁，你有":"You picked a city hazard and have","個保險標記。用唔用保險擋？":" insurance tokens. Use one to block it?",
  "用保險擋，冇事":"Use insurance — no effect","唔用，照受":"Don't use it — take the hit",
  "你拎咗":"You drew","張屋企卡加 1 張命運卡，暗揀 1 張，其他人唔知你揀咩，揀完一齊揭開。你人生你話事，冇 model answers。":" family cards plus 1 fate card. Secretly pick 1; nobody knows your choice until everyone reveals. Your life, your call — no model answers.",
- "揀咗「":"picked \"","屋企選擇「":"family choice \"","休息回復，開心去到":"rested and recovered; happiness is now",
- "休息回復，開心":"rested and recovered; happiness",
+ "揀咗「":"picked \"","屋企選擇「":"family choice \"","休息回復，開心值去到":"rested and recovered; happiness is now",
+ "休息回復，開心值":"rested and recovered; happiness",
  /* 結算 / 紅線 / 救城 */
- "讀住流程卡，全枱一齊數：收建築收入，收入先還債，推大自然同開心，休息檢查，最後查四條紅線。":"reads the flow card while everyone settles together: collect building income, repay debt first, move nature and happiness, check rest, then check the four red lines.",
- "先還債":"repay debt first","金幣":"Coins","欠債":"Debt","開心":"Happiness",
- "大自然：":"Nature: ","公園農田夠多，+1":"enough parks and farms, +1","工廠多過公園加農田，−1":"more factories than parks plus farms, −1",
- "冇郁":"no change","，而家":", now","空氣影響：全體開心":"Air effect: everyone Happiness",
- "+1（大自然 15 或以上）":"+1 (Nature 15 or above)","−1（大自然 8 或以下）":"−1 (Nature 8 or below)",
- "開心跌到 9 或以下（休息線試行），下一年要休息回復。":"happiness fell to 9 or below (trial rest line) and must rest next year.",
- "紅線觸發：":"Red line triggered: ","。要一齊出錢救城，每條紅線":". Everyone must fund the rescue: ",
- "，一共":", total","一齊出錢救城市":"Fund the rescue together",
+ "讀住流程卡，全枱一齊數：收建築收入，收入先還債，推大自然標記同開心值標記，休息檢查，最後查四條紅線。":"reads the flow card while everyone settles together: collect building income, repay debt first, move nature and happiness, check rest, then check the four red lines.",
+ "先還債":"repay debt first","金幣":"Coins","欠債":"Debt","開心值":"Happiness",
+ "大自然：":"Nature marker: ","公園農田夠多，+1":"enough parks and farms, +1","工廠多過公園加農田，−1":"more factories than parks plus farms, −1",
+ "冇郁":"no change","，而家":", now","空氣影響：全體開心值":"Air effect: everyone Happiness",
+ "+1（大自然標記 15 格或以上）":"+1 (Nature marker at 15 spaces or above)","−1（大自然標記 8 格或以下）":"−1 (Nature marker at 8 spaces or below)",
+ "開心值跌到 9 格或以下（休息線試行），下一年要休息回復。":"happiness fell to 9 spaces or below (trial rest line) and must rest next year.",
+ "紅線觸發：":"Red line triggered: ","。要一齊夾金幣救城，每條紅線":". Everyone must fund the rescue: ",
+ "，一共":", total","一齊夾金幣救城市":"Fund the rescue together",
  "四條紅線都安全，唔使救城。跟住查邊個完成目標、清債，可以贏。":"All four red lines are safe — no rescue needed. Now check who has completed their goals and cleared debt to win.",
  "查邊個贏":"Check who wins",
- "觸發咗：":"Triggered: ","。每條紅線":". Each red line costs","粒，一共要湊":"coins; total needed",
- "粒。每人秘密揀出幾多，同時公開放入救援盤；邊個冇出錢想搭便車，全枱睇到。平均每人約":"coins. Everyone secretly chooses an amount, then reveals together into the rescue pot; free-riders are visible to all. Average per player: about",
- "救援盤總數":"Rescue pot total","要湊嘅粒數":"Coins needed","冇出錢":"Paid nothing",
+ "觸發咗：":"Triggered: ","。每條紅線":". Each red line costs","粒金幣，一共要夾":"coins; total needed",
+ "粒金幣。每人秘密揀夾幾多粒金幣，同時公開放入救援盤；邊個冇夾金幣想搭便車，全枱睇到。平均每人夾約":"coins. Everyone secretly chooses an amount, then reveals together into the rescue pot; free-riders are visible to all. Average per player: about",
+ "救援盤金幣總數":"Rescue pot coins total","要夾嘅金幣總數":"Coins to contribute in total","冇夾金幣":"Contributed no coins",
  "出咗":"paid","· 累計救城":"· rescue total",
- "救援盤一共":"The rescue pot holds","粒，需要":"coins; needed",
- "湊夠錢，紅線今年解除。邊個冇出錢，全枱都睇到。":"Enough raised — the red lines are lifted this year. Everyone can see who paid nothing.",
+ "救援盤一共":"The rescue pot holds","粒金幣，需要":"coins; needed",
+ "湊夠錢，紅線今年解除。邊個冇夾金幣，全枱都睇到。":"Enough raised — the red lines are lifted this year. Everyone can see who paid nothing.",
  "救城成功，出咗":"Rescue succeeded: raised","，紅線解除。":", red lines lifted.",
  "」上年已經警告過，今年再救唔返，城市停擺。":"\" was already warned last year; failing again shuts the city down.",
  "救城失敗，城市停擺，全枱輸。":"Rescue failed; the city shut down and everyone loses.",
  "湊唔夠錢，觸發嘅紅線放警告牌。下一年同一條紅線再觸發又救唔到，就全枱輸。":"Not enough raised — warning tokens go on the triggered lines. Trigger the same line next year and fail again, and everyone loses.",
  "救城失敗（":"Rescue failed (","），紅線放警告牌。":"); warning tokens placed.",
- "你秘密出幾多救城":"Your secret rescue contribution","唔出錢":"Pay nothing","秘密出":"Secretly contribute","粒救城":"coins to the rescue",
+ "你秘密夾幾多粒金幣救城":"Your secret rescue contribution","唔夾金幣":"Pay nothing","秘密夾":"Secretly contribute","粒金幣救城":"coins to the rescue",
  "唔好等其他人俾，因為人人都等，城市救唔返，最後邊個都贏唔到。":"Do not wait for others to pay — if everyone waits, the city cannot be saved and nobody wins.",
  "睇結局":"See the ending","紅線解除，查邊個贏":"Red lines lifted — check who wins","繼續":"Continue",
- "污染太勁":"Severe pollution","物種消失":"Species loss","城市失衡":"City imbalance","大家唔開心":"Everyone unhappy",
- "（5 或以下觸發）":"(triggers at 5 or below)","最多係":"Most common: ","全枱開心總和":"Total happiness","觸發）":"triggers)",
+ "污染太勁":"Severe pollution","物種消失":"Species loss","城市失衡":"City imbalance","大家開心值太低":"Everyone's happiness too low",
+ "（5 或以下觸發）":"(triggers at 5 or below)","最多係":"Most common: ","全枱開心值總和":"Total happiness","觸發）":"triggers)",
  "警告牌":"Warning","觸發咗":"Triggered","安全":"Safe",
- "結算：大自然":"Settlement: Nature","，空氣影響全體開心":", air effect: everyone Happiness",
+ "結算：大自然":"Settlement: Nature marker","，空氣影響全體開心值":", air effect: everyone Happiness",
  "；紅線觸發：":"; red lines triggered: ","；四條紅線都安全。":"; all four red lines are safe.",
- "收建築收入":"collected building income of","粒，先還債":"coins, repaid","粒，手上有":"coins first, holds","粒，仲欠":"coins, still owes",
+ "收建築收入":"collected building income of","粒金幣，先還債":"coins, repaid","粒金幣，手上有":"coins first, holds","粒金幣，仲欠":"coins, still owes",
  /* 年尾 / 結局 */
  "年完":"ends","紅線解除咗，但未有人同時完成目標兼清債，未有贏家。":"The red lines were lifted, but nobody has completed their goals and cleared debt yet — no winner.",
  "紅線未解除，今年冇人可以贏。":"The red lines were not lifted, so nobody can win this year.",
@@ -1586,7 +1599,7 @@ var TR_PHRASES={
  "警告過嘅紅線再觸發，又救唔返。冇贏家，自己完成目標都唔算贏。救城嗰陣唔好等其他人俾。":"A warned red line triggered again and could not be saved. There is no winner, even if you completed your goals. Do not wait for others to fund the rescue.",
  "玩足 8 年，計分定勝負":"8 years played — scoring decides",
  "冇人完成目標兼清債":"Nobody completed their goals and cleared debt","紅線未解除，冇人即贏":"The red lines were not lifted, so there is no instant winner",
- "，用計分紙計：目標進度、開心、錢、大自然貢獻、救城貢獻。最高分係":". Scoring: goal progress, happiness, money, nature contribution and rescue contribution. Highest score: ",
+ "，用計分紙計：目標進度、開心值、錢、大自然貢獻、救城貢獻。最高分係":". Scoring: goal progress, happiness, money, nature contribution and rescue contribution. Highest score: ",
  "贏家":"Winner","目標進度":"Goal progress","錢":"Money","大自然貢獻":"Nature contribution","救城貢獻":"Rescue contribution",
  "揭開所有身份":"Reveal all identities","係「":"is \"","· 目標二":"· Goal 2",
  "玩完傾下：邊個選擇最似現實嘅自己？發展本身唔係壞事，問題係只顧一邊。":"After the game, talk it over: which choice was most like the real you? Development itself is not bad — the problem is only looking after one side.",
@@ -1595,27 +1608,27 @@ var TR_PHRASES={
  /* 身份揭曉 / 家庭板 */
  "你抽到嘅秘密身份":"Your secret identity",
  "自己收埋，唔好俾其他人睇。其他玩家都各自抽咗一張，唔會重複；佢哋會睇你起咩、換咩，估你想完成咩目標。":"Keep it hidden. Every other player drew a different identity; they will watch what you build and trade to guess your goals.",
- "開局欠債 6 粒。完成兩個目標、清債、紅線解除，先贏。":"You start with 6 coins of debt. Complete both goals, clear your debt and lift the red lines to win.",
+ "開局欠 6 粒金幣。完成兩個目標、清債、紅線解除，先贏。":"You start with 6 debt coins. Complete both goals, clear your debt and lift the red lines to win.",
  "記住喇，開始第 1 年":"Got it — start Year 1",
  "我嘅家庭板":"My family board","收埋身份":"Hide identity","睇我嘅身份":"Show my identity",
  "你今年要休息回復：唔主動交換同估身份，屋企選擇強制休息；照樣投票、出價同救城。":"You must rest this year: no trading or guessing, and your family choice is forced rest. You still vote, bid and fund rescues.",
  "秘密身份（已收埋）":"Secret identity (hidden)","撳下面個掣先睇返，唔好俾隔籬睇到。":"Tap the button to peek — do not let anyone beside you see.",
  "完成兩個目標、清債、紅線解除，先贏。":"Complete both goals, clear your debt and lift the red lines to win.",
  "你仲欠":"You still owe","你已經清債。":"Your debt is cleared.",
- "保險":"Insurance","救城出資":"Rescue total","進修標記":"Study tokens","我嘅建築":"My buildings",
+ "保險":"Insurance","救城夾金幣":"Rescue total","進修標記":"Study tokens","我嘅建築":"My buildings",
  "未有建築。出價買地嗰陣買到土地卡，就會放喺呢度。":"No buildings yet. Land cards you buy will appear here.",
  "收入":"Income",
  /* 城市板 / 對手 / 年誌 */
- "城市板":"City board","大自然同四條紅線，全枱一齊承擔。救城金額每條紅線":"Nature and the four red lines are shared by the whole table. Rescue cost per red line: ",
- "人局）。":"-player game).","0–5 物種消失紅線":"0–5 Species-loss red line","大自然而家":"Nature now",
- "15+ 空氣好，全體開心 +1":"15+ clean air: everyone Happiness +1",
+ "城市板":"City board","大自然標記同四條紅線，全枱一齊承擔。救城每條紅線要夾嘅金幣":"Nature and the four red lines are shared by the whole table. Rescue cost per red line: ",
+ "人局）。":"-player game).","0–5 物種消失紅線":"0–5 Species-loss red line","大自然標記而家":"Nature marker now",
+ "大自然標記 15 格或以上，空氣好，全體開心值 +1 格":"15+ clean air: everyone Happiness +1 spaces",
  "間 · 賺錢多，污染":" · earns a lot, pollutes","間 · 城市發展":" · city growth",
  "公園":"Park","· 農田":"· Farm","住宅":"Home","· 學校":"· School",
- "其他玩家":"Other players","睇佢哋起咩、換咩，估佢哋想完成咩目標。估中銀行俾 3 粒，估中接近勝利者俾 5 粒，估錯俾 2 粒俾對方。":"Watch what they build and trade to guess their goals. Guess right and the bank pays you 3; guess wrong and you pay them 2.",
+ "其他玩家":"Other players","睇佢哋起咩、換咩，估佢哋想完成咩目標。估中銀行俾 3 粒金幣，估中接近勝利者俾 5 粒金幣，估錯俾 2 粒金幣俾對方。":"Watch what they build and trade to guess their goals. Guess right and the bank pays you 3 coins; guess wrong and you pay them 2 coins.",
  "休息年":"Rest year","身份公開：":"Identity revealed: ","秘密身份，未公開":"Secret identity, not revealed",
  "未有建築":"No buildings","救城":"Rescue","年誌":"Year log",
- "開局：每人 12 粒金幣、欠債 6 粒、開心 14；大自然標記放喺 10。每人隨機抽咗一張秘密身份卡，唔會重複。":"Setup: everyone has 12 coins, 6 coins of debt and 14 happiness; the nature marker is at 10. Everyone drew a random secret identity with no repeats.",
- "大自然":"Nature","主席：":"Chair: ","玩家1：金幣":"Player 1: Coins","· 欠債":"· Debt","· 開心":"· Happiness","/ 8 年":"/ 8 years",
+ "開局：每人 12 粒金幣、欠 6 粒金幣、開心值 14 格；大自然標記 10 格。每人隨機抽咗一張秘密身份卡，唔會重複。":"Setup: everyone has 12 coins, owing 6 debt coins, and 14 happiness spaces; the nature marker is at 10 spaces. Everyone drew a random secret identity with no repeats.",
+ "大自然":"Nature","主席：":"Chair: ","玩家1：金幣":"Player 1: Coins","· 欠債":"· Debt","· 開心值":"· Happiness","/ 8 年":"/ 8 years",
  "還債 −":"Debt repaid −","金":"$","出呢張":"Play this card","返手牌":"Back to hand","撳一張卡睇清楚，確認先出牌。":"Tap a card to preview it, then confirm to play.","你出嘅卡":"Your card","一齊救城市":"Save the city together","盾":"S","還":"R",
  /* aria */
  "扁平插畫：黃昏嘅香港天際線、海港同電車":"Flat illustration: Hong Kong skyline, harbour and tram at dusk",
@@ -1623,23 +1636,23 @@ var TR_PHRASES={
  
  /* 規則 */
  "點玩？規則一覽（封版試行）":"How to play — rules (frozen trial)",
- "2–6 人，玩 8 年，一年一個回合，建議 10 歲或以上家庭玩。每人隨機抽一張秘密身份，有兩個目標，目標設計喺第 6–8 年完成。開局每人 12 粒金幣、欠債 6 粒、開心 14；大自然標記放喺 10。呢隻遊戲係秘密身份單贏＋四條紅線全輸＋一齊救城＋香港家庭生活。":"2–6 players over 8 years, one round per year, recommended for families aged 10 and up. Everyone draws a random secret identity with two goals, designed to be completed in Years 6–8. Everyone starts with 12 coins, 6 coins of debt and 14 happiness; the nature marker starts at 10. One secret-identity winner, four red lines that make everyone lose, saving the city together, and Hong Kong family life.",
+ "2–6 人，玩 8 年，一年一個回合，建議 10 歲或以上家庭玩。每人隨機抽一張秘密身份，有兩個目標，目標設計喺第 6–8 年完成。開局每人 12 粒金幣、欠 6 粒金幣、開心值 14 格；大自然標記 10 格。呢隻遊戲係秘密身份單贏＋四條紅線全輸＋一齊救城＋香港家庭生活。":"2–6 players over 8 years, one round per year, recommended for families aged 10 and up. Everyone draws a random secret identity with two goals, designed to be completed in Years 6–8. Everyone starts with 12 coins, owing 6 debt coins, and 14 happiness spaces; the nature marker starts at 10 spaces. One secret-identity winner, four red lines that make everyone lose, saving the city together, and Hong Kong family life.",
  "點先算贏？":"How do you win?",
  "結算查贏嗰陣，先睇紅線：目標一、目標二、清債、紅線解除，四樣齊先贏，得一個贏家。紅線救唔返會放警告牌；下一年同一條已警告紅線再觸發又救唔到，城市停擺，全枱輸，冇贏家。":"At settlement, check the red lines first: Goal 1, Goal 2, debt cleared and red lines lifted — all four to win, with only one winner. Fail a rescue and a warning token is placed; trigger the same warned line next year and fail again, and the city shuts down — everyone loses, no winner.",
  "每年五步":"Five steps each year",
  "揭一張大事卡，即時生效照卡面；投票就全枱同時揀，平票主席決定。主席每年順時針傳，冇特權。":"Reveal an event card and follow it, or vote simultaneously with the chair breaking ties. The chair passes clockwise each year and has no special privilege.",
- "2 人開 3 張、3–4 人開 2 張、5–6 人開 3 張土地卡，逐張秘密出價，價高者得，每人每年最多買 1 張。出價唔可以多過手上金幣，唔可以借錢出價；出 0 即係唔買，買唔到唔使俾錢，冇人出到底價就流標。出價嗰陣會預告下一年土地類型，流標卡下一年優先重開，底價減 1（最低 1 粒），卡面會標示「流標重開」，俾你預先計劃。同價先俾建築較少嘅人，再睇欠債較多，再睇順時針最接近主席下一位。":"Reveal 3 land cards with 2 players, 2 with 3–4 players, and 3 with 5–6 players. Bid secretly one card at a time; highest bid wins, max 1 purchase per player each year. Bids cannot exceed your coins and you cannot borrow to bid; bidding 0 means no bid, losers pay nothing, and if nobody meets the base price the card is unsold. Bidding previews next year's land types; an unsold card reopens first next year at base price −1 (minimum 1), marked \"Unsold — reopened\" on the card, so you can plan ahead. Ties go to the player with fewer buildings, then more debt, then the next player clockwise after the chair.",
- "每人最多做 2 個行動：交易、估身份（估中銀行俾 3 粒，估中接近勝利者俾 5 粒，兼公開對方身份；估錯俾 2 粒俾對方，每年最多估 1 次）、升級建築（4 粒，收入 +1，每座最多 2 次）、賣樓（銀行俾底價一半，向下取整）、買保險（3 粒，擋 1 次城市暗礁）、借錢（拎 5 粒，欠債 +6，每年最多 1 次）。還債任何時間都得，1 粒還 1 粒。":"Up to 2 actions each: trade; guess an identity (right: bank pays you 3, or 5 if they are close to winning, and their identity is revealed; wrong: pay them 2; max once a year); upgrade a building (4 coins, income +1, max twice per building); sell a building (bank pays half the base price, rounded down); buy insurance (3 coins, blocks 1 city hazard); borrow (gain 5 coins, debt +6, max once a year). Repay debt any time, coin for coin.",
- "每人拎 3 張屋企卡加 1 張命運卡，暗揀 1 張一齊揭開，即時生效。唔夠錢俾，唔夠嗰部分變欠債。「社區幫手」開心 +2，救城＋社區幫手累計 +2，唔使俾錢，社區領袖唔使等紅線先有進度。你人生你話事，冇 model answers。":"Everyone takes 3 family cards plus 1 fate card, secretly picks 1, and reveals together with immediate effect. Any amount you cannot pay becomes debt. \"Community helper\" gives Happiness +2 and rescue + community-helper total +2 for free, so the Community Leader makes progress without waiting for a red line. Your life, your call — no model answers.",
- "收建築收入，收入先還債；工廠多過公園加農田，大自然 −1，公園加農田多過工廠最少 2 張，大自然 +1；大自然 15 或以上全體開心 +1，8 或以下全體開心 −1；開心 9 或以下（休息線試行），下一年強制休息（開心 +4，最少去到 11，唔主動交換同估身份，但照樣投票、出價、救城）；最後查四條紅線，再查邊個贏。":"Collect building income and repay debt first. More factories than parks plus farms: Nature −1; parks plus farms ahead by at least 2: Nature +1. Nature 15+: everyone Happiness +1; Nature 8 or below: everyone Happiness −1. Happiness 9 or below (trial rest line) means forced rest next year (Happiness +4, minimum 11; no trading or guessing, but you still vote, bid and fund rescues). Finally check the four red lines, then check who wins.",
+ "2 人開 3 張、3–4 人開 2 張、5–6 人開 3 張土地卡，逐張秘密出價，價高者得，每人每年最多買 1 張。出價唔可以多過手上金幣，唔可以借錢出價；出價 0 粒金幣即係唔買，買唔到唔使俾錢，冇人出到底價就流標。出價嗰陣會預告下一年土地類型，流標卡下一年優先重開，底價減 1 粒金幣（最低 1 粒金幣），卡面會標示「流標重開」，俾你預先計劃。同價先俾建築較少嘅人，再睇欠債較多，再睇順時針最接近主席下一位。":"Reveal 3 land cards with 2 players, 2 with 3–4 players, and 3 with 5–6 players. Bid secretly one card at a time; highest bid wins, max 1 purchase per player each year. Bids cannot exceed your coins and you cannot borrow to bid; bidding 0 coins means no bid, losers pay nothing, and if nobody meets the base price the card is unsold. Bidding previews next year's land types; an unsold card reopens first next year at base price minus 1 coin (minimum 1 coin), marked \"Unsold — reopened\" on the card, so you can plan ahead. Ties go to the player with fewer buildings, then more debt, then the next player clockwise after the chair.",
+ "每人最多做 2 個行動：交易、估身份（估中銀行俾 3 粒金幣，估中接近勝利者俾 5 粒金幣，兼公開對方身份；估錯俾 2 粒金幣俾對方，每年最多估 1 次）、升級建築（4 粒金幣，收入加 1 粒金幣，每座最多 2 次）、賣樓（銀行俾返底價一半嘅金幣，向下取整）、買保險（3 粒金幣，擋 1 次城市暗礁）、借錢（拎 5 粒金幣，欠多 6 粒金幣，每年最多 1 次）。還債任何時間都得，1 粒金幣還 1 粒金幣。":"Up to 2 actions each: trade; guess an identity (right: bank pays you 3 coins, or 5 if they are close to winning, and their identity is revealed; wrong: pay them 2 coins; max once a year); upgrade a building (4 coins, income +1 coin, max twice per building); sell a building (bank pays half the base price, rounded down); buy insurance (3 coins, blocks 1 city hazard); borrow (gain 5 coins, owe 6 more coins, max once a year). Repay debt any time, coin for coin.",
+ "每人拎 3 張屋企卡加 1 張命運卡，暗揀 1 張一齊揭開，即時生效。唔夠錢俾，唔夠嗰部分變欠債。「社區幫手」開心值 +2 格，救城＋社區幫手累計加 2 粒金幣，唔使俾錢，社區領袖唔使等紅線先有進度。你人生你話事，冇 model answers。":"Everyone takes 3 family cards plus 1 fate card, secretly picks 1, and reveals together with immediate effect. Any amount you cannot pay becomes debt. \"Community helper\" gives Happiness +2 spaces and rescue + community-helper total +2 for free, so the Community Leader makes progress without waiting for a red line. Your life, your call — no model answers.",
+ "收建築收入，收入先還債；工廠多過公園加農田，大自然標記 −1 格，公園加農田多過工廠最少 2 座，大自然標記 +1 格；大自然標記 15 格或以上全體開心值 +1 格，大自然標記 8 格或以下，全體開心值 −1 格；開心值 9 格或以下（休息線試行），下一年強制休息（開心值 +4 格，最少去到 11 格，唔主動交換同估身份，但照樣投票、出價、救城）；最後查四條紅線，再查邊個贏。":"Collect building income and repay debt first. More factories than parks plus farms: Nature marker −1 spaces; parks plus farms ahead by at least 2 buildings: Nature marker +1 space. Nature marker at 15 spaces or above: everyone Happiness +1 spaces; Nature marker at 8 spaces or below: everyone Happiness −1 spaces. Happiness 9 spaces or below (trial rest line) means forced rest next year (Happiness +4 spaces, minimum 11 spaces; no trading or guessing, but you still vote, bid and fund rescues). Finally check the four red lines, then check who wins.",
  "四條紅線同救城":"The four red lines and rescue",
- "污染太勁（SDG 13 氣候行動）：工廠達到門檻（2–3 人 3 間／4–5 人 4 間／6 人 5 間）。":"Severe pollution (SDG 13 Climate Action): factories reach the threshold (3 with 2–3 players / 4 with 4–5 / 5 with 6).",
- "物種消失（SDG 15 陸地生態）：大自然跌到 5 或以下。":"Species loss (SDG 15 Life on Land): Nature falls to 5 or below.",
+ "污染太勁（SDG 13 氣候行動）：工廠達到門檻（2–3 人 3 座／4–5 人 4 座／6 人 5 座）。":"Severe pollution (SDG 13 Climate Action): factory buildings reach the threshold (3 buildings with 2–3 players / 4 buildings with 4–5 / 5 buildings with 6).",
+ "物種消失（SDG 15 陸地生態）：大自然標記跌到 5 格或以下。":"Species loss (SDG 15 Life on Land): the nature marker falls to 5 spaces or below.",
  "城市失衡（SDG 11 可持續城市）：任何一類建築有 5 座或以上。":"City imbalance (SDG 11 Sustainable Cities): any one building type reaches 5 or more.",
- "大家唔開心（SDG 11 可持續城市）：全枱開心總和 ≤ 人數 × 9。":"Everyone unhappy (SDG 11 Sustainable Cities): total happiness ≤ players × 9.",
- "觸發就一齊出錢救城，每條紅線計一次：2 人 8 粒、3 人 10 粒、4 人 12 粒、5 人 14 粒、6 人 16 粒，多條同時觸發逐條加埋。秘密揀出幾多，同時公開放入救援盤；邊個冇出錢想搭便車，全枱睇到。":"When triggered, everyone funds the rescue, charged per red line: 8 coins with 2 players, 10 with 3, 12 with 4, 14 with 5, 16 with 6; multiple lines add up. Choose secretly, then reveal together into the rescue pot; free-riders are visible to all.",
+ "大家開心值太低（SDG 11 可持續城市）：全枱開心值總和 ≤ 人數 × 9 格。":"Everyone's happiness too low (SDG 11 Sustainable Cities): total happiness ≤ players × 9 spaces.",
+ "觸發就一齊夾金幣救城，每條紅線計一次：2 人夾 8 粒金幣、3 人夾 10 粒金幣、4 人夾 12 粒金幣、5 人夾 14 粒金幣、6 人夾 16 粒金幣，多條同時觸發逐條加埋。秘密揀夾幾多粒金幣，同時公開放入救援盤；邊個冇夾金幣想搭便車，全枱睇到。":"When triggered, everyone funds the rescue, charged per red line: 8 coins with 2 players, 10 with 3, 12 with 4, 14 with 5, 16 with 6; multiple lines add up. Choose secretly, then reveal together into the rescue pot; free-riders are visible to all.",
  "玩足 8 年點計分？":"Scoring after 8 years",
- "目標進度（每個目標完成 10 分，未完成按接近程度 0–9 分）、開心（開心值除以 2，向下取整）、錢（金幣減欠債，每 2 粒 1 分，負數當 0）、大自然貢獻（公園／農田每座 2 分）、救城貢獻（累計出資每 2 粒 1 分），救城出 0 搭便車每次扣 2 分，加埋最高分贏。同分先睇目標進度，再睇開心，再睇救城貢獻。":"Goal progress (10 pts per completed goal, 0–9 by closeness if incomplete), happiness (happiness ÷ 2, rounded down), money (coins minus debt, 1 pt per 2, negatives count as 0), nature contribution (2 pts per park/farm) and rescue contribution (1 pt per 2 coins contributed), minus 2 pts for each rescue where you paid 0. Highest total wins. Ties break on goal progress, then happiness, then rescue contribution.",
+ "目標進度（每個目標完成 10 分，未完成按接近程度 0–9 分）、開心值（格數除以 2，向下取整）、錢（金幣減欠債，每 2 粒金幣 1 分，負數當 0）、大自然貢獻（公園／農田每座 2 分）、救城貢獻（累計出資每 2 粒金幣 1 分），救城夾 0 粒金幣（搭便車）每次扣 2 分，加埋最高分贏。同分先睇目標進度，再睇開心值，再睇救城貢獻。":"Goal progress (10 pts per completed goal, 0–9 by closeness if incomplete), happiness (happiness spaces ÷ 2, rounded down), money (coins minus debt, 1 pt per 2, negatives count as 0), nature contribution (2 pts per park/farm) and rescue contribution (1 pt per 2 coins contributed), minus 2 pts for each rescue where you paid 0. Highest total wins. Ties break on goal progress, then happiness, then rescue contribution.",
  "工廠商場賺錢多但污染大自然，係 SDG 13 氣候行動；公園農田保住大自然，係 SDG 15 陸地生態；住宅學校令城市唔會得商場工廠，係 SDG 11 可持續城市。封版試行，唔再加新系統；實物、規則書、影片照封版核對清單對數字。":"Factories and malls earn more but pollute nature — SDG 13 Climate Action. Parks and farms protect nature — SDG 15 Life on Land. Homes and schools stop the city being only malls and factories — SDG 11 Sustainable Cities. Frozen trial: no new systems; the physical game, rulebook and video all follow the version checklist.",
  "今年":"this year","下一年":"next year","每年":"each year","每人":"everyone",
  "全枱投票":"Table vote","全枱":"everyone","開局":"Setup","即時：":"Immediate: ",
@@ -1647,11 +1660,11 @@ var TR_PHRASES={
  "土地卡":"land card","土地":"land","屋企卡":"family card","暗揀":"secretly pick",
  "唔夠錢":"not enough coins","出錢":"pay","俾你":"pay you","俾對方":"pay them",
  "買咗":"bought","估錯咗":"Wrong guess","記住喇":"Got it","開始":"Start ",
- "第":"Year","年 / 8 年":"/ 8 years","粒":"coins","個":"","票":"votes","間":"",
+ "第":"Year","年 / 8 年":"/ 8 years","粒金幣":"coins","個":"","票":"votes","間":"",
  "張":"cards","分":"pts","拎":"gain","你用":"You paid","唔好":"do not","唔會":"will not",
  "唔使":"no need to","唔知":"do not know","唔再":"no longer","卡":"card","完":" ends","而家":"now","結算":"Settlement","紅線放警告牌":"warning tokens placed",
  "紅線解除":"red lines lifted","呢張出唔到價":"cannot bid on this card","唔夠底價":"below the base price",
- "一共":"total","仲欠":"still owes","粒向":"coins to","查":"check",
+ "一共":"total","仲欠":"still owes","粒金幣向":"coins to","查":"check",
  /* P0 介面 */
  "行動中":"Acting","等緊":"Waiting","已決定":"Decided","已揭開":"Revealed","休息緊":"Resting",
  "而家到你":"Your move","全枱一齊":"Everyone together","下一步":"Next step",
@@ -1670,7 +1683,7 @@ var TR_PHRASES={
  "全枱已揭開屋企選擇":"All family choices revealed",
  "主席讀流程，全枱一齊數收入、還債同紅線":"The chair reads the flow — count income, debt and red lines together",
  "秘密揀出幾多救城，其他人同時出資":"Secretly choose your rescue contribution — everyone contributes at the same time",
- "全枱已揭曉救城出資":"All rescue contributions revealed",
+ "全枱已揭曉救城夾金幣":"All rescue contributions revealed",
  "睇今年結果，準備下一年":"Review the year and get ready for the next",
  "呢局完咗":"Game over",
  "出牌區":"Play zone","拖張卡嚟呢度出牌":"Drag a card here to play it",
@@ -1684,9 +1697,9 @@ var TR_PHRASES={
  "價高者得，買唔到唔使俾錢":"Highest bid wins; losers pay nothing",
  "買唔到唔使俾錢":"losers pay nothing",
  "你出":"You contribute","救援盤至少":"Rescue pot at least","仲差":"still needs",
- "先夠":"to reach the target","其他人秘密出資未揭":"others' secret contributions not yet revealed",
- "已經夠數，其他人出幾多都唔會退":"already covered — extra contributions are not refunded",
- "累計救城出資":"Rescue total",
+ "先夠":"to reach the target","其他人秘密夾幾多粒金幣未揭":"others' secret contributions not yet revealed",
+ "已經夠數，其他人夾幾多粒金幣都唔會退":"already covered — extra contributions are not refunded",
+ "累計救城夾金幣":"Rescue total",
  "家庭板":"Family board","規則":"Rules","關閉":"Close",
  "上方對手":"Opponents above","左方對手":"Opponents on the left","右方對手":"Opponents on the right",
  "你嘅位置":"Your seat","撳嚟睇家庭板":"Tap to view the family board",
@@ -1706,7 +1719,7 @@ var TR_PHRASES={
  "差":"away","爆":"from triggering","仲差":"still","先觸發":"to trigger",
  "接近觸發":"close to triggering","已經觸發":"triggered",
  "工廠再多":"one more factory triggers it","大自然再跌":"Nature falls",
- "同類建築再多":"one more of a type triggers it","全枱開心再跌":"total happiness falls",
+ "同類建築再多":"one more of a type triggers it","全枱開心值再跌":"total happiness falls",
  "已清債":"Debt cleared","秘密身份":"Secret identity",
  "心":"♥","葉":"Leaf","債":"D","救":"Rescue","書":"Study",
  /* 拖卡提示 */
@@ -1724,8 +1737,8 @@ var TR_PHRASES={
  "交換提示：撳行動，或者拖去目標":"Trade: tap an action, or drag it to its target",
  "估身份→座位 · 升級→自己建築 · 賣樓→銀行 · 保險→自己區":"Guess → seat · Upgrade → your building · Sell → bank · Insurance → your area",
  "拖金幣入救援盤":"Drag coins into the rescue pot",
- "拖入加，拖出減少；唔出錢全枱會知":"Drag in to add, drag out to reduce; paying nothing is visible to everyone",
- "救城提示：拖金幣入救援盤，唔出錢全枱會知":"Rescue: drag coins into the pot; paying nothing is visible to everyone",
+ "拖入加，拖出減少；唔夾金幣全枱會知":"Drag in to add, drag out to reduce; paying nothing is visible to everyone",
+ "救城提示：拖金幣入救援盤，唔夾金幣全枱會知":"Rescue: drag coins into the pot; paying nothing is visible to everyone",
  /* P2 音效 */
  "音效 開":"Sound On","音效 關":"Sound Off",
  /* P2 交換拖目標 */
@@ -1735,15 +1748,15 @@ var TR_PHRASES={
  "撳一條睇詳情：邊個出價、救城出幾多、邊張卡影響紅線":"Tap an entry for details: who bid, who funded the rescue, and which card moved a red line",
  "嗰陣紅線":"Red lines then",
  "冇紅線接近觸發":"No red line was close to triggering",
- "全枱出價":"All bids","全枱救城出資":"All rescue contributions",
+ "全枱出價":"All bids","全枱救城夾金幣":"All rescue contributions",
  "土地卡":"Land card","大事卡":"Event card",
- "大自然而家":"Nature now","開心而家":"Happiness now","金幣而家":"Coins now",
+ "大自然標記而家":"Nature marker now","開心值而家":"Happiness now","手上金幣":"Coins now",
  "觸發嘅紅線":"Triggered red lines",
  "投票明細":"Vote details",
  "升級費用":"Upgrade cost","收入變":"income becomes",
  "保險標記而家":"Insurance tokens now","成交價":"Deal price",
- "估中獎勵：銀行俾 3 粒，身份公開":"Correct-guess reward: the bank pays 3 coins and the identity is revealed",
- "估錯賠償：俾 2 粒俾對方，身份未公開":"Wrong-guess payment: pay them 2 coins; the identity stays hidden",
+ "估中獎勵：銀行俾 3 粒金幣，身份公開":"Correct-guess reward: the bank pays 3 coins and the identity is revealed",
+ "估錯賠償：俾 2 粒金幣俾對方，身份未公開":"Wrong-guess payment: pay them 2 coins; the identity stays hidden",
  "屋企卡效果":"Family card effect","命運卡效果":"Fate card effect",
 
  /* 方案二＋三 */
@@ -1755,61 +1768,61 @@ var TR_PHRASES={
  "擺枱同收納圖 · 5 分鐘擺好、5 分鐘收好":"Table setup & storage · 5 minutes to set up, 5 to pack away",
  "擺枱圖：上方對手家庭板，左邊牌堆，中央城市板，右邊救援盤同銀行，下方自己家庭板同手牌":"Setup diagram: opponents' family boards above, card decks on the left, city board in the centre, rescue pot and bank on the right, your family board and hand below",
  "對手家庭板":"Opponents' family boards",
- "金幣、欠債、開心、建築放前面；接近勝利座位會發光":"Coins, debt, happiness and buildings in front; a seat close to winning glows",
+ "金幣、欠債、開心值、建築放前面；接近勝利座位會發光":"Coins, debt, happiness and buildings in front; a seat close to winning glows",
  "牌堆":"Card decks","大事卡 · 土地卡 · 屋企卡 · 命運卡":"Event · Land · Family · Fate cards",
- "大自然軌 0–20 · 四條紅線門檻 · 救城金額印喺板面":"Nature track 0–20 · four red-line thresholds · rescue cost printed on the board",
+ "大自然標記軌 0–20 格 · 四條紅線門檻 · 救城要夾幾多粒金幣印喺板面":"Nature marker track 0–20 spaces · four red-line thresholds · rescue cost printed on the board",
  "救援盤＋銀行":"Rescue pot + bank","金幣 · 紅色債幣 · 警告牌":"Coins · red debt tokens · warning tokens",
  "你嘅家庭板＋手牌":"Your family board + hand",
  "秘密身份收埋；目標、欠債、建築一眼睇到":"Secret identity hidden; goals, debt and buildings at a glance",
  "卡牌格":"Card tray","大事、土地、屋企、命運四疊分開，唔使逐張揀":"Event, land, family and fate decks kept separate — no sorting card by card",
  "金幣格":"Coin tray","金幣同紅色債幣分開，結算逐粒拎、逐粒還":"Coins and red debt tokens kept separate; take and repay coin by coin at settlement",
- "標記格":"Token tray","大自然、開心、警告、保險、進修標記一格放晒":"Nature, happiness, warning, insurance and study tokens in one tray",
+ "標記格":"Token tray","大自然標記、開心值標記、警告、保險、進修標記一格放晒":"Nature, happiness, warning, insurance and study tokens in one tray",
  "板同盤":"Boards & pot","城市板、家庭板平放底層，救援盤同主席牌放面":"City and family boards flat at the bottom, rescue pot and chair token on top",
  "擺枱約 5 分鐘":"Set up in about 5 minutes","收納約 5 分鐘":"Pack away in about 5 minutes",
  "盒蓋印擺枱圖，照圖放就得；數字印喺卡同板面，唔使背規則先開局。":"The setup diagram is printed inside the box lid — just follow the picture. Numbers are printed on the cards and boards, so nobody has to memorise the rules before starting.",
- "封版試行，唔再加新系統 · 身份目標按人數分級（試行數字）· 救城出 0 會記錄搭便車，終局每次扣 2 分":"Frozen trial, no new systems · Identity goals scale by player count (trial numbers) · Paying 0 in a rescue is recorded as free-riding, −2 pts each in final scoring",
- "封版試行：身份目標按人數分級（試行數字），目標設計喺第 6–8 年完成。2 人每年開 3 張土地、生態大自然 16、公園／農田 4、規劃師建築 7、科學家建築 5；社區領袖救城＋社區幫手累計 2–4 人 6、5–6 人 8；規劃師建築 3 人 7、4–6 人 6；企業家 6 人金幣 32；藝術家開心 6 人 20、2–5 人 21。社區幫手累計 +2，休息線開心 9 或以下。":"Frozen trial: identity goals scale by player count (trial numbers) and are designed to be completed in Years 6–8. With 2 players, reveal 3 land cards each year; Eco Guardian Nature 16 and 4 parks/farms, City Planner 7 buildings, Scientist 5 buildings. Community Leader rescue + community-helper total 6 with 2–4 players, 8 with 5–6; City Planner 7 buildings with 3 players, 6 with 4–6; Entrepreneur 32 coins with 6 players; Artist Happiness 20 with 6 players, 21 with 2–5. Community helper adds +2 to the total; the rest line is Happiness 9 or below.",
- "大自然標記 16 或以上":"Nature marker at 16 or above","自己有 7 座建築":"Own 7 buildings",
- "公園／農田／學校 Total 5 個":"Parks / farms / schools: 5 in total","公園／農田 Total 4 個":"Parks / farms: 4 in total",
- "救城＋社區幫手累計 6 粒或以上":"Rescue + community-helper total of 6 or more",
+ "封版試行，唔再加新系統 · 身份目標按人數分級（試行數字）· 救城夾 0 粒金幣會記錄搭便車，終局每次扣 2 分":"Frozen trial, no new systems · Identity goals scale by player count (trial numbers) · Contributing 0 coins in a rescue is recorded as free-riding, −2 pts each in final scoring",
+ "封版試行：身份目標按人數分級（試行數字），目標設計喺第 6–8 年完成。2 人每年開 3 張土地、生態守護者大自然標記 16 格、公園／農田 4 座、規劃師建築 7 座、科學家建築 5 座；社區領袖救城＋社區幫手累計夾金幣 2–4 人 6 粒金幣、5–6 人 8 粒金幣；規劃師建築 3 人 7 座、4–6 人 6 座；企業家 6 人 32 粒金幣；藝術家開心值 6 人 20 格、2–5 人 21 格。社區幫手累計加 2 粒金幣，休息線開心值 9 格或以下。":"Frozen trial: identity goals scale by player count (trial numbers) and are designed to be completed in Years 6–8. With 2 players, reveal 3 land cards each year; Eco Guardian Nature marker 16 spaces and 4 buildings (parks/farms), City Planner 7 buildings, Scientist 5 buildings. Community Leader rescue + community-helper total of 6 coins with 2–4 players, 8 coins with 5–6; City Planner 7 buildings with 3 players, 6 with 4–6; Entrepreneur 32 coins with 6 players; Artist Happiness 20 spaces with 6 players, 21 spaces with 2–5. Community helper adds +2 coins to the total; the rest line is Happiness 9 spaces or below.",
+ "大自然標記 16 格或以上":"Nature marker at 16 spaces or above","自己有 7 座建築":"Own 7 buildings",
+ "公園／農田／學校 Total 5 座":"Parks / farms / schools: 5 buildings in total","公園／農田 Total 4 座":"Parks / farms: 4 buildings in total",
+ "救城＋社區幫手累計夾 6 粒金幣或以上":"Rescue + community-helper total of 6 coins or more",
  "清債":"Clear debt","紅線解除先贏":"Red lines must be lifted to win","救城每條":"Rescue per line",
  "接近勝利":"Close to winning","搭便車":"Free-riding","終局":"final",
  "結算次序":"Settlement order","收建築收入":"Collect building income","逐粒拎金幣":"take coins one by one",
  "收入先還債":"Repay debt first","拎走紅色債幣":"remove red debt tokens",
  "推大自然標記":"Push the nature marker","工廠／綠化決定":"factories vs greenery decides",
- "推開心標記":"Push happiness markers","空氣影響＋休息檢查":"air effect + rest check",
+ "推開心值標記":"Push happiness markers","空氣影響＋休息檢查":"air effect + rest check",
  "查四條紅線":"Check the four red lines","觸發就一齊救城":"fund the rescue if triggered",
  "查贏家":"Check the winner","目標＋清債＋紅線解除":"goals + debt cleared + red lines lifted",
  "大自然標記沿軌推":"Push the nature marker along its track",
  "收入金幣逐粒入":"Income coins in, one by one","還債拎走紅色債幣":"Repay: remove red debt tokens",
- "開心標記沿軌推":"Push the happiness marker along its track",
+ "開心值標記沿軌推":"Push the happiness marker along its track",
  "唔使心算，照標記推就得。":"No mental arithmetic — just push the markers.",
  "升級":"Upgrade","賣樓拎":"Sell for","賣":"Sell","交易":"Trade",
  "估身份中":"Guess right","接近勝利者":"a player close to winning","錯賠":"wrong: pay",
  "唔扣行動":"no action cost","底價一半":"half the base price","擋 1 次":"blocks 1 hazard",
  "紅線接近：":"Red line close: ",
- "而家可以反應：同人交換買公園／農田、買保險、或者估接近勝利者身份（估中獎 5 粒）。發光嘅掣就係反應位。":"You can react now: trade for a park or farm, buy insurance, or guess the identity of a player close to winning (5-coin reward). The glowing buttons are your reaction options.",
+ "而家可以反應：同人交換買公園／農田、買保險、或者估接近勝利者身份（估中獎 5 粒金幣）。發光嘅掣就係反應位。":"You can react now: trade for a park or farm, buy insurance, or guess the identity of a player close to winning (5-coin reward). The glowing buttons are your reaction options.",
  "估錯賠":"wrong guess pays","對方接近勝利":"they were close to winning",
  "污染門檻":"Pollution threshold","物種消失":"Species loss","同類建築":"same-type buildings",
  "總和":"total","再跌":"falls","救城呢條":"rescue for this line",
- "8 或以下全體開心 −1":"8 or below: everyone Happiness −1",
- "每條紅線":"Per red line","一共要湊":"Total needed","平均每人約":"Average per player about",
- "出 0 記錄搭便車，終局":"Paying 0 is recorded as free-riding, final",
- "出 0 已經公開記錄：":"Paying 0 is now on public record: ",
- "冇出錢 ·":"Paid nothing ·",
+ "大自然標記 8 格或以下，全體開心值 −1 格":"8 or below: everyone Happiness −1 spaces",
+ "每條紅線":"Per red line","一共要夾":"Total needed","平均每人夾約":"Average per player about",
+ "夾 0 粒金幣記錄搭便車，終局":"Paying 0 is recorded as free-riding, final",
+ "夾 0 粒金幣已經公開記錄：":"Contributing 0 coins is now on public record: ",
+ "冇夾金幣 ·":"Paid nothing ·",
  "身份目標分級同反制（試行）":"Scaled identity goals and counterplay (trial)",
- "身份目標按人數分級（試行數字）：2 人生態守護者大自然 16、公園／農田 4、科學家公園／農田／學校 5；城市規劃師建築 2–3 人 7 座、4–6 人 6 座；社區領袖救城＋社區幫手累計 2–4 人 6、5–6 人 8；企業家清債後金幣 6 人 32（其他人數不變）；藝術家開心 6 人 20、2–5 人 21。目標設計喺第 6–8 年完成，封版試行期間唔再改門檻。任何玩家只差一個目標完成，座位會公開發光同顯示「接近勝利」，身份仍然唔公開。估中接近勝利者，銀行獎勵 5 粒；估中其他人 3 粒，估錯照賠 2 粒。救城出 0 會公開記錄搭便車，終局計分每次扣 2 分。紅線接近嗰陣，可以用同人交換、買保險、估身份即時反應。":"Identity goals scale by player count (trial numbers): with 2 players the Eco Guardian needs Nature 16 and 4 parks/farms and the Scientist 5 parks/farms/schools; the City Planner needs 7 buildings with 2–3 players and 6 with 4–6; the Community Leader needs a rescue + community-helper total of 6 with 2–4 players and 8 with 5–6; the Entrepreneur needs 32 coins after clearing debt with 6 players (other counts unchanged); the Artist needs Happiness 20 with 6 players and 21 with 2–5. Goals are designed to be completed in Years 6–8, and thresholds will not change during this frozen trial. When a player is one goal away from winning, their seat glows publicly and shows \"Close to winning\" while their identity stays secret. Guessing that player's identity correctly pays 5 coins from the bank; other correct guesses pay 3, wrong guesses still pay 2. Paying 0 in a rescue is publicly recorded as free-riding and costs 2 points each in final scoring. When a red line is close, react immediately by trading, buying insurance or guessing an identity.",
+ "身份目標按人數分級（試行數字）：2 人生態守護者大自然標記 16 格、公園／農田 4 座、科學家公園／農田／學校 5 座；城市規劃師建築 2–3 人 7 座、4–6 人 6 座；社區領袖救城＋社區幫手累計夾金幣 2–4 人 6 粒金幣、5–6 人 8 粒金幣；企業家清債後手上有 32 粒金幣（6 人，其他人數不變）；藝術家開心值 6 人 20 格、2–5 人 21 格。目標設計喺第 6–8 年完成，封版試行期間唔再改門檻。任何玩家只差一個目標完成，座位會公開發光同顯示「接近勝利」，身份仍然唔公開。估中接近勝利者，銀行獎勵 5 粒金幣；估中其他人 3 粒金幣，估錯照賠 2 粒金幣。救城夾 0 粒金幣會公開記錄搭便車，終局計分每次扣 2 分。紅線接近嗰陣，可以用同人交換、買保險、估身份即時反應。":"Identity goals scale by player count (trial numbers): with 2 players the Eco Guardian needs Nature marker 16 spaces and 4 buildings (parks/farms) and the Scientist 5 buildings (parks/farms/schools); the City Planner needs 7 buildings with 2–3 players and 6 with 4–6; the Community Leader needs a rescue + community-helper total of 6 coins with 2–4 players and 8 coins with 5–6; the Entrepreneur needs 32 coins after clearing debt with 6 players (other counts unchanged); the Artist needs Happiness 20 spaces with 6 players and 21 spaces with 2–5. Goals are designed to be completed in Years 6–8, and thresholds will not change during this frozen trial. When a player is one goal away from winning, their seat glows publicly and shows \"Close to winning\" while their identity stays secret. Guessing that player's identity correctly pays 5 coins from the bank; other correct guesses pay 3 coins, wrong guesses still pay 2 coins. Contributing 0 coins in a rescue is publicly recorded as free-riding and costs 2 points each in final scoring. When a red line is close, react immediately by trading, buying insurance or guessing an identity.",
  "結算推標記":"Settlement by pushing markers",
- "主席讀流程卡：收建築收入逐粒拎金幣，收入先還債拎走紅色債幣，再推大自然標記同開心標記，休息檢查，最後查四條紅線同贏家。數字印喺身份卡、土地卡、城市板同流程卡，唔使背。":"The chair reads the flow card: collect building income coin by coin, repay debt first by removing red debt tokens, then push the nature and happiness markers, check rest, and finally check the four red lines and the winner. Numbers are printed on identity cards, land cards, the city board and the flow card — nothing to memorise.",
+ "主席讀流程卡：收建築收入逐粒拎金幣，收入先還債拎走紅色債幣，再推大自然標記同開心值標記，休息檢查，最後查四條紅線同贏家。數字印喺身份卡、土地卡、城市板同流程卡，唔使背。":"The chair reads the flow card: collect building income coin by coin, repay debt first by removing red debt tokens, then push the nature and happiness markers, check rest, and finally check the four red lines and the winner. Numbers are printed on identity cards, land cards, the city board and the flow card — nothing to memorise.",
  "擺枱同收納":"Table setup and storage",
  "城市板放中央，牌堆放左邊，救援盤同銀行放右邊，家庭板放每位玩家前面，手牌放自己前面。卡牌、金幣、紅色債幣、標記分格收納，目標 5 分鐘擺好、5 分鐘收好。":"City board in the centre, card decks on the left, rescue pot and bank on the right, a family board in front of each player and your hand in front of you. Cards, coins, red debt tokens and markers each have their own tray — 5 minutes to set up, 5 minutes to pack away.",
- "目標進度（每個目標完成 10 分，未完成按接近程度 0–9 分）、開心（開心值除以 2，向下取整）、錢（金幣減欠債，每 2 粒 1 分，負數當 0）、大自然貢獻（公園／農田每座 2 分）、救城貢獻（累計出資每 2 粒 1 分），救城出 0 搭便車每次扣 2 分，加埋最高分贏。":"Goal progress (10 pts per completed goal, 0–9 by closeness if incomplete), happiness (happiness ÷ 2, rounded down), money (coins minus debt, 1 pt per 2, negatives count as 0), nature contribution (2 pts per park/farm), rescue contribution (1 pt per 2 coins contributed), minus 2 pts for each rescue where you paid 0. Highest total wins.",
- "每人最多做 2 個行動：交易、估身份（估中銀行俾 3 粒，估中接近勝利者俾 5 粒，兼公開對方身份；估錯俾 2 粒俾對方，每年最多估 1 次）、升級建築（4 粒，收入 +1，每座最多 2 次）、賣樓（銀行俾底價一半，向下取整）、買保險（3 粒，擋 1 次城市暗礁）、借錢（拎 5 粒，欠債 +6，每年最多 1 次）。還債任何時間都得，1 粒還 1 粒。第 5 年結算最後一名會拎公開追趕標記，第 6 年同人交換多 1 個行動；休息年就唔用得呢個額外行動。":"Up to 2 actions each: trade; guess an identity (right: bank pays you 3, or 5 if they are close to winning, and their identity is revealed; wrong: pay them 2; max once a year); upgrade a building (4 coins, income +1, max twice per building); sell a building (bank pays half the base price, rounded down); buy insurance (3 coins, blocks 1 city hazard); borrow (gain 5 coins, debt +6, max once a year). Repay debt any time, coin for coin. The player in last place at Year 5 settlement gets a public catch-up marker and one extra trade action in Year 6; it cannot be used in a rest year.",
- "睇佢哋起咩、換咩，估佢哋想完成咩目標。估中銀行俾 3 粒，估中接近勝利者俾 5 粒，估錯俾 2 粒俾對方。":"Watch what they build and trade to guess their goals. Guess right and the bank pays you 3, or 5 if they are close to winning; guess wrong and you pay them 2.",
- "估中銀行俾 3 粒（接近勝利者 5 粒），估錯俾 2 粒俾對方":"Right: bank pays you 3 (5 if close to winning). Wrong: pay them 2",
- "救城 每條":"Rescue per line","每條":"per line","條":"lines","全體開心 +1":"everyone Happiness +1","全體開心":"everyone Happiness",
+ "目標進度（每個目標完成 10 分，未完成按接近程度 0–9 分）、開心值（格數除以 2，向下取整）、錢（金幣減欠債，每 2 粒金幣 1 分，負數當 0）、大自然貢獻（公園／農田每座 2 分）、救城貢獻（累計出資每 2 粒金幣 1 分），救城夾 0 粒金幣（搭便車）每次扣 2 分，加埋最高分贏。":"Goal progress (10 pts per completed goal, 0–9 by closeness if incomplete), happiness (happiness spaces ÷ 2, rounded down), money (coins minus debt, 1 pt per 2, negatives count as 0), nature contribution (2 pts per park/farm), rescue contribution (1 pt per 2 coins contributed), minus 2 pts for each rescue where you paid 0. Highest total wins.",
+ "每人最多做 2 個行動：交易、估身份（估中銀行俾 3 粒金幣，估中接近勝利者俾 5 粒金幣，兼公開對方身份；估錯俾 2 粒金幣俾對方，每年最多估 1 次）、升級建築（4 粒金幣，收入加 1 粒金幣，每座最多 2 次）、賣樓（銀行俾返底價一半嘅金幣，向下取整）、買保險（3 粒金幣，擋 1 次城市暗礁）、借錢（拎 5 粒金幣，欠多 6 粒金幣，每年最多 1 次）。還債任何時間都得，1 粒金幣還 1 粒金幣。第 5 年結算最後一名會拎公開追趕標記，第 6 年同人交換多 1 個行動；休息年就唔用得呢個額外行動。":"Up to 2 actions each: trade; guess an identity (right: bank pays you 3 coins, or 5 if they are close to winning, and their identity is revealed; wrong: pay them 2 coins; max once a year); upgrade a building (4 coins, income +1 coin, max twice per building); sell a building (bank pays half the base price, rounded down); buy insurance (3 coins, blocks 1 city hazard); borrow (gain 5 coins, owe 6 more coins, max once a year). Repay debt any time, coin for coin. The player in last place at Year 5 settlement gets a public catch-up marker and one extra trade action in Year 6; it cannot be used in a rest year.",
+ "睇佢哋起咩、換咩，估佢哋想完成咩目標。估中銀行俾 3 粒金幣，估中接近勝利者俾 5 粒金幣，估錯俾 2 粒金幣俾對方。":"Watch what they build and trade to guess their goals. Guess right and the bank pays you 3 coins, or 5 if they are close to winning; guess wrong and you pay them 2 coins.",
+ "估中銀行俾 3 粒金幣（接近勝利者 5 粒金幣），估錯俾 2 粒金幣俾對方":"Right: bank pays you 3 (5 if close to winning). Wrong: pay them 2 coins",
+ "救城 每條":"Rescue per line","每條":"per line","條":"lines","全體開心值 +1 格":"everyone Happiness +1 spaces","全體開心值":"everyone Happiness",
  "個行動，唔想做可以跳過。還債唔扣行動。":" actions left. Skip if you like. Repaying debt costs no action.",
- "累計救城出資":"Rescue total","出資":"contributed",
+ "累計救城夾金幣":"Rescue total","出資":"contributed",
  "拖金幣入盤加":"drag coins into the tray to add","拖金幣出嚟減少":"drag coins out to reduce",
  "階段":"Phase","拖":"Drag",
  /* 封版試行：賣點／預告／追趕／核對清單 */
@@ -1823,38 +1836,38 @@ var TR_PHRASES={
  "土地同出價":"Land and bidding","交換、屋企、休息、追趕":"Trade, family, rest, catch-up",
  "結算、紅線、救城、計分":"Settlement, red lines, rescue, scoring","教學同賣法":"Teaching and pitch",
  "，建議 ":" , recommended ","10 歲或以上":"aged 10 and up","家庭玩":"for families",
- "開局每人 ":"Everyone starts with ","12 粒金幣、欠債 6 粒、開心 14":"12 coins, 6 debt, 14 happiness",
- "；大自然標記放喺 ":"; nature marker at ",
+ "開局每人 ":"Everyone starts with ","12 粒金幣、欠 6 粒金幣、開心值 14 格":"12 coins, 6 debt coins, 14 happiness spaces",
+ "；大自然標記 ":"; nature marker at ",
  "秘密身份隨機抽，唔會重複；目標設計喺":"Secret identities are drawn at random with no repeats; goals are designed for ",
  "第 6–8 年":"Years 6–8","完成":"completion",
  "賣點：秘密身份單贏＋四條紅線全輸＋一齊救城＋香港家庭生活；盒面主句「每人都有秘密目標，城市出事邊個肯俾錢救？」":"Pitch: one secret-identity winner + four red lines that make everyone lose + saving the city together + Hong Kong family life. Box line: \"Everyone has a secret goal. When the city is in trouble, who will pay to save it?\"",
- "：清債後金幣 2 人 40／3 人 36／4 人 34／5 人 32／6 人 32；商場／工廠 2–3 人 2 個、4–6 人 3 個":": coins after clearing debt — 40 with 2 players / 36 with 3 / 34 with 4 / 32 with 5 / 32 with 6; malls/factories 2 with 2–3 players, 3 with 4–6",
- "：大自然 2 人 16、其他 15；公園／農田 2 人 4 個、其他 3 個":": Nature 16 with 2 players, 15 otherwise; parks/farms 4 with 2 players, 3 otherwise",
+ "：清債後手上有金幣：2 人 40 粒金幣／3 人 36 粒金幣／4 人 34 粒金幣／5 人 32 粒金幣／6 人 32 粒金幣；商場／工廠 2–3 人 2 座、4–6 人 3 座":": coins in hand after clearing debt — 40 coins with 2 players / 36 coins with 3 / 34 coins with 4 / 32 coins with 5 / 32 coins with 6; malls/factories 2 buildings with 2–3 players, 3 buildings with 4–6",
+ "：大自然標記 2 人 16 格、其他 15 格；公園／農田 2 人 4 座、其他 3 座":": Nature marker 16 spaces with 2 players, 15 spaces otherwise; parks/farms 4 buildings with 2 players, 3 buildings otherwise",
  "：建築 2–3 人 7 座、4–6 人 6 座；建築種類最少 4 類":": 7 buildings with 2–3 players, 6 with 4–6; at least 4 building types",
- "：救城＋社區幫手累計 2–4 人 6、5–6 人 8；住宅／學校 2 個；「社區幫手」卡累計 +2":": rescue + community-helper total 6 with 2–4 players, 8 with 5–6; 2 homes/schools; the Community helper card adds +2 to the total",
- "：大自然 13 或以上；公園／農田／學校 2 人 5 個、其他 4 個":": Nature 13 or above; parks/farms/schools 5 with 2 players, 4 otherwise",
- "：自己開心 2–5 人 21 或以上、6 人 20 或以上；公園／學校 2 個":": your Happiness 21 or above with 2–5 players, 20 or above with 6; 2 parks/schools",
- "底價 6、收入 4／年、大自然 −2（SDG 13）；":"base 6, income 4/year, Nature −2 (SDG 13); ",
- "底價 6、收入 3／年、大自然 −1（SDG 13）":"base 6, income 3/year, Nature −1 (SDG 13)",
- "底價 4、收入 1／年、大自然 +2（SDG 15）；":"base 4, income 1/year, Nature +2 (SDG 15); ",
- "底價 4、收入 2／年、大自然 +1（SDG 15）":"base 4, income 2/year, Nature +1 (SDG 15)",
- "底價 5、收入 2／年、開心 +1（SDG 11）；":"base 5, income 2/year, Happiness +1 (SDG 11); ",
- "底價 5、收入 1／年、開心 +1（SDG 11）":"base 5, income 1/year, Happiness +1 (SDG 11)",
+ "：救城＋社區幫手累計夾金幣 2–4 人 6 粒金幣、5–6 人 8 粒金幣；住宅／學校 2 座；「社區幫手」卡累計加 2 粒金幣":": rescue + community-helper total of 6 coins with 2–4 players, 8 coins with 5–6; 2 buildings (homes/schools); the Community helper card adds +2 coins to the total",
+ "：大自然標記 13 格或以上；公園／農田／學校 2 人 5 座、其他 4 座":": Nature marker at 13 spaces or above; parks/farms/schools 5 buildings with 2 players, 4 buildings otherwise",
+ "：自己開心值 2–5 人 21 格或以上、6 人 20 格或以上；公園／學校 2 座":": your Happiness 21 spaces or above with 2–5 players, 20 spaces or above with 6; 2 buildings (parks/schools)",
+ "底價 6 粒金幣、收入每年 4 粒金幣、大自然標記 −2 格（SDG 13）；":"base 6 coins, income 4 coins/year, Nature marker −2 spaces (SDG 13); ",
+ "底價 6 粒金幣、收入每年 3 粒金幣、大自然標記 −1 格（SDG 13）":"base 6 coins, income 3 coins/year, Nature marker −1 spaces (SDG 13)",
+ "底價 4 粒金幣、收入每年 1 粒金幣、大自然標記 +2 格（SDG 15）；":"base 4 coins, income 1 coins/year, Nature marker +2 spaces (SDG 15); ",
+ "底價 4 粒金幣、收入每年 2 粒金幣、大自然標記 +1 格（SDG 15）":"base 4 coins, income 2 coins/year, Nature marker +1 spaces (SDG 15)",
+ "底價 5 粒金幣、收入每年 2 粒金幣、開心值 +1 格（SDG 11）；":"base 5 coins, income 2 coins/year, Happiness +1 spaces (SDG 11); ",
+ "底價 5 粒金幣、收入每年 1 粒金幣、開心值 +1 格（SDG 11）":"base 5 coins, income 1 coins/year, Happiness +1 spaces (SDG 11)",
  "2 人開 3 張、3–4 人開 2 張、5–6 人開 3 張土地卡；秘密出價，價高者得，每人每年最多買 1 張":"Reveal 3 land cards with 2 players, 2 with 3–4 players, and 3 with 5–6 players; secret bids, highest wins, max 1 purchase per player each year",
- "出價階段預告下一年土地類型；流標卡下一年優先重開，底價 −1（最低 1 粒），卡面標示「流標重開」":"Bidding previews next year's land types; an unsold card reopens first next year at base price −1 (minimum 1), marked \"Unsold — reopened\" on the card",
- "賣樓跟原底價一半（向下取整）；同人交易跟原底價 +1":"Selling uses half the original base price (rounded down); trading uses the original base price +1",
+ "出價階段預告下一年土地類型；流標卡下一年優先重開，底價減 1 粒金幣（最低 1 粒金幣），卡面標示「流標重開」":"Bidding previews next year's land types; an unsold card reopens first next year at base price minus 1 coin (minimum 1 coin), marked \"Unsold — reopened\" on the card",
+ "賣樓跟原底價一半（向下取整）；同人交易跟原底價加 1 粒金幣":"Selling uses half the original base price (rounded down); trading uses the original base price plus 1 coin",
  "同人交換每人 2 個行動；第 5 年結算最後一名拎公開追趕標記，第 6 年多 1 個交換行動（休息年唔用得）":"2 trade actions each; last place at Year 5 settlement gets a public catch-up marker and one extra trade action in Year 6 (not usable in a rest year)",
- "估身份：估中銀行俾 3 粒，估中接近勝利者俾 5 粒兼公開身份；估錯俾 2 粒俾對方；每年最多估 1 次":"Guessing: right pays 3 from the bank, or 5 if they are close to winning and reveals their identity; wrong pays them 2; max once a year",
- "升級 4 粒、收入 +1、每座最多 2 次；保險 3 粒擋 1 次；借錢拎 5 粒、欠債 +6、每年最多 1 次；還債唔扣行動":"Upgrade 4 coins, income +1, max twice per building; insurance 3 coins blocks 1 hazard; borrow 5 coins, debt +6, max once a year; repaying costs no action",
- "屋企選擇拎 3 張屋企卡加 1 張命運卡，暗揀 1 張；「社區幫手」開心 +2、救城＋社區幫手累計 +2，唔使俾錢":"Family choice: take 3 family cards plus 1 fate card and secretly pick 1; Community helper gives Happiness +2 and rescue + community-helper total +2 for free",
- "休息線（試行）：結算開心 ":"Rest line (trial): settlement Happiness ",
- "9 或以下":"9 or below","，下一年強制休息，開心 +4（最少去到 11）":", forced rest next year, Happiness +4 (minimum 11)",
- "結算推標記：收收入逐粒拎金幣，收入先還債拎走紅色債幣，推大自然同開心標記，查休息、紅線、贏家":"Settlement by pushing markers: take income coin by coin, repay debt first by removing red debt tokens, push the nature and happiness markers, then check rest, red lines and the winner",
- "大自然：工廠多過公園加農田 −1；公園加農田多過工廠最少 2 張 +1；大自然 15 或以上全體開心 +1，8 或以下全體開心 −1":"Nature: more factories than parks plus farms −1; parks plus farms ahead by at least 2, +1; Nature 15+ everyone Happiness +1, 8 or below everyone Happiness −1",
- "紅線：污染太勁工廠 2–3 人 3 間／4–5 人 4 間／6 人 5 間（SDG 13）；物種消失大自然 5 或以下（SDG 15）；城市失衡同類建築 5 座或以上（SDG 11）；大家唔開心開心總和 ≤ 人數 × 9（SDG 11）":"Red lines: severe pollution at 3 factories with 2–3 players / 4 with 4–5 / 5 with 6 (SDG 13); species loss at Nature 5 or below (SDG 15); city imbalance at 5+ of one building type (SDG 11); everyone unhappy when total happiness ≤ players × 9 (SDG 11)",
- "救城每條紅線：2 人 8 粒、3 人 10 粒、4 人 12 粒、5 人 14 粒、6 人 16 粒；出 0 記錄搭便車，終局每次扣 2 分":"Rescue per red line: 8 coins with 2 players, 10 with 3, 12 with 4, 14 with 5, 16 with 6; paying 0 is recorded as free-riding, −2 pts each in final scoring",
+ "估身份：估中銀行俾 3 粒金幣，估中接近勝利者俾 5 粒金幣兼公開身份；估錯俾 2 粒金幣俾對方；每年最多估 1 次":"Guessing: right pays 3 coins from the bank, or 5 coins if they are close to winning and reveals their identity; wrong pays them 2; max once a year",
+ "升級 4 粒金幣、收入加 1 粒金幣、每座最多 2 次；保險 3 粒金幣擋 1 次；借錢拎 5 粒金幣、欠多 6 粒金幣、每年最多 1 次；還債唔扣行動":"Upgrade 4 coins, income +1 coin, max twice per building; insurance 3 coins blocks 1 hazard; borrow 5 coins, owe 6 more coins, max once a year; repaying costs no action",
+ "屋企選擇拎 3 張屋企卡加 1 張命運卡，暗揀 1 張；「社區幫手」開心值 +2 格、救城＋社區幫手累計加 2 粒金幣，唔使俾錢":"Family choice: take 3 family cards plus 1 fate card and secretly pick 1; Community helper gives Happiness +2 spaces and rescue + community-helper total +2 for free",
+ "休息線（試行）：結算開心值 ":"Rest line (trial): settlement Happiness ",
+ "9 或以下":"9 or below","，下一年強制休息，開心值 +4 格（最少去到 11 格）":", forced rest next year, Happiness +4 spaces (minimum 11 spaces)",
+ "結算推標記：收收入逐粒拎金幣，收入先還債拎走紅色債幣，推大自然標記同開心值標記，查休息、紅線、贏家":"Settlement by pushing markers: take income coin by coin, repay debt first by removing red debt tokens, push the nature and happiness markers, then check rest, red lines and the winner",
+ "大自然標記：工廠多過公園加農田，大自然標記 −1 格；公園加農田多過工廠最少 2 座，大自然標記 +1 格；大自然標記 15 格或以上全體開心值 +1 格，大自然標記 8 格或以下，全體開心值 −1 格":"Nature marker: more factories than parks plus farms, Nature marker −1 space; parks plus farms ahead by at least 2 buildings, Nature marker +1 space; Nature marker at 15 spaces or above everyone Happiness +1 spaces, 8 or below everyone Happiness −1 spaces",
+ "紅線：污染太勁工廠 2–3 人 3 座／4–5 人 4 座／6 人 5 座（SDG 13）；物種消失大自然標記 5 格或以下（SDG 15）；城市失衡同類建築 5 座或以上（SDG 11）；大家開心值太低開心值總和 ≤ 人數 × 9 格（SDG 11）":"Red lines: severe pollution at 3 factory buildings with 2–3 players / 4 buildings with 4–5 / 5 buildings with 6 (SDG 13); species loss at Nature marker at 5 spaces or below (SDG 15); city imbalance at 5+ of one building type (SDG 11); everyone's happiness too low when total happiness ≤ players × 9 spaces (SDG 11)",
+ "救城每條紅線要夾嘅金幣：2 人夾 8 粒金幣、3 人夾 10 粒金幣、4 人夾 12 粒金幣、5 人夾 14 粒金幣、6 人夾 16 粒金幣；夾 0 粒金幣記錄搭便車，終局每次扣 2 分":"Rescue per red line: 8 coins with 2 players, 10 with 3, 12 with 4, 14 with 5, 16 with 6; paying 0 is recorded as free-riding, −2 pts each in final scoring",
  "贏：目標一＋目標二＋清債＋紅線解除，得一個贏家；警告過嘅紅線再觸發又救唔到，全枱輸":"Winning: Goal 1 + Goal 2 + debt cleared + red lines lifted, one winner only; a warned red line triggered again and not rescued means everyone loses",
- "玩足 8 年計分：目標進度每項目標 10 分（未完成 0–9）、開心除以 2、錢每 2 粒 1 分、公園／農田每座 2 分、救城累計每 2 粒 1 分，搭便車每次扣 2 分":"Scoring after 8 years: goal progress 10 pts per goal (0–9 if incomplete), happiness ÷ 2, money 1 pt per 2 coins, 2 pts per park/farm, rescue total 1 pt per 2 coins, free-riding −2 pts each",
+ "玩足 8 年計分：目標進度每項目標 10 分（未完成 0–9）、開心值格數除以 2、錢每 2 粒金幣 1 分、公園／農田每座 2 分、救城累計每 2 粒金幣 1 分，搭便車每次扣 2 分":"Scoring after 8 years: goal progress 10 pts per goal (0–9 if incomplete), happiness spaces ÷ 2, money 1 pt per 2 coins, 2 pts per park/farm, rescue total 1 pt per 2 coins, free-riding −2 pts each",
  "第一年邊玩邊教：主席照流程卡逐句讀，每步先提示，第二年收起大提示":"Year 1 teaches as you play: the chair reads the flow card line by line, each step prompts first, and the big prompts fold away in Year 2",
  "盒面 10 秒賣點三圖示：秘密目標、一齊救城、得一個贏；SDG 11／15／13 放建築同紅線後果，玩完先講":"Box 10-second pitch in three icons: secret goal, save the city together, only one winner; SDG 11/15/13 sit in building and red-line consequences and are named after playing",
  "數字印喺身份卡、土地卡、城市板、主席流程卡；結算推標記，唔使心算":"Numbers are printed on identity cards, land cards, the city board and the chair flow card; settlement pushes markers, no mental arithmetic",
@@ -1866,11 +1879,11 @@ var TR_PHRASES={
  "每人 2 個行動，估身份有獎有賠":"2 actions each; guessing pays or costs",
  "暗揀 1 張卡，一齊揭開":"Secretly pick 1 card, reveal together",
  "主席讀結算流程，查紅線同贏家":"Chair reads settlement; check red lines and winner",
- "開局欠債 6 粒。目標設計喺第 6–8 年完成；完成兩個目標、清債、紅線解除，先贏。第一年邊玩邊教，主席照流程卡逐句讀，唔使背晒規則先開始。":"You start with 6 coins of debt. Goals are designed to be completed in Years 6–8; complete both goals, clear your debt and lift the red lines to win. Year 1 teaches as you play — the chair reads the flow card line by line, so nobody memorises every rule first.",
+ "開局欠 6 粒金幣。目標設計喺第 6–8 年完成；完成兩個目標、清債、紅線解除，先贏。第一年邊玩邊教，主席照流程卡逐句讀，唔使背晒規則先開始。":"You start with 6 debt coins. Goals are designed to be completed in Years 6–8; complete both goals, clear your debt and lift the red lines to win. Year 1 teaches as you play — the chair reads the flow card line by line, so nobody memorises every rule first.",
  "最後一年，冇下一年土地預告。":"Final year — no next-year land preview.",
  "下一年土地預告：":"Next year's land preview: ",
  "流標重開，原底價":"unsold — reopened, original base price",
- "。流標卡下一年優先重開，底價 −1（最低 1 粒），俾你預先計劃。":". Unsold cards reopen first next year at base price −1 (minimum 1), so you can plan ahead.",
+ "。流標卡下一年優先重開，底價減 1 粒金幣（最低 1 粒金幣），俾你預先計劃。":". Unsold cards reopen first next year at base price minus 1 coin (minimum 1 coin), so you can plan ahead.",
  "流標重開":"Unsold — reopened","（流標重開）":" (unsold — reopened)",
  "追趕 +1 交換行動":"Catch-up: +1 trade action",
  "追趕標記：第 6 年 +1 交換":"Catch-up marker: +1 trade in Year 6",
@@ -1884,13 +1897,13 @@ var TR_PHRASES={
  "第 6 年同人交換多 1 個行動":"one extra trade action in Year 6",
  "下一年優先重開，底價":"reopens first next year at base price",
  "（原底價":"(original base price",
- "流標卡下一年優先重開，底價 −1":"the unsold card reopens first next year at base price −1",
+ "流標卡下一年優先重開，底價減 1 粒金幣":"the unsold card reopens first next year at base price −1",
  "救城＋社區幫手累計 +":"Rescue + community-helper total +",
  "救城＋社區幫手累計":"Rescue + community-helper total",
- "。流標下一年重開，底價 −1。":". Unsold cards reopen next year at base price −1.",
+ "。流標下一年重開，底價減 1 粒金幣。":". Unsold cards reopen next year at base price −1.",
  "2–6 人，玩 8 年":"2–6 players, 8 years","，建議":", recommended",
- "；大自然標記放喺":"; nature marker at",
- "休息線（試行）：結算開心":"Rest line (trial): settlement Happiness",
+ "；大自然標記":"; nature marker at",
+ "休息線（試行）：結算開心值":"Rest line (trial): settlement Happiness",
 };
 var TR_KEYS=Object.keys(TR_PHRASES).sort(function(a,b){return b.length-a.length;});
 function tr(s){
@@ -1934,12 +1947,12 @@ function toggleLang(){
 
 /* ================= 資料（跟實物原型 V1） ================= */
 var TYPES = {
-  factory:{name:"工廠",base:6,inc:4,color:"#7d8a96",zone:"工廠區",sdg:"SDG 13 氣候行動",immediate:"大自然 −2",nat:-2,happy:0,note:"賺錢多，但污染大自然"},
-  mall:{name:"商場",base:6,inc:3,color:"#d9a023",zone:"商業區",sdg:"SDG 13 氣候行動",immediate:"大自然 −1",nat:-1,happy:0,note:"城市發展，賺錢多"},
-  park:{name:"公園",base:4,inc:1,color:"#4c9a35",zone:"綠化區",sdg:"SDG 15 陸地生態",immediate:"大自然 +2",nat:2,happy:0,note:"雀仔蝴蝶返嚟"},
-  farm:{name:"農田",base:4,inc:2,color:"#6ea046",zone:"綠化區",sdg:"SDG 15 陸地生態",immediate:"大自然 +1",nat:1,happy:0,note:"本地種植，保住大自然"},
-  home:{name:"住宅",base:5,inc:2,color:"#4682b4",zone:"生活區",sdg:"SDG 11 可持續城市",immediate:"開心 +1",nat:0,happy:1,note:"俾人住"},
-  school:{name:"學校",base:5,inc:1,color:"#5a78c8",zone:"生活區",sdg:"SDG 11 可持續城市",immediate:"開心 +1",nat:0,happy:1,note:"俾小朋友讀書"}
+  factory:{name:"工廠",base:6,inc:4,color:"#7d8a96",zone:"工廠區",sdg:"SDG 13 氣候行動",immediate:"大自然標記 −2 格",nat:-2,happy:0,note:"賺錢多，但污染大自然"},
+  mall:{name:"商場",base:6,inc:3,color:"#d9a023",zone:"商業區",sdg:"SDG 13 氣候行動",immediate:"大自然標記 −1 格",nat:-1,happy:0,note:"城市發展，賺錢多"},
+  park:{name:"公園",base:4,inc:1,color:"#4c9a35",zone:"綠化區",sdg:"SDG 15 陸地生態",immediate:"大自然標記 +2 格",nat:2,happy:0,note:"雀仔蝴蝶返嚟"},
+  farm:{name:"農田",base:4,inc:2,color:"#6ea046",zone:"綠化區",sdg:"SDG 15 陸地生態",immediate:"大自然標記 +1 格",nat:1,happy:0,note:"本地種植，保住大自然"},
+  home:{name:"住宅",base:5,inc:2,color:"#4682b4",zone:"生活區",sdg:"SDG 11 可持續城市",immediate:"開心值 +1 格",nat:0,happy:1,note:"俾人住"},
+  school:{name:"學校",base:5,inc:1,color:"#5a78c8",zone:"生活區",sdg:"SDG 11 可持續城市",immediate:"開心值 +1 格",nat:0,happy:1,note:"俾小朋友讀書"}
 };
 var LAND_NAMES = {
   factory:["葵涌工廠","觀塘工廠","荃灣工廠","火炭工廠","元朗工廠","將軍澳工廠"],
@@ -1954,12 +1967,12 @@ var RESCUE_PER = {2:8,3:10,4:12,5:14,6:16};
 var IDENTITIES = [
   {id:"ent",name:"企業家",story:"借錢創業，想證明自己做到生意。",color:"#b44a39",want:["factory","mall"],
    g1text:function(n){return "清債後手上有 "+ENT_COINS[n]+" 粒金幣";},
-   g2text:function(n){return "商場／工廠 Total "+(n<=3?2:3)+" 個";},
+   g2text:function(n){return "商場／工廠 Total "+(n<=3?2:3)+" 座";},
    g1:function(p){return [p.coins,ENT_COINS[G.n],p.debt===0&&p.coins>=ENT_COINS[G.n]];},
    g2:function(p){var t=G.n<=3?2:3,c=countType(p,["mall","factory"]);return [c,t,c>=t];}},
   {id:"eco",name:"生態守護者",story:"守住綠化同其他生命，唔想城市只剩石屎。",color:"#3e8c50",want:["park","farm"],
-   g1text:function(n){return "大自然標記 "+(n===2?16:15)+" 或以上";},
-   g2text:function(n){return "公園／農田 Total "+(n===2?4:3)+" 個";},
+   g1text:function(n){return "大自然標記 "+(n===2?16:15)+" 格或以上";},
+   g2text:function(n){return "公園／農田 Total "+(n===2?4:3)+" 座";},
    g1:function(){var t=G.n===2?16:15;return [G.nature,t,G.nature>=t];},
    g2:function(p){var t=G.n===2?4:3,c=countType(p,["park","farm"]);return [c,t,c>=t];}},
   {id:"plan",name:"城市規劃師",story:"想起一個住得舒服、又唔失衡嘅城市。",color:"#467fb4",want:["home","school","park","farm","mall","factory"],
@@ -1968,50 +1981,50 @@ var IDENTITIES = [
    g1:function(p){var t=G.n<=3?7:6;return [p.buildings.length,t,p.buildings.length>=t];},
    g2:function(p){var s={};p.buildings.forEach(function(b){s[b.type]=1;});var c=Object.keys(s).length;return [c,4,c>=4];}},
   {id:"comm",name:"社區領袖",story:"邊度有事就企出嚟，街坊有需要唔會走開。",color:"#965aaa",want:["home","school"],
-   g1text:function(n){return "救城＋社區幫手累計 "+(n<=4?6:8)+" 粒或以上";},
-   g2text:function(){return "住宅／學校 Total 2 個";},
+   g1text:function(n){return "救城＋社區幫手累計夾 "+(n<=4?6:8)+" 粒金幣或以上";},
+   g2text:function(){return "住宅／學校 Total 2 座";},
    g1:function(p){var t=G.n<=4?6:8;return [p.rescueTotal,t,p.rescueTotal>=t];},
    g2:function(p){var c=countType(p,["home","school"]);return [c,2,c>=2];}},
   {id:"sci",name:"科學家",story:"用研究同證據，搵城市同自然共存嘅方法。",color:"#27695c",want:["park","farm","school"],
-   g1text:function(){return "大自然標記 13 或以上";},
-   g2text:function(n){return "公園／農田／學校 Total "+(n===2?5:4)+" 個";},
+   g1text:function(){return "大自然標記 13 格或以上";},
+   g2text:function(n){return "公園／農田／學校 Total "+(n===2?5:4)+" 座";},
    g1:function(){return [G.nature,13,G.nature>=13];},
    g2:function(p){var t=G.n===2?5:4,c=countType(p,["park","farm","school"]);return [c,t,c>=t];}},
   {id:"art",name:"藝術家",story:"想城市有生活、有記憶，唔係得商場工廠。",color:"#d9821e",want:["park","school"],
-   g1text:function(n){return "自己開心 "+(n===6?20:21)+" 或以上";},
-   g2text:function(){return "公園／學校 Total 2 個";},
+   g1text:function(n){return "自己開心值 "+(n===6?20:21)+" 格或以上";},
+   g2text:function(){return "公園／學校 Total 2 座";},
    g1:function(p){var t=G.n===6?20:21;return [p.happy,t,p.happy>=t];},
    g2:function(p){var c=countType(p,["park","school"]);return [c,2,c>=2];}}
 ];
 var FAMILY_DEFS = [
-  {name:"加班",count:8,color:"#b44a39",fx:{coins:3,happy:-2},text:"金幣 +3，開心 −2"},
-  {name:"陪屋企人",count:8,color:"#d9821e",fx:{coins:-1,happy:3},text:"開心 +3，金幣 −1"},
-  {name:"讀書進修",count:6,color:"#467fb4",fx:{coins:-2,happy:1,study:1},text:"金幣 −2，開心 +1，拎 1 個進修標記"},
-  {name:"照顧父母",count:6,color:"#965aaa",fx:{coins:-1,happy:2},text:"金幣 −1，開心 +2"},
-  {name:"去旅行",count:6,color:"#27695c",fx:{coins:-3,happy:4},text:"金幣 −3，開心 +4"},
-  {name:"休息回復",count:6,color:"#4c9a35",fx:{happy:3},text:"開心 +3"},
-  {name:"兼職幫補",count:4,color:"#7d8a96",fx:{coins:2,happy:-1},text:"金幣 +2，開心 −1"},
-  {name:"社區幫手",count:4,color:"#be7828",fx:{happy:2,rescueCredit:2},text:"開心 +2，救城＋社區幫手累計 +2（唔使俾錢）"}
+  {name:"加班",count:8,color:"#b44a39",fx:{coins:3,happy:-2},text:"+3 粒金幣，開心值 −2 格"},
+  {name:"陪屋企人",count:8,color:"#d9821e",fx:{coins:-1,happy:3},text:"開心值 +3 格，−1 粒金幣"},
+  {name:"讀書進修",count:6,color:"#467fb4",fx:{coins:-2,happy:1,study:1},text:"−2 粒金幣，開心值 +1 格，拎 1 個進修標記"},
+  {name:"照顧父母",count:6,color:"#965aaa",fx:{coins:-1,happy:2},text:"−1 粒金幣，開心值 +2 格"},
+  {name:"去旅行",count:6,color:"#27695c",fx:{coins:-3,happy:4},text:"−3 粒金幣，開心值 +4 格"},
+  {name:"休息回復",count:6,color:"#4c9a35",fx:{happy:3},text:"開心值 +3 格"},
+  {name:"兼職幫補",count:4,color:"#7d8a96",fx:{coins:2,happy:-1},text:"+2 粒金幣，開心值 −1 格"},
+  {name:"社區幫手",count:4,color:"#be7828",fx:{happy:2,rescueCredit:2},text:"開心值 +2 格，救城＋社區幫手累計加 2 粒金幣（唔使俾錢）"}
 ];
 var FATE_DEFS = [
-  {name:"機會：舊同學介紹",fx:{coins:3},text:"金幣 +3"},
-  {name:"機會：社區資助",fx:{coins:2,happy:1},text:"拎 2 粒，開心 +1"},
-  {name:"機會：靈感爆發",fx:{study:1,happy:1},text:"拎 1 個進修標記，開心 +1"},
-  {name:"機會：街坊請食飯",fx:{happy:3},text:"開心 +3"},
-  {name:"機會：二手傢俬",fx:{discount:1},text:"下一年升級建築平 2 粒"},
-  {name:"機會：好天氣",fx:{nature:1,happy:1},text:"大自然 +1，開心 +1"},
-  {name:"城市暗礁：水管爆裂",trouble:1,fx:{coins:-3},text:"金幣 −3；冇錢就欠債 +3"},
-  {name:"城市暗礁：病咗",trouble:1,fx:{happy:-3},text:"開心 −3"},
-  {name:"城市暗礁：被投訴",trouble:1,fx:{coins:-2,happy:-1},text:"金幣 −2，開心 −1"},
-  {name:"城市暗礁：交通大塞車",trouble:1,fx:{happy:-2},text:"開心 −2"},
-  {name:"城市暗礁：維修費",trouble:1,fx:{maint:1},text:"每座建築俾 1 粒，最多 3 粒"},
-  {name:"城市暗礁：噪音滋擾",trouble:1,fx:{noise:1},text:"開心 −2；有公園改 −1"},
-  {name:"機會：義工嘉許",fx:{happy:2,rescueCredit:1},text:"開心 +2，救城累計出資 +1"},
+  {name:"機會：舊同學介紹",fx:{coins:3},text:"+3 粒金幣"},
+  {name:"機會：社區資助",fx:{coins:2,happy:1},text:"拎 2 粒金幣，開心值 +1 格"},
+  {name:"機會：靈感爆發",fx:{study:1,happy:1},text:"拎 1 個進修標記，開心值 +1 格"},
+  {name:"機會：街坊請食飯",fx:{happy:3},text:"開心值 +3 格"},
+  {name:"機會：二手傢俬",fx:{discount:1},text:"下一年升級建築平 2 粒金幣"},
+  {name:"機會：好天氣",fx:{nature:1,happy:1},text:"大自然標記 +1 格，開心值 +1 格"},
+  {name:"城市暗礁：水管爆裂",trouble:1,fx:{coins:-3},text:"−3 粒金幣；冇錢就欠多 3 粒金幣"},
+  {name:"城市暗礁：病咗",trouble:1,fx:{happy:-3},text:"開心值 −3 格"},
+  {name:"城市暗礁：被投訴",trouble:1,fx:{coins:-2,happy:-1},text:"−2 粒金幣，開心值 −1 格"},
+  {name:"城市暗礁：交通大塞車",trouble:1,fx:{happy:-2},text:"開心值 −2 格"},
+  {name:"城市暗礁：維修費",trouble:1,fx:{maint:1},text:"每座建築俾 1 粒金幣，最多 3 粒金幣"},
+  {name:"城市暗礁：噪音滋擾",trouble:1,fx:{noise:1},text:"開心值 −2 格；有公園改為開心值 −1 格"},
+  {name:"機會：義工嘉許",fx:{happy:2,rescueCredit:1},text:"開心值 +2 格，救城累計出資 +1 粒金幣"},
   {name:"機會：新技能",fx:{study:1},text:"拎 1 個進修標記"},
-  {name:"城市暗礁：租金加價",trouble:1,fx:{coins:-2},text:"金幣 −2"},
-  {name:"城市暗礁：家人唔舒服",trouble:1,fx:{coins:-1,happy:-2},text:"金幣 −1，開心 −2"},
-  {name:"機會：中獎",fx:{coins:4},text:"金幣 +4"},
-  {name:"城市暗礁：電器壞咗",trouble:1,fx:{coins:-2,happy:-1},text:"金幣 −2，開心 −1"}
+  {name:"城市暗礁：租金加價",trouble:1,fx:{coins:-2},text:"−2 粒金幣"},
+  {name:"城市暗礁：家人唔舒服",trouble:1,fx:{coins:-1,happy:-2},text:"−1 粒金幣，開心值 −2 格"},
+  {name:"機會：中獎",fx:{coins:4},text:"+4 粒金幣"},
+  {name:"城市暗礁：電器壞咗",trouble:1,fx:{coins:-2,happy:-1},text:"−2 粒金幣，開心值 −1 格"}
 ];
 var BOT_COLORS = ["#5da85c","#e07a9a","#6aa8d8","#b48ad6","#e0a458"];
 var PHASES = [["event","今年大事"],["bid","出價買地"],["trade","同人交換"],["family","屋企選擇"],["settle","數一數救城市"]];
@@ -2025,7 +2038,7 @@ function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(M
 function clamp(v,lo,hi){return Math.max(lo,Math.min(hi,v));}
 function me(){return G.players[0];}
 function countType(p,types){return p.buildings.filter(function(b){return types.indexOf(b.type)>=0;}).length;}
-/* 流標重開：下一年再開，底價 −1（最低 1），卡面有標示；
+/* 流標重開：下一年再開，底價減 1 粒金幣（最低 1），卡面有標示；
    賣樓／同人交易仍然跟原底價計。 */
 function landBase(card){var b=TYPES[card.type].base;
   return card&&card.discounted?Math.max(1,b-1):b;}
@@ -2040,11 +2053,11 @@ function catchUpBadge(p){
 function nextLandPreviewHTML(){
   if(!G||G.year>=8)return '<div class="next-land">最後一年，冇下一年土地預告。</div>';
   var cards=(G.nextLand||[]).map(function(c){
-    return '<b>'+TYPES[c.type].name+'</b>（底價 '+landBase(c)+' 粒'+
+    return '<b>'+TYPES[c.type].name+'</b>（底價 '+landBase(c)+' 粒金幣'+
       (c.discounted?'，流標重開，原底價 '+TYPES[c.type].base+' −1':'')+'）';
   }).join("、");
   return '<div class="next-land">下一年土地預告：'+cards+
-    '。流標下一年重開，底價 −1。</div>';
+    '。流標下一年重開，底價減 1 粒金幣。</div>';
 }
 /* 主席流程卡：第一年邊玩邊教，主席逐句讀，唔使背晒規則先開始 */
 function chairFlowHTML(){
@@ -2172,6 +2185,7 @@ function addHappy(p,d){p.happy=clamp(p.happy+d,0,24);}
 function addNature(d){G.nature=clamp(G.nature+d,0,20);}
 function identityOf(p){return IDENTITIES.filter(function(x){return x.id===p.identity;})[0];}
 function goalsOf(p){var id=identityOf(p);return [id.g1(p),id.g2(p)];}
+function goalUnit(p,idx){var u={ent:["粒金幣","座"],eco:["格","座"],plan:["座","類"],comm:["粒金幣","座"],sci:["格","座"],art:["格","座"]};return u[p.identity][idx];}
 function goalDone(p){var g=goalsOf(p);return g[0][2]&&g[1][2];}
 /* 勝利預警：只差一個目標完成就公開發光，身份仍然唔公開 */
 function nearWin(p){if(!G)return false;var g=goalsOf(p);return g[0][2]!==g[1][2];}
@@ -2182,31 +2196,31 @@ function compStrip(items){
     return '<span>'+x+'</span>';}).join("")+'</div>';
 }
 function trialNoteHTML(){
-  return '<div class="trial-note">封版試行：身份目標按人數分級（試行數字），目標設計喺第 6–8 年完成。2 人每年開 3 張土地、生態大自然 16、公園／農田 4、規劃師建築 7、科學家建築 5；社區領袖救城＋社區幫手累計 2–4 人 6、5–6 人 8；規劃師建築 3 人 7、4–6 人 6；企業家 6 人金幣 32；藝術家開心 6 人 20、2–5 人 21。社區幫手累計 +2，休息線開心 9 或以下。</div>';
+  return '<div class="trial-note">封版試行：身份目標按人數分級（試行數字），目標設計喺第 6–8 年完成。2 人每年開 3 張土地、生態守護者大自然標記 16 格、公園／農田 4 座、規劃師建築 7 座、科學家建築 5 座；社區領袖救城＋社區幫手累計夾金幣 2–4 人 6 粒金幣、5–6 人 8 粒金幣；規劃師建築 3 人 7 座、4–6 人 6 座；企業家 6 人 32 粒金幣；藝術家開心值 6 人 20 格、2–5 人 21 格。社區幫手累計加 2 粒金幣，休息線開心值 9 格或以下。</div>';
 }
 function identityStripHTML(p){
   var id=identityOf(p),g=goalsOf(p);
   return compStrip([
-    "目標一 <b>"+g[0][0]+"／"+g[0][1]+"</b>"+(g[0][2]?" ✓":""),
-    "目標二 <b>"+g[1][0]+"／"+g[1][1]+"</b>"+(g[1][2]?" ✓":""),
-    "清債 <b>欠債 "+p.debt+" → 0</b>",
+    "目標一 <b>"+g[0][0]+"／"+g[0][1]+" "+goalUnit(p,0)+"</b>"+(g[0][2]?" ✓":""),
+    "目標二 <b>"+g[1][0]+"／"+g[1][1]+" "+goalUnit(p,1)+"</b>"+(g[1][2]?" ✓":""),
+    "清債 <b>欠 "+p.debt+" 粒金幣 → 0 粒金幣</b>",
     "紅線解除先贏",
-    "救城每條 <b>"+RESCUE_PER[G.n]+" 粒</b>（"+G.n+" 人局）"
+    "救城每條紅線要夾 <b>"+RESCUE_PER[G.n]+" 粒金幣</b>（"+G.n+" 人局）"
   ])+trialNoteHTML();
 }
-/* 結算推標記：金幣逐粒入、紅色債幣拎走、開心／大自然標記沿軌推 */
+/* 結算推標記：金幣逐粒入、紅色債幣拎走、開心值／大自然標記沿軌推 */
 function tokDots(n,cls,label,baseDelay){
   if(n<=0)return '<span class="tok-dots"><span>'+label+'</span></span>';
   var show=Math.min(n,14),dots="";
   for(var i=0;i<show;i++)
     dots+='<i class="tok-dot '+cls+'" style="animation-delay:'+((baseDelay||0)+i*45)+'ms">'+
       (cls.indexOf("debt")===0?"債":"金")+'</i>';
-  return '<span class="tok-dots" aria-label="'+label+' '+n+' 粒">'+dots+
+  return '<span class="tok-dots" aria-label="'+label+' '+n+' 粒金幣">'+dots+
     (n>show?'<span>×'+n+'</span>':"")+'</span>';
 }
 function markerTrack(cls,from,to,max,icon,label){
   var f=clamp(from/max*100,2,98),t=clamp(to/max*100,2,98);
-  return '<div class="token-track '+cls+'" role="img" aria-label="'+label+'標記由 '+from+' 推到 '+to+'">'+
+  return '<div class="token-track '+cls+'" role="img" aria-label="'+label+'標記由 '+from+' 格推到 '+to+' 格">'+
     (from!==to?'<span class="tk-from" style="left:'+f+'%"></span>':"")+
     '<span class="tk '+(cls==="happy-track"?"happy-tk":"nature-tk")+(from!==to?" push":"")+
     '" style="left:'+t+'%;--from:'+f+'%;--to:'+t+'%">'+
@@ -2218,39 +2232,39 @@ function markerTrack(cls,from,to,max,icon,label){
 function settleBoardHTML(sub){
   var natureRow='<h3>大自然標記沿軌推</h3>'+
     markerTrack("",sub.natureBefore,sub.natureAfter,20,"葉","大自然")+
-    '<div class="track-labels"><span>0–5 物種消失紅線</span><span>大自然 '+
-    sub.natureBefore+' → '+sub.natureAfter+'</span><span>15+ 全體開心 +1</span></div>';
+    '<div class="track-labels"><span>0–5 格物種消失紅線</span><span>大自然標記 '+
+    sub.natureBefore+' 格 → '+sub.natureAfter+' 格</span><span>大自然標記 15 格或以上，全體開心值 +1 格</span></div>';
   var players=sub.lines.map(function(l,i){
     return '<div class="settle-player'+(l.human?" me-row":"")+'" data-settle-player="'+i+'">'+
       '<div class="sp-head"><span><b>'+esc(l.name)+'</b></span>'+
-      '<span>金幣 '+l.coinsBefore+' → <b>'+l.coins+'</b> · 欠債 '+l.debtBefore+' → <b>'+l.debt+'</b></span></div>'+
+      '<span>金幣 '+l.coinsBefore+' 粒金幣 → <b>'+l.coins+'</b> 粒金幣 · 欠債 '+l.debtBefore+' 粒金幣 → <b>'+l.debt+'</b> 粒金幣</span></div>'+
       '<div class="token-row"><span class="tr-label">收入金幣逐粒入</span>'+
-      tokDots(l.income,"coin","收入",i*140)+'<span>+'+l.income+' 粒</span></div>'+
+      tokDots(l.income,"coin","收入",i*140)+'<span>+'+l.income+' 粒金幣</span></div>'+
       '<div class="token-row"><span class="tr-label">還債拎走紅色債幣</span>'+
-      tokDots(l.repay,"debt gone","還債",350+i*140)+'<span>−'+l.repay+' 粒，仲欠 '+l.debt+' 粒</span></div>'+
-      '<div class="token-row"><span class="tr-label">開心標記沿軌推</span>'+
-      '<span style="flex:1;min-width:130px">'+markerTrack("happy-track",l.happyBefore,l.happyAfter,24,"心","開心")+'</span>'+
-      '<span>'+l.happyBefore+' → '+l.happyAfter+'</span></div></div>';
+      tokDots(l.repay,"debt gone","還債",350+i*140)+'<span>−'+l.repay+' 粒金幣，仲欠 '+l.debt+' 粒金幣</span></div>'+
+      '<div class="token-row"><span class="tr-label">開心值標記沿軌推</span>'+
+      '<span style="flex:1;min-width:130px">'+markerTrack("happy-track",l.happyBefore,l.happyAfter,24,"心","開心值")+'</span>'+
+      '<span>開心值 '+l.happyBefore+' 格 → '+l.happyAfter+' 格</span></div></div>';
   }).join("");
   return '<div class="settle-board">'+natureRow+players+'</div>';
 }
 /* 主席流程卡：結算次序印喺卡面，唔使背 */
 function flowCardHTML(){
   var steps=[["收建築收入","逐粒拎金幣"],["收入先還債","拎走紅色債幣"],
-    ["推大自然標記","工廠／綠化決定"],["推開心標記","空氣影響＋休息檢查"],
+    ["推大自然標記","工廠／綠化決定"],["推開心值標記","空氣影響＋休息檢查"],
     ["查四條紅線","觸發就一齊救城"],["查贏家","目標＋清債＋紅線解除"]];
   return '<div class="flow-card" aria-label="結算次序">'+steps.map(function(x,i){
     return '<div><i>'+(i+1)+'</i>'+x[0]+'<small>'+x[1]+'</small></div>';}).join("")+'</div>';
 }
 function tradePriceStripHTML(p){
   return compStrip([
-    "升級 <b>"+upgradeCost(p)+" 粒</b>，收入 +1",
+    "升級 <b>"+upgradeCost(p)+" 粒金幣</b>，收入加 1 粒金幣",
     "賣樓 <b>底價一半</b>",
-    "保險 <b>3 粒</b>擋 1 次",
-    "借錢 <b>+5 粒</b>，欠債 +6",
-    "估身份中 <b>3 粒</b>（接近勝利者 <b>5 粒</b>），錯賠 2 粒",
-    "同人交易 <b>底價 +1</b>",
-    "還債 <b>1 粒還 1 粒</b>，唔扣行動"
+    "保險 <b>3 粒金幣</b>擋 1 次",
+    "借錢 <b>+5 粒金幣</b>，欠多 6 粒金幣",
+    "估身份中 <b>3 粒金幣</b>（接近勝利者 <b>5 粒金幣</b>），錯賠 2 粒金幣",
+    "同人交易 <b>底價加 1 粒金幣</b>",
+    "還債 <b>1 粒金幣還 1 粒金幣</b>，唔扣行動"
   ]);
 }
 
@@ -2271,61 +2285,61 @@ function draw(kind){
 function eachPlayer(fn){G.players.forEach(fn);}
 function hasType(p,t){return countType(p,[t])>0;}
 var EVENTS = [
- {name:"暴雨水浸",vote:1,text:"全枱投票：每人俾 2 粒做排水，定大自然 −1？平票主席決定。",
-  a:"每人俾 2 粒做排水",b:"大自然 −1",biasA:.55,
-  applyA:function(){eachPlayer(function(p){pay(p,2);});note("排水工程完成，每人俾咗 2 粒。");},
-  applyB:function(){addNature(-1);note("冇做排水，大自然 −1（而家 "+G.nature+"）。");}},
- {name:"酷熱天氣",text:"即時：大自然 −1；有公園嘅玩家開心 +1。",
+ {name:"暴雨水浸",vote:1,text:"全枱投票：每人俾 2 粒金幣做排水，定大自然標記 −1 格？平票主席決定。",
+  a:"每人俾 2 粒金幣做排水",b:"大自然標記 −1 格",biasA:.55,
+  applyA:function(){eachPlayer(function(p){pay(p,2);});note("排水工程完成，每人俾咗 2 粒金幣。");},
+  applyB:function(){addNature(-1);note("冇做排水，大自然標記 −1 格（而家 "+G.nature+"）。");}},
+ {name:"酷熱天氣",text:"即時：大自然標記 −1 格；有公園嘅玩家開心值 +1 格。",
   apply:function(){addNature(-1);eachPlayer(function(p){if(hasType(p,"park"))addHappy(p,1);});
-    note("酷熱天氣，大自然 −1（而家 "+G.nature+"）；有公園嘅人開心 +1。");}},
- {name:"樓價波動",text:"即時：有住宅嘅玩家拎 2 粒；冇住宅開心 −1。",
+    note("酷熱天氣，大自然標記 −1 格（而家 "+G.nature+"）；有公園嘅人開心值 +1 格。");}},
+ {name:"樓價波動",text:"即時：有住宅嘅玩家拎 2 粒金幣；冇住宅開心值 −1 格。",
   apply:function(){eachPlayer(function(p){if(hasType(p,"home"))p.coins+=2;else addHappy(p,-1);});
-    note("樓價波動，有住宅拎 2 粒，冇住宅開心 −1。");}},
- {name:"流感高峰",vote:1,text:"全枱投票：每人俾 1 粒支援社區，定全體開心 −1？平票主席決定。",
-  a:"每人俾 1 粒支援社區",b:"全體開心 −1",biasA:.6,
-  applyA:function(){eachPlayer(function(p){pay(p,1);});note("全枱出錢支援社區，每人俾 1 粒。");},
-  applyB:function(){eachPlayer(function(p){addHappy(p,-1);});note("冇支援社區，全體開心 −1。");}},
- {name:"海濱市集",text:"即時：有商場嘅玩家拎 2 粒；全體開心 +1。",
+    note("樓價波動，有住宅拎 2 粒金幣，冇住宅開心值 −1 格。");}},
+ {name:"流感高峰",vote:1,text:"全枱投票：每人俾 1 粒金幣支援社區，定全體開心值 −1 格？平票主席決定。",
+  a:"每人俾 1 粒金幣支援社區",b:"全體開心值 −1 格",biasA:.6,
+  applyA:function(){eachPlayer(function(p){pay(p,1);});note("全枱夾金幣支援社區，每人俾 1 粒金幣。");},
+  applyB:function(){eachPlayer(function(p){addHappy(p,-1);});note("冇支援社區，全體開心值 −1 格。");}},
+ {name:"海濱市集",text:"即時：有商場嘅玩家拎 2 粒金幣；全體開心值 +1 格。",
   apply:function(){eachPlayer(function(p){if(hasType(p,"mall"))p.coins+=2;addHappy(p,1);});
-    note("海濱市集熱鬧，全體開心 +1，有商場再拎 2 粒。");}},
- {name:"植樹日",vote:1,text:"全枱投票：每人俾 1 粒，大自然 +2；定唔俾，冇事發生？平票主席決定。",
-  a:"每人俾 1 粒植樹",b:"唔俾，冇事",biasA:.5,
-  applyA:function(){eachPlayer(function(p){pay(p,1);});addNature(2);note("植樹日成功，大自然 +2（而家 "+G.nature+"）。");},
+    note("海濱市集熱鬧，全體開心值 +1 格，有商場再拎 2 粒金幣。");}},
+ {name:"植樹日",vote:1,text:"全枱投票：每人俾 1 粒金幣，大自然標記 +2 格；定唔俾，冇事發生？平票主席決定。",
+  a:"每人俾 1 粒金幣植樹",b:"唔俾，冇事",biasA:.5,
+  applyA:function(){eachPlayer(function(p){pay(p,1);});addNature(2);note("植樹日成功，大自然標記 +2 格（而家 "+G.nature+"）。");},
   applyB:function(){note("今年冇植樹，冇事發生。");}},
- {name:"工廠意外",text:"即時：每間工廠令大自然 −1，最多 −3。",
+ {name:"工廠意外",text:"即時：每座工廠令大自然標記 −1 格，最多大自然標記 −3 格。",
   apply:function(){var f=cityCounts().factory,d=Math.min(3,f);addNature(-d);
-    note(f?("工廠意外，大自然 −"+d+"（而家 "+G.nature+"）。"):"全城冇工廠，工廠意外冇影響。");}},
- {name:"學校開放日",text:"即時：有學校嘅玩家開心 +2；全體開心 +1。",
+    note(f?("工廠意外，大自然標記 −"+d+" 格（而家 "+G.nature+" 格）。"):"全城冇工廠，工廠意外冇影響。");}},
+ {name:"學校開放日",text:"即時：有學校嘅玩家開心值 +2 格；全體開心值 +1 格。",
   apply:function(){eachPlayer(function(p){addHappy(p,1);if(hasType(p,"school"))addHappy(p,2);});
-    note("學校開放日，全體開心 +1，有學校再 +2。");}},
- {name:"颱風逼近",vote:1,text:"全枱投票：每人俾 3 粒加固城市，定今年屋企選擇少拎 1 張卡？平票主席決定。",
-  a:"每人俾 3 粒加固城市",b:"今年屋企選擇少拎 1 張卡",biasA:.45,
-  applyA:function(){eachPlayer(function(p){pay(p,3);});note("加固城市完成，每人俾 3 粒。");},
+    note("學校開放日，全體開心值 +1 格，有學校開心值再 +2 格。");}},
+ {name:"颱風逼近",vote:1,text:"全枱投票：每人俾 3 粒金幣加固城市，定今年屋企選擇少拎 1 張卡？平票主席決定。",
+  a:"每人俾 3 粒金幣加固城市",b:"今年屋企選擇少拎 1 張卡",biasA:.45,
+  applyA:function(){eachPlayer(function(p){pay(p,3);});note("加固城市完成，每人俾 3 粒金幣。");},
   applyB:function(){G.familyMinus=true;note("颱風打亂生活，今年屋企選擇少拎 1 張卡。");}},
- {name:"社區飯堂",text:"即時：開心最低嘅玩家開心 +3。",
+ {name:"社區飯堂",text:"即時：開心值最低嘅玩家開心值 +3 格。",
   apply:function(){var low=G.players.slice().sort(function(x,y){return x.happy-y.happy;})[0];
-    addHappy(low,3);note("社區飯堂開飯，"+low.name+" 開心 +3。");}},
- {name:"空氣污染警告",text:"即時：大自然 8 或以下，全體開心 −2；否則冇事。",
+    addHappy(low,3);note("社區飯堂開飯，"+low.name+" 開心值 +3 格。");}},
+ {name:"空氣污染警告",text:"即時：大自然標記 8 格或以下，全體開心值 −2 格；否則冇事。",
   apply:function(){if(G.nature<=8){eachPlayer(function(p){addHappy(p,-2);});
-      note("空氣污染警告，全體開心 −2。");}else note("空氣尚可，污染警告冇影響。");}},
- {name:"街坊互助",text:"即時：救城累計出資最高嘅玩家拎 2 粒。",
+      note("空氣污染警告，全體開心值 −2 格。");}else note("空氣尚可，污染警告冇影響。");}},
+ {name:"街坊互助",text:"即時：救城累計出資最高嘅玩家拎 2 粒金幣。",
   apply:function(){var top=G.players.slice().sort(function(x,y){return y.rescueTotal-x.rescueTotal;})[0];
-    top.coins+=2;note("街坊互助，救城出資最高嘅 "+top.name+" 拎 2 粒。");}},
- {name:"租金上升",text:"即時：有商場／工廠拎 1 粒；冇建築玩家俾 1 粒俾銀行。",
+    top.coins+=2;note("街坊互助，救城夾金幣最高嘅 "+top.name+" 拎 2 粒金幣。");}},
+ {name:"租金上升",text:"即時：有商場／工廠拎 1 粒金幣；冇建築玩家俾 1 粒金幣俾銀行。",
   apply:function(){eachPlayer(function(p){
       if(countType(p,["mall","factory"])>0)p.coins+=1;
       else if(p.buildings.length===0)pay(p,1);});
-    note("租金上升，有商場／工廠拎 1 粒，冇建築俾 1 粒。");}},
- {name:"蝴蝶返嚟",text:"即時：大自然 12 或以上，全體開心 +2。",
+    note("租金上升，有商場／工廠拎 1 粒金幣，冇建築俾 1 粒金幣。");}},
+ {name:"蝴蝶返嚟",text:"即時：大自然標記 12 格或以上，全體開心值 +2 格。",
   apply:function(){if(G.nature>=12){eachPlayer(function(p){addHappy(p,2);});
-      note("蝴蝶返嚟喇，全體開心 +2。");}else note("大自然未夠好，蝴蝶未返嚟。");}},
- {name:"停電一晚",vote:1,text:"全枱投票：每人俾 2 粒搶修，定今年建築收入每人少 1 粒？平票主席決定。",
-  a:"每人俾 2 粒搶修",b:"今年建築收入每人少 1 粒",biasA:.5,
-  applyA:function(){eachPlayer(function(p){pay(p,2);});note("搶修完成，每人俾 2 粒。");},
-  applyB:function(){G.incomePenalty=true;note("停電影響生意，今年建築收入每人少 1 粒。");}},
- {name:"城市嘉年華",text:"即時：全體開心 +2；有公園再 +1。",
+      note("蝴蝶返嚟喇，全體開心值 +2 格。");}else note("大自然未夠好，蝴蝶未返嚟。");}},
+ {name:"停電一晚",vote:1,text:"全枱投票：每人俾 2 粒金幣搶修，定今年建築收入每人少 1 粒金幣？平票主席決定。",
+  a:"每人俾 2 粒金幣搶修",b:"今年建築收入每人少 1 粒金幣",biasA:.5,
+  applyA:function(){eachPlayer(function(p){pay(p,2);});note("搶修完成，每人俾 2 粒金幣。");},
+  applyB:function(){G.incomePenalty=true;note("停電影響生意，今年建築收入每人少 1 粒金幣。");}},
+ {name:"城市嘉年華",text:"即時：全體開心值 +2 格；有公園開心值再 +1 格。",
   apply:function(){eachPlayer(function(p){addHappy(p,2);if(hasType(p,"park"))addHappy(p,1);});
-    note("城市嘉年華，全體開心 +2，有公園再 +1。");}}
+    note("城市嘉年華，全體開心值 +2 格，有公園開心值再 +1 格。");}}
 ];
 
 /* ================= 開局 ================= */
@@ -2344,9 +2358,9 @@ function startGame(n){
      decks:null,warnings:{pollution:false,species:false,imbalance:false,unhappy:false},
      familyMinus:false,incomePenalty:false,hideIdentity:false,capture:null,over:null,nextLand:null};
   G.decks=buildDecks();
-  G.log.unshift("開局：每人 12 粒金幣、欠債 6 粒、開心 14；大自然標記放喺 10。每人隨機抽咗一張秘密身份卡，唔會重複。");
+  G.log.unshift("開局：每人 12 粒金幣、欠 6 粒金幣、開心值 14 格；大自然標記 10 格。每人隨機抽咗一張秘密身份卡，唔會重複。");
   G.logEntries.unshift({text:G.log[0],year:1,phase:"reveal",detail:[
-    "每人金幣 12 粒、欠債 6 粒、開心 14，大自然而家 10",
+    "每人手上有 12 粒金幣、欠 6 粒金幣、開心值 14 格，大自然標記而家 10 格",
     "秘密身份隨機抽，唔會重複；未公開嘅身份唔會寫入年誌"]});
   render();window.scrollTo(0,0);
 }
@@ -2431,11 +2445,11 @@ function resolveBid(humanBid){
     w.buildings.push({name:card.name,type:card.type,up:0});
     if(t.nat)addNature(t.nat);
     if(t.happy)addHappy(w,t.happy);
-    lines.push(w.name+" 以 "+bids[winner]+" 粒買到「"+card.name+"」，即時"+t.immediate+"。");
-    note(w.name+" 買到「"+card.name+"」（"+bids[winner]+" 粒）。",[
-      "土地卡：「"+card.name+"」（"+t.name+"，底價 "+base+" 粒"+(card.discounted?"，流標重開，原底價 "+t.base+" −1":"")+"，每年收入 "+t.inc+" 粒，即時"+t.immediate+"，"+t.sdg+"）",
-      "全枱出價："+G.players.map(function(pl,i){return pl.name+" 出價 "+bids[i]+" 粒";}).join("；"),
-      w.name+" 俾 "+bids[winner]+" 粒，金幣而家 "+w.coins+" 粒，開心而家 "+w.happy+"，大自然而家 "+G.nature]);
+    lines.push(w.name+" 以 "+bids[winner]+" 粒金幣買到「"+card.name+"」，即時"+t.immediate+"。");
+    note(w.name+" 買到「"+card.name+"」（"+bids[winner]+" 粒金幣）。",[
+      "土地卡：「"+card.name+"」（"+t.name+"，底價 "+base+" 粒金幣"+(card.discounted?"，流標重開，原底價 "+t.base+" 粒金幣減 1 粒金幣":"")+"，每年收入 "+t.inc+" 粒金幣，即時"+t.immediate+"，"+t.sdg+"）",
+      "全枱出價："+G.players.map(function(pl,i){return pl.name+" 出價 "+bids[i]+" 粒金幣";}).join("；"),
+      w.name+" 俾 "+bids[winner]+" 粒金幣，手上有 "+w.coins+" 粒金幣，開心值而家 "+w.happy+" 格" + "，大自然標記而家 "+G.nature+" 格"]);
   }else{
     if(G.year<8&&G.nextLand){
       card.discounted=true;
@@ -2443,14 +2457,14 @@ function resolveBid(humanBid){
       G.nextLand.splice(at,0,card);
       var displaced=G.nextLand.pop();
       if(displaced&&displaced!==card&&!displaced.discounted)G.decks.land.push(displaced);
-      lines.push("冇人出到底價 "+base+" 粒，「"+card.name+"」流標，冇人受罰。下一年優先重開，底價 "+landBase(card)+" 粒（原底價 "+t.base+" −1）。");
+      lines.push("冇人出到底價 "+base+" 粒金幣，「"+card.name+"」流標，冇人受罰。下一年優先重開，底價 "+landBase(card)+" 粒金幣（原底價 "+t.base+" 粒金幣減 1 粒金幣）。");
     }else{
-      lines.push("冇人出到底價 "+base+" 粒，「"+card.name+"」流標，冇人受罰。");
+      lines.push("冇人出到底價 "+base+" 粒金幣，「"+card.name+"」流標，冇人受罰。");
     }
     note("「"+card.name+"」流標。",[
-      "土地卡：「"+card.name+"」（"+t.name+"，底價 "+base+" 粒，每年收入 "+t.inc+" 粒，即時"+t.immediate+"，"+t.sdg+"）",
-      "全枱出價："+G.players.map(function(pl,i){return pl.name+" 出價 "+bids[i]+" 粒";}).join("；"),
-      "冇人出到底價，冇人俾錢，大自然而家 "+G.nature+(G.year<8?"；流標卡下一年優先重開，底價 −1":"")]);
+      "土地卡：「"+card.name+"」（"+t.name+"，底價 "+base+" 粒金幣，每年收入 "+t.inc+" 粒金幣，即時"+t.immediate+"，"+t.sdg+"）",
+      "全枱出價："+G.players.map(function(pl,i){return pl.name+" 出價 "+bids[i]+" 粒金幣";}).join("；"),
+      "冇人出到底價，冇人俾錢，大自然標記而家 "+G.nature+(G.year<8?"；流標卡下一年優先重開，底價減 1 粒金幣":"")]);
   }
   if(couldBid)UI.hintsDone.bid=true;
   G.sub.result={bids:bids,winner:winner,lines:lines};
@@ -2479,21 +2493,21 @@ function doInsurance(el){
   if(p.coins<cost||G.sub.actionsLeft<=0)return;
   p.coins-=cost;p.insurance++;useAction();
   tradeMsg("買咗保險，而家有 "+p.insurance+" 個保險標記，可以擋城市暗礁。","good");
-  note("你買咗 1 個保險。",["俾 3 粒，保險標記而家 "+p.insurance+" 個，金幣而家 "+p.coins+" 粒"]);render();
+  note("你買咗 1 個保險。",["俾 3 粒金幣，保險標記而家 "+p.insurance+" 個，手上有 "+p.coins+" 粒金幣"]);render();
 }
 function doBorrow(el){
   if(el){tradeFx(el,"金",'[data-stat="coins"]',function(){doBorrow();});return;}
   var p=me();if(p.borrowed||G.sub.actionsLeft<=0)return;
   p.coins+=5;p.debt+=6;p.borrowed=true;useAction();
-  tradeMsg("借咗錢：金幣 +5，欠債 +6（而家欠 "+p.debt+" 粒）。","good");
-  note("你借咗錢，欠債變 "+p.debt+" 粒。",["金幣 +5，欠債 +6，金幣而家 "+p.coins+" 粒，欠債而家 "+p.debt+" 粒"]);render();
+  tradeMsg("借咗錢：+5 粒金幣，欠多 6 粒金幣（而家欠 "+p.debt+" 粒金幣）。","good");
+  note("你借咗錢，而家欠 "+p.debt+" 粒金幣。",["+5 粒金幣，欠多 6 粒金幣，手上有 "+p.coins+" 粒金幣，而家欠 "+p.debt+" 粒金幣"]);render();
 }
 function doRepay(amt,el){
   if(el){tradeFx(el,"還",'[data-stat="debt"]',function(){doRepay(amt);});return;}
   var p=me(),a=Math.min(amt,p.coins,p.debt);
   if(a<=0)return;p.coins-=a;p.debt-=a;
-  tradeMsg("還咗 "+a+" 粒債，仲欠 "+p.debt+" 粒。","good");
-  note("你還咗 "+a+" 粒債。",["還債 "+a+" 粒，金幣而家 "+p.coins+" 粒，欠債而家 "+p.debt+" 粒"]);render();
+  tradeMsg("還咗 "+a+" 粒金幣嘅債，仲欠 "+p.debt+" 粒金幣。","good");
+  note("你還咗 "+a+" 粒金幣嘅債。",["還債 "+a+" 粒金幣，手上有 "+p.coins+" 粒金幣，而家欠 "+p.debt+" 粒金幣"]);render();
 }
 function upgradeCost(p){return 4-(p.discount?2:0);}
 function doUpgrade(i,el){
@@ -2501,26 +2515,26 @@ function doUpgrade(i,el){
   var p=me(),b=p.buildings[i],cost=upgradeCost(p);
   if(!b||b.up>=2||p.coins<cost||G.sub.actionsLeft<=0)return;
   p.coins-=cost;b.up++;if(p.discount)p.discount=false;useAction();
-  tradeMsg("「"+b.name+"」升級咗，之後每年收入 +1（而家收入 "+(TYPES[b.type].inc+b.up)+" 粒）。","good");
-  note("你升級咗「"+b.name+"」。",["升級費用 "+cost+" 粒，「"+b.name+"」收入變 "+(TYPES[b.type].inc+b.up)+" 粒，金幣而家 "+p.coins+" 粒"]);render();
+  tradeMsg("「"+b.name+"」升級咗，之後每年收入加 1 粒金幣（而家收入 "+(TYPES[b.type].inc+b.up)+" 粒金幣）。","good");
+  note("你升級咗「"+b.name+"」。",["升級費用 "+cost+" 粒金幣，「"+b.name+"」收入變 "+(TYPES[b.type].inc+b.up)+" 粒金幣，手上有 "+p.coins+" 粒金幣"]);render();
 }
 function doSell(i,el){
   if(el){tradeFx(el,"金",'[data-stat="coins"]',function(){doSell(i);});return;}
   var p=me(),b=p.buildings[i];if(!b||G.sub.actionsLeft<=0)return;
   var gain=Math.floor(TYPES[b.type].base/2);
   p.buildings.splice(i,1);p.coins+=gain;useAction();
-  tradeMsg("賣咗「"+b.name+"」俾銀行，拎返 "+gain+" 粒。","good");
-  note("你賣咗「"+b.name+"」，拎 "+gain+" 粒。",["賣俾銀行拎返 "+gain+" 粒，金幣而家 "+p.coins+" 粒，建築而家 "+p.buildings.length+" 座"]);render();
+  tradeMsg("賣咗「"+b.name+"」俾銀行，拎返 "+gain+" 粒金幣。","good");
+  note("你賣咗「"+b.name+"」，拎 "+gain+" 粒金幣。",["賣俾銀行拎返 "+gain+" 粒金幣，手上有 "+p.coins+" 粒金幣，建築而家 "+p.buildings.length+" 座"]);render();
 }
 function guessIdentity(guesser,target,guessId){
   var correct=target.identity===guessId;
-  var reward=nearWin(target)?5:3; /* 估中接近勝利者，獎勵 5 粒 */
+  var reward=nearWin(target)?5:3; /* 估中接近勝利者，獎勵 5 粒金幣 */
   if(correct){guesser.coins+=reward;target.revealed=true;
-    note(guesser.name+" 估中 "+target.name+" 係「"+identityOf(target).name+"」，銀行俾 "+reward+" 粒，身份公開。",
-      ["估中獎勵：銀行俾 "+reward+" 粒"+(reward===5?"（對方接近勝利）":"")+"，身份公開"]);
+    note(guesser.name+" 估中 "+target.name+" 係「"+identityOf(target).name+"」，銀行俾 "+reward+" 粒金幣，身份公開。",
+      ["估中獎勵：銀行俾 "+reward+" 粒金幣"+(reward===5?"（對方接近勝利）":"")+"，身份公開"]);
   }else{pay(guesser,2);target.coins+=2;
-    note(guesser.name+" 估錯 "+target.name+" 嘅身份，俾 2 粒俾對方。",
-      ["估錯賠償：俾 2 粒俾對方，身份未公開"]); }
+    note(guesser.name+" 估錯 "+target.name+" 嘅身份，俾 2 粒金幣俾對方。",
+      ["估錯賠償：俾 2 粒金幣俾對方，身份未公開"]); }
   return {correct:correct,reward:reward};
 }
 function doGuess(guessId,el){
@@ -2529,8 +2543,8 @@ function doGuess(guessId,el){
   if(!t||p.guessed||G.sub.actionsLeft<=0)return;
   p.guessed=true;
   var res=guessIdentity(p,t,guessId);useAction();
-  tradeMsg(res.correct?("估中！"+t.name+" 係「"+identityOf(t).name+"」，銀行俾你 "+res.reward+" 粒。")
-                  :("估錯咗，你俾 2 粒俾 "+t.name+"。"),res.correct?"good":"bad");
+  tradeMsg(res.correct?("估中！"+t.name+" 係「"+identityOf(t).name+"」，銀行俾你 "+res.reward+" 粒金幣。")
+                  :("估錯咗，你俾 2 粒金幣俾 "+t.name+"。"),res.correct?"good":"bad");
   render();
 }
 function doTradeBuy(oppIdx,bIdx,el){
@@ -2538,14 +2552,14 @@ function doTradeBuy(oppIdx,bIdx,el){
   var p=me(),o=G.players[oppIdx],b=o.buildings[bIdx];
   if(!b||G.sub.actionsLeft<=0)return;
   var price=TYPES[b.type].base+1;
-  if(p.coins<price){tradeMsg("你唔夠錢，買「"+b.name+"」要 "+price+" 粒。","bad");render();return;}
+  if(p.coins<price){tradeMsg("你唔夠錢，買「"+b.name+"」要 "+price+" 粒金幣。","bad");render();return;}
   var want=identityOf(o).want.indexOf(b.type)>=0;
   var accept=o.coins<4?Math.random()<.8:(want?Math.random()<.15:Math.random()<.6);
   if(!accept){tradeMsg(o.name+" 唔肯賣「"+b.name+"」俾你，今次傾唔成，唔扣行動。","bad");render();return;}
   o.buildings.splice(bIdx,1);p.buildings.push(b);p.coins-=price;o.coins+=price;useAction();
-  tradeMsg("成交！你用 "+price+" 粒向 "+o.name+" 買咗「"+b.name+"」。","good");
-  note("你用 "+price+" 粒向 "+o.name+" 買咗「"+b.name+"」。",
-    ["成交價 "+price+" 粒，你金幣而家 "+p.coins+" 粒，"+o.name+" 金幣而家 "+o.coins+" 粒"]);render();
+  tradeMsg("成交！你用 "+price+" 粒金幣向 "+o.name+" 買咗「"+b.name+"」。","good");
+  note("你用 "+price+" 粒金幣向 "+o.name+" 買咗「"+b.name+"」。",
+    ["成交價 "+price+" 粒金幣，你手上有 "+p.coins+" 粒金幣，"+o.name+" 手上有 "+o.coins+" 粒金幣"]);render();
 }
 function botsTrade(){
   G.players.forEach(function(p,i){
@@ -2553,13 +2567,13 @@ function botsTrade(){
     var acts=2+(p.catchUpThisYear?1:0);
     for(var a=0;a<acts;a++){
       if(p.coins<=2&&!p.borrowed){p.coins+=5;p.debt+=6;p.borrowed=true;
-        note(p.name+" 借咗錢（金幣 +5，欠債 +6）。",["金幣 +5，欠債 +6，欠債而家 "+p.debt+" 粒"]);continue;}
+        note(p.name+" 借咗錢（+5 粒金幣，欠多 6 粒金幣）。",["+5 粒金幣，欠多 6 粒金幣，而家欠 "+p.debt+" 粒金幣"]);continue;}
       if(p.insurance===0&&p.coins>=9&&Math.random()<.5){p.coins-=3;p.insurance++;
-        note(p.name+" 買咗保險。",["俾 3 粒，保險標記而家 "+p.insurance+" 個"]);continue;}
+        note(p.name+" 買咗保險。",["俾 3 粒金幣，保險標記而家 "+p.insurance+" 個"]);continue;}
       var up=p.buildings.filter(function(b){return b.up<2;})
         .sort(function(x,y){return TYPES[y.type].inc-TYPES[x.type].inc;})[0];
       if(up&&p.coins>=8){p.coins-=4;up.up++;note(p.name+" 升級咗「"+up.name+"」。",
-        ["升級費用 4 粒，「"+up.name+"」收入變 "+(TYPES[up.type].inc+up.up)+" 粒"]);continue;}
+        ["升級費用 4 粒金幣，「"+up.name+"」收入變 "+(TYPES[up.type].inc+up.up)+" 粒金幣"]);continue;}
       if(!p.guessed&&Math.random()<.2){
         var targets=G.players.filter(function(q){return q!==p&&!q.revealed;});
         if(targets.length){
@@ -2570,7 +2584,7 @@ function botsTrade(){
         }
       }
       if(p.debt>0&&p.coins>6){var r=Math.min(p.debt,p.coins-4);p.coins-=r;p.debt-=r;
-        note(p.name+" 還咗 "+r+" 粒債。",["還債 "+r+" 粒，欠債而家 "+p.debt+" 粒"]);continue;}
+        note(p.name+" 還咗 "+r+" 粒金幣嘅債。",["還債 "+r+" 粒金幣，而家欠 "+p.debt+" 粒金幣"]);continue;}
       break;
     }
   });
@@ -2584,14 +2598,14 @@ function applyCardFx(p,card,useInsurance){
   }
   var fx=card.fx,parts=[];
   if(fx.coins){if(fx.coins>0)p.coins+=fx.coins;else pay(p,-fx.coins);
-    parts.push("金幣 "+(fx.coins>0?"+":"−")+Math.abs(fx.coins));}
-  if(fx.happy){addHappy(p,fx.happy);parts.push("開心 "+(fx.happy>0?"+":"−")+Math.abs(fx.happy));}
-  if(fx.nature){addNature(fx.nature);parts.push("大自然 "+(fx.nature>0?"+":"−")+Math.abs(fx.nature));}
-  if(fx.study){p.study+=fx.study;parts.push("進修標記 +"+fx.study);}
-  if(fx.rescueCredit){p.rescueTotal+=fx.rescueCredit;parts.push((card.name==="社區幫手"?"救城＋社區幫手累計 +":"救城累計出資 +")+fx.rescueCredit);}
-  if(fx.discount){p.discount=true;parts.push("下一年升級平 2 粒");}
-  if(fx.maint){var m=Math.min(3,p.buildings.length);pay(p,m);parts.push("維修費俾 "+m+" 粒");}
-  if(fx.noise){var d=hasType(p,"park")?-1:-2;addHappy(p,d);parts.push("開心 −"+Math.abs(d));}
+    parts.push((fx.coins>0?"+":"−")+Math.abs(fx.coins)+" 粒金幣");}
+  if(fx.happy){addHappy(p,fx.happy);parts.push("開心值 "+(fx.happy>0?"+":"−")+Math.abs(fx.happy)+" 格");}
+  if(fx.nature){addNature(fx.nature);parts.push("大自然標記 "+(fx.nature>0?"+":"−")+Math.abs(fx.nature)+" 格");}
+  if(fx.study){p.study+=fx.study;parts.push("進修標記 +"+fx.study+" 個");}
+  if(fx.rescueCredit){p.rescueTotal+=fx.rescueCredit;parts.push((card.name==="社區幫手"?"救城＋社區幫手累計 +":"救城累計出資 +")+fx.rescueCredit+" 粒金幣");}
+  if(fx.discount){p.discount=true;parts.push("下一年升級平 2 粒金幣");}
+  if(fx.maint){var m=Math.min(3,p.buildings.length);pay(p,m);parts.push("維修費俾 "+m+" 粒金幣");}
+  if(fx.noise){var d=hasType(p,"park")?-1:-2;addHappy(p,d);parts.push("開心值 −"+Math.abs(d)+" 格");}
   return parts.join("，")||"冇事發生";
 }
 function botChooseFamily(p,hand){
@@ -2634,8 +2648,8 @@ function botsFamily(lines){
     if(p.restThisYear){
       G.sub.reveals.push({name:p.name,card:null});
       p.happy=clamp(Math.max(p.happy+4,11),0,24);
-      lines.push(p.name+" 休息回復，開心去到 "+p.happy+"。");
-      note(p.name+" 休息回復，開心 "+p.happy+"。",["休息回復，開心而家 "+p.happy]);return;
+      lines.push(p.name+" 休息回復，開心值去到 "+p.happy+" 格。");
+      note(p.name+" 休息回復，開心值 "+p.happy+" 格。",["休息回復，開心值而家 "+p.happy+" 格"]);return;
     }
     var card=botChooseFamily(p,drawHand(p));
     G.sub.reveals.push({name:p.name,card:card});
@@ -2643,7 +2657,7 @@ function botsFamily(lines){
     lines.push(p.name+" 揀咗「"+card.name+"」："+fx+"。");
     note(p.name+" 屋企選擇「"+card.name+"」："+fx+"。",[
       (card.kind==="fate"?"命運卡效果":"屋企卡效果")+"：「"+card.name+"」"+fx,
-      p.name+" 金幣而家 "+p.coins+" 粒，開心而家 "+p.happy+"，大自然而家 "+G.nature]);
+      p.name+" 手上有 "+p.coins+" 粒金幣，開心值而家 "+p.happy+" 格" + "，大自然標記而家 "+G.nature+" 格"]);
   });
 }
 function chooseFamily(idx,useInsurance){
@@ -2658,7 +2672,7 @@ function chooseFamily(idx,useInsurance){
   lines.push("你揀咗「"+card.name+"」："+fx+"。");
   note("你屋企選擇「"+card.name+"」："+fx+"。",[
     (card.kind==="fate"?"命運卡效果":"屋企卡效果")+"：「"+card.name+"」"+fx,
-    "你金幣而家 "+me().coins+" 粒，開心而家 "+me().happy+"，大自然而家 "+G.nature]);
+    "你手上有 "+me().coins+" 粒金幣，開心值而家 "+me().happy+" 格" + "，大自然標記而家 "+G.nature+" 格"]);
   botsFamily(lines);
   G.sub.result=lines;G.sub.pending=-1;
   render();window.scrollTo(0,0);
@@ -2667,8 +2681,8 @@ function restFamily(){
   UI.selCard=-1;
   G.sub.played=null;
   var p=me();p.happy=clamp(Math.max(p.happy+4,11),0,24);
-  var lines=["你休息回復，開心去到 "+p.happy+"。"];
-  note("你休息回復，開心 "+p.happy+"。",["休息回復，開心而家 "+p.happy]);
+  var lines=["你休息回復，開心值去到 "+p.happy+" 格。"];
+  note("你休息回復，開心值 "+p.happy+" 格。",["休息回復，開心值而家 "+p.happy+" 格"]);
   botsFamily(lines);
   G.sub.result=lines;render();window.scrollTo(0,0);
 }
@@ -2682,10 +2696,10 @@ function redLineStatus(){
     .map(function(k){return TYPES[k].name;}).join("／");
   var happySum=G.players.reduce(function(s,p){return s+p.happy;},0);
   return [
-    {id:"pollution",name:"污染太勁",sdg:"SDG 13 氣候行動",detail:"工廠 "+c.factory+"／"+pollutionNeed+" 間",triggered:c.factory>=pollutionNeed},
-    {id:"species",name:"物種消失",sdg:"SDG 15 陸地生態",detail:"大自然 "+G.nature+"（5 或以下觸發）",triggered:G.nature<=5},
+    {id:"pollution",name:"污染太勁",sdg:"SDG 13 氣候行動",detail:"工廠 "+c.factory+" 座／"+pollutionNeed+" 座",triggered:c.factory>=pollutionNeed},
+    {id:"species",name:"物種消失",sdg:"SDG 15 陸地生態",detail:"大自然標記 "+G.nature+" 格（5 格或以下觸發）",triggered:G.nature<=5},
     {id:"imbalance",name:"城市失衡",sdg:"SDG 11 可持續城市",detail:"最多係"+maxName+" "+maxType+"／5 座",triggered:maxType>=5},
-    {id:"unhappy",name:"大家唔開心",sdg:"SDG 11 可持續城市",detail:"全枱開心總和 "+happySum+"（≤ "+(n*9)+" 觸發）",triggered:happySum<=n*9}
+    {id:"unhappy",name:"大家開心值太低",sdg:"SDG 11 可持續城市",detail:"全枱開心值總和 "+happySum+" 格（≤ "+(n*9)+" 格觸發）",triggered:happySum<=n*9}
   ];
 }
 function doSettle(){
@@ -2698,8 +2712,8 @@ function doSettle(){
     p.debt-=repay;p.coins+=(income-repay);
     lines.push({name:p.name,human:p.human,income:income,repay:repay,coins:p.coins,debt:p.debt,
       coinsBefore:coinsBefore,debtBefore:debtBefore,happyBefore:happyBefore,happyAfter:p.happy});
-    note(p.name+" 收建築收入 "+income+" 粒，先還債 "+repay+" 粒，手上有 "+p.coins+" 粒，仲欠 "+p.debt+" 粒。",
-      ["建築收入 "+income+" 粒，先還債 "+repay+" 粒，金幣而家 "+p.coins+" 粒，欠債而家 "+p.debt+" 粒"]);
+    note(p.name+" 收建築收入 "+income+" 粒金幣，先還債 "+repay+" 粒金幣，手上有 "+p.coins+" 粒金幣，仲欠 "+p.debt+" 粒金幣。",
+      ["建築收入 "+income+" 粒金幣，先還債 "+repay+" 粒金幣，手上有 "+p.coins+" 粒金幣，而家欠 "+p.debt+" 粒金幣"]);
   });
   var c=cityCounts(),green=c.park+c.farm,drift=0;
   if(c.factory>green)drift=-1;else if(green>=c.factory+2)drift=1;
@@ -2711,7 +2725,7 @@ function doSettle(){
   var restNames=[];
   G.players.forEach(function(p){if(p.happy<=9){p.restNext=true;restNames.push(p.name);}});
   /* 追趕：第 5 年結算最後一名拎公開標記，第 6 年交換多 1 個行動。
-     最後一名先睇計分總分，再睇目標進度、欠債、開心，唔使估身份。 */
+     最後一名先睇計分總分，再睇目標進度、欠債、開心值，唔使估身份。 */
   var catchUpName="";
   if(G.year===5){
     var ranked=G.players.map(function(p,i){return {p:p,i:i,s:scoreOf(p)};})
@@ -2726,10 +2740,10 @@ function doSettle(){
   G.phase="settle";
   G.sub={lines:lines,drift:drift,air:air,restNames:restNames,triggered:triggered,catchUpName:catchUpName,
     natureBefore:natureBefore,natureAfter:G.nature};
-  note("結算：大自然 "+(drift>0?"+1":drift<0?"−1":"冇郁")+"（而家 "+G.nature+"）"+
-    (air?("，空氣影響全體開心 "+(air>0?"+1":"−1")):"")+
+  note("結算：大自然標記 "+(drift>0?"+1 格":drift<0?"−1 格":"冇郁")+"（而家 "+G.nature+" 格）"+
+    (air?("，空氣影響全體開心值 "+(air>0?"+1 格":"−1 格")):"")+
     (triggered.length?("；紅線觸發："+triggered.map(function(r){return r.name;}).join("、")):"；四條紅線都安全。"),
-    ["大自然而家 "+G.nature+"，全枱開心總和 "+G.players.reduce(function(sum,pl){return sum+pl.happy;},0)]
+    ["大自然標記而家 "+G.nature+" 格" + "，全枱開心值總和 "+G.players.reduce(function(sum,pl){return sum+pl.happy;},0)+" 格"]
       .concat(triggered.length?["觸發嘅紅線："+triggered.map(function(r){return r.name+"（"+r.detail+"）";}).join("；")]:[]));
   if(triggered.length)playSfx("warn");
   render();window.scrollTo(0,0);
@@ -2757,19 +2771,19 @@ function resolveRescue(humanAmt){
   UI.hintsDone.rescue=true;
   var rescueDetail=[
     "觸發嘅紅線："+G.sub.triggered.map(function(r){return r.name+"（"+r.detail+"）";}).join("；"),
-    "全枱救城出資："+G.players.map(function(pl,i){return pl.name+" 出咗 "+gives[i]+" 粒";}).join("；"),
-    "救援盤一共 "+total+" 粒，需要 "+needed+" 粒"].concat(
+    "全枱救城夾金幣："+G.players.map(function(pl,i){return pl.name+" 夾咗 "+gives[i]+" 粒金幣";}).join("；"),
+    "救援盤一共夾咗 "+total+" 粒金幣，需要夾 "+needed+" 粒金幣"].concat(
     G.players.filter(function(pl,i){return gives[i]===0;}).map(function(pl){
-      return "搭便車記錄："+pl.name+" 出 0，累計 "+pl.freeRides+" 次，終局計分每次 −2 分";}));
-  lines.push("救援盤一共 "+total+" 粒，需要 "+needed+" 粒。");
+      return "搭便車記錄："+pl.name+" 夾 0 粒金幣，累計 "+pl.freeRides+" 次，終局計分每次 −2 分";}));
+  lines.push("救援盤一共夾咗 "+total+" 粒金幣，需要夾 "+needed+" 粒金幣。");
   var freeNames=G.players.filter(function(pl,i){return gives[i]===0;})
     .map(function(pl){return pl.name;});
-  if(freeNames.length)lines.push("出 0 已經公開記錄："+freeNames.join("、")+
+  if(freeNames.length)lines.push("夾 0 粒金幣已經公開記錄："+freeNames.join("、")+
     " 搭便車，終局計分每次 −2 分。");
   if(success){
     G.sub.triggered.forEach(function(r){G.warnings[r.id]=false;});
-    lines.push("湊夠錢，紅線今年解除。邊個冇出錢，全枱都睇到。");
-    note("救城成功，出咗 "+total+"／"+needed+" 粒，紅線解除。",rescueDetail);
+    lines.push("湊夠錢，紅線今年解除。邊個冇夾金幣，全枱都睇到。");
+    note("救城成功，出咗 "+total+"／"+needed+" 粒金幣，紅線解除。",rescueDetail);
     playSfx("rescue");
   }else{
     var dead=G.sub.triggered.filter(function(r){return G.warnings[r.id];});
@@ -2781,7 +2795,7 @@ function resolveRescue(humanAmt){
     }else{
       G.sub.triggered.forEach(function(r){G.warnings[r.id]=true;});
       lines.push("湊唔夠錢，觸發嘅紅線放警告牌。下一年同一條紅線再觸發又救唔到，就全枱輸。");
-      note("救城失敗（"+total+"／"+needed+" 粒），紅線放警告牌。",rescueDetail);
+      note("救城失敗（"+total+"／"+needed+" 粒金幣），紅線放警告牌。",rescueDetail);
       playSfx("warn");
     }
   }
@@ -3009,40 +3023,40 @@ function versionCheckHTML(){
   '<div class="frozen-note">封版試行，唔再加新系統。實物、規則書、影片逐項對呢張清單；唔同就改嗰邊，唔好各用一套數字。</div>'+
   group("基本",[
     "<b>2–6 人，玩 8 年</b>，建議 <b>10 歲或以上</b>家庭玩",
-    "開局每人 <b>12 粒金幣、欠債 6 粒、開心 14</b>；大自然標記放喺 <b>10</b>",
+    "開局每人 <b>12 粒金幣、欠 6 粒金幣、開心值 14 格</b>；大自然標記 <b>10 格</b>",
     "秘密身份隨機抽，唔會重複；目標設計喺<b>第 6–8 年</b>完成",
     "賣點：秘密身份單贏＋四條紅線全輸＋一齊救城＋香港家庭生活；盒面主句「每人都有秘密目標，城市出事邊個肯俾錢救？」"
   ])+
   group("身份目標（按人數分級，試行數字）",[
-    "<b>企業家</b>：清債後金幣 2 人 40／3 人 36／4 人 34／5 人 32／6 人 32；商場／工廠 2–3 人 2 個、4–6 人 3 個",
-    "<b>生態守護者</b>：大自然 2 人 16、其他 15；公園／農田 2 人 4 個、其他 3 個",
+    "<b>企業家</b>：清債後手上有金幣：2 人 40 粒金幣／3 人 36 粒金幣／4 人 34 粒金幣／5 人 32 粒金幣／6 人 32 粒金幣；商場／工廠 2–3 人 2 座、4–6 人 3 座",
+    "<b>生態守護者</b>：大自然標記 2 人 16 格、其他 15 格；公園／農田 2 人 4 座、其他 3 座",
     "<b>城市規劃師</b>：建築 2–3 人 7 座、4–6 人 6 座；建築種類最少 4 類",
-    "<b>社區領袖</b>：救城＋社區幫手累計 2–4 人 6、5–6 人 8；住宅／學校 2 個；「社區幫手」卡累計 +2",
-    "<b>科學家</b>：大自然 13 或以上；公園／農田／學校 2 人 5 個、其他 4 個",
-    "<b>藝術家</b>：自己開心 2–5 人 21 或以上、6 人 20 或以上；公園／學校 2 個"
+    "<b>社區領袖</b>：救城＋社區幫手累計夾金幣 2–4 人 6 粒金幣、5–6 人 8 粒金幣；住宅／學校 2 座；「社區幫手」卡累計加 2 粒金幣",
+    "<b>科學家</b>：大自然標記 13 格或以上；公園／農田／學校 2 人 5 座、其他 4 座",
+    "<b>藝術家</b>：自己開心值 2–5 人 21 格或以上、6 人 20 格或以上；公園／學校 2 座"
   ])+
   group("土地同出價",[
-    "<b>工廠</b>底價 6、收入 4／年、大自然 −2（SDG 13）；<b>商場</b>底價 6、收入 3／年、大自然 −1（SDG 13）",
-    "<b>公園</b>底價 4、收入 1／年、大自然 +2（SDG 15）；<b>農田</b>底價 4、收入 2／年、大自然 +1（SDG 15）",
-    "<b>住宅</b>底價 5、收入 2／年、開心 +1（SDG 11）；<b>學校</b>底價 5、收入 1／年、開心 +1（SDG 11）",
+    "<b>工廠</b>底價 6 粒金幣、收入每年 4 粒金幣、大自然標記 −2 格（SDG 13）；<b>商場</b>底價 6 粒金幣、收入每年 3 粒金幣、大自然標記 −1 格（SDG 13）",
+    "<b>公園</b>底價 4 粒金幣、收入每年 1 粒金幣、大自然標記 +2 格（SDG 15）；<b>農田</b>底價 4 粒金幣、收入每年 2 粒金幣、大自然標記 +1 格（SDG 15）",
+    "<b>住宅</b>底價 5 粒金幣、收入每年 2 粒金幣、開心值 +1 格（SDG 11）；<b>學校</b>底價 5 粒金幣、收入每年 1 粒金幣、開心值 +1 格（SDG 11）",
     "2 人開 3 張、3–4 人開 2 張、5–6 人開 3 張土地卡；秘密出價，價高者得，每人每年最多買 1 張",
-    "出價階段預告下一年土地類型；流標卡下一年優先重開，底價 −1（最低 1 粒），卡面標示「流標重開」",
-    "賣樓跟原底價一半（向下取整）；同人交易跟原底價 +1"
+    "出價階段預告下一年土地類型；流標卡下一年優先重開，底價減 1 粒金幣（最低 1 粒金幣），卡面標示「流標重開」",
+    "賣樓跟原底價一半（向下取整）；同人交易跟原底價加 1 粒金幣"
   ])+
   group("交換、屋企、休息、追趕",[
     "同人交換每人 2 個行動；第 5 年結算最後一名拎公開追趕標記，第 6 年多 1 個交換行動（休息年唔用得）",
-    "估身份：估中銀行俾 3 粒，估中接近勝利者俾 5 粒兼公開身份；估錯俾 2 粒俾對方；每年最多估 1 次",
-    "升級 4 粒、收入 +1、每座最多 2 次；保險 3 粒擋 1 次；借錢拎 5 粒、欠債 +6、每年最多 1 次；還債唔扣行動",
-    "屋企選擇拎 3 張屋企卡加 1 張命運卡，暗揀 1 張；「社區幫手」開心 +2、救城＋社區幫手累計 +2，唔使俾錢",
-    "休息線（試行）：結算開心 <b>9 或以下</b>，下一年強制休息，開心 +4（最少去到 11）"
+    "估身份：估中銀行俾 3 粒金幣，估中接近勝利者俾 5 粒金幣兼公開身份；估錯俾 2 粒金幣俾對方；每年最多估 1 次",
+    "升級 4 粒金幣、收入加 1 粒金幣、每座最多 2 次；保險 3 粒金幣擋 1 次；借錢拎 5 粒金幣、欠多 6 粒金幣、每年最多 1 次；還債唔扣行動",
+    "屋企選擇拎 3 張屋企卡加 1 張命運卡，暗揀 1 張；「社區幫手」開心值 +2 格、救城＋社區幫手累計加 2 粒金幣，唔使俾錢",
+    "休息線（試行）：結算開心值 <b>9 格或以下</b>，下一年強制休息，開心值 +4 格（最少去到 11 格）"
   ])+
   group("結算、紅線、救城、計分",[
-    "結算推標記：收收入逐粒拎金幣，收入先還債拎走紅色債幣，推大自然同開心標記，查休息、紅線、贏家",
-    "大自然：工廠多過公園加農田 −1；公園加農田多過工廠最少 2 張 +1；大自然 15 或以上全體開心 +1，8 或以下全體開心 −1",
-    "紅線：污染太勁工廠 2–3 人 3 間／4–5 人 4 間／6 人 5 間（SDG 13）；物種消失大自然 5 或以下（SDG 15）；城市失衡同類建築 5 座或以上（SDG 11）；大家唔開心開心總和 ≤ 人數 × 9（SDG 11）",
-    "救城每條紅線：2 人 8 粒、3 人 10 粒、4 人 12 粒、5 人 14 粒、6 人 16 粒；出 0 記錄搭便車，終局每次扣 2 分",
+    "結算推標記：收收入逐粒拎金幣，收入先還債拎走紅色債幣，推大自然標記同開心值標記，查休息、紅線、贏家",
+    "大自然標記：工廠多過公園加農田，大自然標記 −1 格；公園加農田多過工廠最少 2 座，大自然標記 +1 格；大自然標記 15 格或以上全體開心值 +1 格，大自然標記 8 格或以下，全體開心值 −1 格",
+    "紅線：污染太勁工廠 2–3 人 3 座／4–5 人 4 座／6 人 5 座（SDG 13）；物種消失大自然標記 5 格或以下（SDG 15）；城市失衡同類建築 5 座或以上（SDG 11）；大家開心值太低開心值總和 ≤ 人數 × 9 格（SDG 11）",
+    "救城每條紅線要夾嘅金幣：2 人夾 8 粒金幣、3 人夾 10 粒金幣、4 人夾 12 粒金幣、5 人夾 14 粒金幣、6 人夾 16 粒金幣；夾 0 粒金幣記錄搭便車，終局每次扣 2 分",
     "贏：目標一＋目標二＋清債＋紅線解除，得一個贏家；警告過嘅紅線再觸發又救唔到，全枱輸",
-    "玩足 8 年計分：目標進度每項目標 10 分（未完成 0–9）、開心除以 2、錢每 2 粒 1 分、公園／農田每座 2 分、救城累計每 2 粒 1 分，搭便車每次扣 2 分"
+    "玩足 8 年計分：目標進度每項目標 10 分（未完成 0–9）、開心值格數除以 2、錢每 2 粒金幣 1 分、公園／農田每座 2 分、救城累計每 2 粒金幣 1 分，搭便車每次扣 2 分"
   ])+
   group("教學同賣法",[
     "第一年邊玩邊教：主席照流程卡逐句讀，每步先提示，第二年收起大提示",
@@ -3053,24 +3067,24 @@ function versionCheckHTML(){
 function rulesHTML(){
   return '<details class="rules"><summary>點玩？規則一覽（封版試行）</summary><div class="rbody">'+
   '<div class="frozen-note">封版試行，唔再加新系統。實物、規則書、影片照「封版核對清單」對數字。</div>'+
-  '<p>2–6 人，玩 8 年，一年一個回合，建議 10 歲或以上家庭玩。每人隨機抽一張秘密身份，有兩個目標，目標設計喺第 6–8 年完成。開局每人 12 粒金幣、欠債 6 粒、開心 14；大自然標記放喺 10。呢隻遊戲係秘密身份單贏＋四條紅線全輸＋一齊救城＋香港家庭生活。</p>'+
+  '<p>2–6 人，玩 8 年，一年一個回合，建議 10 歲或以上家庭玩。每人隨機抽一張秘密身份，有兩個目標，目標設計喺第 6–8 年完成。開局每人 12 粒金幣、欠 6 粒金幣、開心值 14 格；大自然標記 10 格。呢隻遊戲係秘密身份單贏＋四條紅線全輸＋一齊救城＋香港家庭生活。</p>'+
   '<h4>點先算贏？</h4><p>結算查贏嗰陣，先睇紅線：目標一、目標二、清債、紅線解除，四樣齊先贏，得一個贏家。紅線救唔返會放警告牌；下一年同一條已警告紅線再觸發又救唔到，城市停擺，全枱輸，冇贏家。</p>'+
   '<h4>每年五步</h4><ul>'+
   '<li><b>今年大事</b>：揭一張大事卡，即時生效照卡面；投票就全枱同時揀，平票主席決定。主席每年順時針傳，冇特權。</li>'+
-  '<li><b>出價買地</b>：2 人開 3 張、3–4 人開 2 張、5–6 人開 3 張土地卡，逐張秘密出價，價高者得，每人每年最多買 1 張。出價唔可以多過手上金幣，唔可以借錢出價；出 0 即係唔買，買唔到唔使俾錢，冇人出到底價就流標。出價嗰陣會預告下一年土地類型，流標卡下一年優先重開，底價減 1（最低 1 粒），卡面會標示「流標重開」，俾你預先計劃。同價先俾建築較少嘅人，再睇欠債較多，再睇順時針最接近主席下一位。</li>'+
-  '<li><b>同人交換</b>：每人最多做 2 個行動：交易、估身份（估中銀行俾 3 粒，估中接近勝利者俾 5 粒，兼公開對方身份；估錯俾 2 粒俾對方，每年最多估 1 次）、升級建築（4 粒，收入 +1，每座最多 2 次）、賣樓（銀行俾底價一半，向下取整）、買保險（3 粒，擋 1 次城市暗礁）、借錢（拎 5 粒，欠債 +6，每年最多 1 次）。還債任何時間都得，1 粒還 1 粒。第 5 年結算最後一名會拎公開追趕標記，第 6 年同人交換多 1 個行動；休息年就唔用得呢個額外行動。</li>'+
-  '<li><b>屋企選擇</b>：每人拎 3 張屋企卡加 1 張命運卡，暗揀 1 張一齊揭開，即時生效。唔夠錢俾，唔夠嗰部分變欠債。「社區幫手」開心 +2，救城＋社區幫手累計 +2，唔使俾錢，社區領袖唔使等紅線先有進度。你人生你話事，冇 model answers。</li>'+
-  '<li><b>數一數一齊救城市</b>：收建築收入，收入先還債；工廠多過公園加農田，大自然 −1，公園加農田多過工廠最少 2 張，大自然 +1；大自然 15 或以上全體開心 +1，8 或以下全體開心 −1；開心 9 或以下（休息線試行），下一年強制休息（開心 +4，最少去到 11，唔主動交換同估身份，但照樣投票、出價、救城）；最後查四條紅線，再查邊個贏。</li></ul>'+
+  '<li><b>出價買地</b>：2 人開 3 張、3–4 人開 2 張、5–6 人開 3 張土地卡，逐張秘密出價，價高者得，每人每年最多買 1 張。出價唔可以多過手上金幣，唔可以借錢出價；出價 0 粒金幣即係唔買，買唔到唔使俾錢，冇人出到底價就流標。出價嗰陣會預告下一年土地類型，流標卡下一年優先重開，底價減 1 粒金幣（最低 1 粒金幣），卡面會標示「流標重開」，俾你預先計劃。同價先俾建築較少嘅人，再睇欠債較多，再睇順時針最接近主席下一位。</li>'+
+  '<li><b>同人交換</b>：每人最多做 2 個行動：交易、估身份（估中銀行俾 3 粒金幣，估中接近勝利者俾 5 粒金幣，兼公開對方身份；估錯俾 2 粒金幣俾對方，每年最多估 1 次）、升級建築（4 粒金幣，收入加 1 粒金幣，每座最多 2 次）、賣樓（銀行俾返底價一半嘅金幣，向下取整）、買保險（3 粒金幣，擋 1 次城市暗礁）、借錢（拎 5 粒金幣，欠多 6 粒金幣，每年最多 1 次）。還債任何時間都得，1 粒金幣還 1 粒金幣。第 5 年結算最後一名會拎公開追趕標記，第 6 年同人交換多 1 個行動；休息年就唔用得呢個額外行動。</li>'+
+  '<li><b>屋企選擇</b>：每人拎 3 張屋企卡加 1 張命運卡，暗揀 1 張一齊揭開，即時生效。唔夠錢俾，唔夠嗰部分變欠債。「社區幫手」開心值 +2 格，救城＋社區幫手累計加 2 粒金幣，唔使俾錢，社區領袖唔使等紅線先有進度。你人生你話事，冇 model answers。</li>'+
+  '<li><b>數一數一齊救城市</b>：收建築收入，收入先還債；工廠多過公園加農田，大自然標記 −1 格，公園加農田多過工廠最少 2 座，大自然標記 +1 格；大自然標記 15 格或以上全體開心值 +1 格，大自然標記 8 格或以下，全體開心值 −1 格；開心值 9 格或以下（休息線試行），下一年強制休息（開心值 +4 格，最少去到 11 格，唔主動交換同估身份，但照樣投票、出價、救城）；最後查四條紅線，再查邊個贏。</li></ul>'+
   '<h4>四條紅線同救城</h4><ul>'+
-  '<li>污染太勁（SDG 13 氣候行動）：工廠達到門檻（2–3 人 3 間／4–5 人 4 間／6 人 5 間）。</li>'+
-  '<li>物種消失（SDG 15 陸地生態）：大自然跌到 5 或以下。</li>'+
+  '<li>污染太勁（SDG 13 氣候行動）：工廠達到門檻（2–3 人 3 座／4–5 人 4 座／6 人 5 座）。</li>'+
+  '<li>物種消失（SDG 15 陸地生態）：大自然標記跌到 5 格或以下。</li>'+
   '<li>城市失衡（SDG 11 可持續城市）：任何一類建築有 5 座或以上。</li>'+
-  '<li>大家唔開心（SDG 11 可持續城市）：全枱開心總和 ≤ 人數 × 9。</li></ul>'+
-  '<p>觸發就一齊出錢救城，每條紅線計一次：2 人 8 粒、3 人 10 粒、4 人 12 粒、5 人 14 粒、6 人 16 粒，多條同時觸發逐條加埋。秘密揀出幾多，同時公開放入救援盤；邊個冇出錢想搭便車，全枱睇到。</p>'+
-  '<h4>玩足 8 年點計分？</h4><p>目標進度（每個目標完成 10 分，未完成按接近程度 0–9 分）、開心（開心值除以 2，向下取整）、錢（金幣減欠債，每 2 粒 1 分，負數當 0）、大自然貢獻（公園／農田每座 2 分）、救城貢獻（累計出資每 2 粒 1 分），救城出 0 搭便車每次扣 2 分，加埋最高分贏。同分先睇目標進度，再睇開心，再睇救城貢獻。</p>'+
-  '<h4>身份目標分級同反制（試行）</h4><p>身份目標按人數分級（試行數字）：2 人生態守護者大自然 16、公園／農田 4、科學家公園／農田／學校 5；城市規劃師建築 2–3 人 7 座、4–6 人 6 座；社區領袖救城＋社區幫手累計 2–4 人 6、5–6 人 8；企業家清債後金幣 6 人 32（其他人數不變）；藝術家開心 6 人 20、2–5 人 21。目標設計喺第 6–8 年完成，封版試行期間唔再改門檻。任何玩家只差一個目標完成，座位會公開發光同顯示「接近勝利」，身份仍然唔公開。估中接近勝利者，銀行獎勵 5 粒；估中其他人 3 粒，估錯照賠 2 粒。救城出 0 會公開記錄搭便車，終局計分每次扣 2 分。紅線接近嗰陣，可以用同人交換、買保險、估身份即時反應。</p>'+
+  '<li>大家開心值太低（SDG 11 可持續城市）：全枱開心值總和 ≤ 人數 × 9 格。</li></ul>'+
+  '<p>觸發就一齊夾金幣救城，每條紅線計一次：2 人夾 8 粒金幣、3 人夾 10 粒金幣、4 人夾 12 粒金幣、5 人夾 14 粒金幣、6 人夾 16 粒金幣，多條同時觸發逐條加埋。秘密揀夾幾多粒金幣，同時公開放入救援盤；邊個冇夾金幣想搭便車，全枱睇到。</p>'+
+  '<h4>玩足 8 年點計分？</h4><p>目標進度（每個目標完成 10 分，未完成按接近程度 0–9 分）、開心值（格數除以 2，向下取整）、錢（金幣減欠債，每 2 粒金幣 1 分，負數當 0）、大自然貢獻（公園／農田每座 2 分）、救城貢獻（累計出資每 2 粒金幣 1 分），救城夾 0 粒金幣（搭便車）每次扣 2 分，加埋最高分贏。同分先睇目標進度，再睇開心值，再睇救城貢獻。</p>'+
+  '<h4>身份目標分級同反制（試行）</h4><p>身份目標按人數分級（試行數字）：2 人生態守護者大自然標記 16 格、公園／農田 4 座、科學家公園／農田／學校 5 座；城市規劃師建築 2–3 人 7 座、4–6 人 6 座；社區領袖救城＋社區幫手累計夾金幣 2–4 人 6 粒金幣、5–6 人 8 粒金幣；企業家清債後手上有 32 粒金幣（6 人，其他人數不變）；藝術家開心值 6 人 20 格、2–5 人 21 格。目標設計喺第 6–8 年完成，封版試行期間唔再改門檻。任何玩家只差一個目標完成，座位會公開發光同顯示「接近勝利」，身份仍然唔公開。估中接近勝利者，銀行獎勵 5 粒金幣；估中其他人 3 粒金幣，估錯照賠 2 粒金幣。救城夾 0 粒金幣會公開記錄搭便車，終局計分每次扣 2 分。紅線接近嗰陣，可以用同人交換、買保險、估身份即時反應。</p>'+
   '<h4>第一年邊玩邊教</h4><p>第一年唔講晒規則先開始：主席照流程卡逐句讀，每一步先提示拖卡、拖金幣、交換、救城；第二年收起大提示。主席流程：今年大事、出價買地、同人交換、屋企選擇、數一數一齊救城市。</p>'+
-  '<h4>結算推標記</h4><p>主席讀流程卡：收建築收入逐粒拎金幣，收入先還債拎走紅色債幣，再推大自然標記同開心標記，休息檢查，最後查四條紅線同贏家。數字印喺身份卡、土地卡、城市板同流程卡，唔使背。</p>'+
+  '<h4>結算推標記</h4><p>主席讀流程卡：收建築收入逐粒拎金幣，收入先還債拎走紅色債幣，再推大自然標記同開心值標記，休息檢查，最後查四條紅線同贏家。數字印喺身份卡、土地卡、城市板同流程卡，唔使背。</p>'+
   '<h4>擺枱同收納</h4><p>城市板放中央，牌堆放左邊，救援盤同銀行放右邊，家庭板放每位玩家前面，手牌放自己前面。卡牌、金幣、紅色債幣、標記分格收納，目標 5 分鐘擺好、5 分鐘收好。</p>'+
   '<p>工廠商場賺錢多但污染大自然，係 SDG 13 氣候行動；公園農田保住大自然，係 SDG 15 陸地生態；住宅學校令城市唔會得商場工廠，係 SDG 11 可持續城市。封版試行，唔再加新系統；實物、規則書、影片照封版核對清單對數字。</p>'+
   '</div></details>';
@@ -3084,8 +3098,8 @@ function setupHTML(){
     ["今年大事","揭開今年嘅大事卡，投票或者即時生效，全枱一齊面對。"],
     ["出價買地","秘密出價買土地起建築：工廠商場賺錢多但污染，公園農田保大自然，住宅學校令城市平衡。"],
     ["同人交換","升級、賣樓、買保險、借錢，或者估下人哋係咩身份。"],
-    ["屋企選擇","拎 3 張屋企卡加 1 張命運卡，暗揀 1 張。加班賺多啲，陪屋企人開心啲，你人生你話事。"],
-    ["數一數一齊救城市","收收入先還債，推大自然同開心，查四條紅線，觸發就一齊出錢救城。"]
+    ["屋企選擇","拎 3 張屋企卡加 1 張命運卡，暗揀 1 張。加班賺多啲，陪屋企人開心值升多啲，你人生你話事。"],
+    ["數一數一齊救城市","收收入先還債，推大自然標記同開心值標記，查四條紅線，觸發就一齊夾金幣救城。"]
   ].map(function(s,i){
     return '<div class="step5"><div class="no">'+(i+1)+'</div><div><b>'+s[0]+'</b><p>'+s[1]+'</p></div></div>';
   }).join("");
@@ -3103,28 +3117,28 @@ function setupHTML(){
     '<span><b>SDG 15 陸地生態</b>：公園農田保住大自然</span>'+
     '<span><b>SDG 13 氣候行動</b>：工廠商場賺錢，但污染有後果</span></div>'+
     '<h2>幾多人玩？</h2><div class="count-row">'+counts+'</div>'+
-    '<p class="sub" style="margin-top:10px">開局每人 12 粒金幣、欠債 6 粒、開心 14，大自然標記放喺 10。身份隨機抽，唔會重複，自己收埋唔好俾人睇。</p>'+
+    '<p class="sub" style="margin-top:10px">開局每人 12 粒金幣、欠 6 粒金幣、開心值 14 格，大自然標記 10 格。身份隨機抽，唔會重複，自己收埋唔好俾人睇。</p>'+
     '<h2>每年做咩？</h2><div class="steps5">'+steps+'</div>'+
     '<div class="winlose"><div class="wl win"><h3>點先算贏</h3><p>目標一、目標二、清債、紅線解除，四樣齊先贏，而且得一個贏家。估中人哋身份有獎，估錯要賠。</p></div>'+
-    '<div class="wl lose"><h3>點會全枱輸</h3><p>紅線入咗危險區要一齊出錢救城。第一次救唔返放警告牌；下一年同一條紅線再觸發又救唔到，城市停擺，全部人一齊輸。</p></div></div>'+
+    '<div class="wl lose"><h3>點會全枱輸</h3><p>紅線入咗危險區要一齊夾金幣救城。第一次救唔返放警告牌；下一年同一條紅線再觸發又救唔到，城市停擺，全部人一齊輸。</p></div></div>'+
     '<details class="setup-guide"><summary>擺枱同收納圖 · 5 分鐘擺好、5 分鐘收好</summary>'+
     '<div class="sg-body"><div class="table-map" role="img" aria-label="擺枱圖：上方對手家庭板，左邊牌堆，中央城市板，右邊救援盤同銀行，下方自己家庭板同手牌">'+
-    '<div class="map-cell map-opp">對手家庭板<small>金幣、欠債、開心、建築放前面；接近勝利座位會發光</small></div>'+
+    '<div class="map-cell map-opp">對手家庭板<small>金幣、欠債、開心值、建築放前面；接近勝利座位會發光</small></div>'+
     '<div class="map-cell map-decks">牌堆<small>大事卡 · 土地卡 · 屋企卡 · 命運卡</small></div>'+
-    '<div class="map-cell map-city">城市板<small>大自然軌 0–20 · 四條紅線門檻 · 救城金額印喺板面</small></div>'+
+    '<div class="map-cell map-city">城市板<small>大自然標記軌 0–20 格 · 四條紅線門檻 · 救城要夾幾多粒金幣印喺板面</small></div>'+
     '<div class="map-cell map-pot">救援盤＋銀行<small>金幣 · 紅色債幣 · 警告牌</small></div>'+
     '<div class="map-cell map-hand">你嘅家庭板＋手牌<small>秘密身份收埋；目標、欠債、建築一眼睇到</small></div></div>'+
     '<div class="storage-grid">'+
     '<div class="storage-cell"><b>卡牌格</b>：大事、土地、屋企、命運四疊分開，唔使逐張揀</div>'+
     '<div class="storage-cell"><b>金幣格</b>：金幣同紅色債幣分開，結算逐粒拎、逐粒還</div>'+
-    '<div class="storage-cell"><b>標記格</b>：大自然、開心、警告、保險、進修標記一格放晒</div>'+
+    '<div class="storage-cell"><b>標記格</b>：大自然標記、開心值標記、警告、保險、進修標記一格放晒</div>'+
     '<div class="storage-cell"><b>板同盤</b>：城市板、家庭板平放底層，救援盤同主席牌放面</div></div>'+
     '<div class="sg-time"><span>擺枱約 5 分鐘</span><span>收納約 5 分鐘</span></div>'+
     '<p class="sub" style="margin-top:9px">盒蓋印擺枱圖，照圖放就得；數字印喺卡同板面，唔使背規則先開局。</p>'+
     '</div></details>'+
     '<button class="big-start" onclick="startGame(selN)">開局，抽我嘅秘密身份</button>'+
     '<details class="setup-guide"><summary>封版核對清單 · 實物／規則書／影片對數字</summary><div class="sg-body">'+versionCheckHTML()+'</div></details>'+
-    '<p class="fine">封版試行，唔再加新系統 · 身份目標按人數分級（試行數字）· 救城出 0 會記錄搭便車，終局每次扣 2 分</p>'+
+    '<p class="fine">封版試行，唔再加新系統 · 身份目標按人數分級（試行數字）· 救城夾 0 粒金幣會記錄搭便車，終局每次扣 2 分</p>'+
     rulesHTML()+'</div>';
 }
 function setN(n){selN=n;render();}
@@ -3142,8 +3156,8 @@ function topbarHTML(){
   }).join("");
   return '<div class="topbar"><div class="row"><div class="year-badge">第 <span>'+G.year+'</span> 年 / 8 年</div>'+
     '<div class="top-meta">主席：<b>'+esc(G.players[G.chair].name)+'</b></div>'+
-    '<div class="top-meta meta-nature">大自然：<b>'+G.nature+'</b></div>'+
-    '<div class="top-meta meta-you">'+esc(p.name)+'：金幣 <b>'+p.coins+'</b> · 欠債 <b>'+p.debt+'</b> · 開心 <b>'+p.happy+'</b></div></div>'+
+    '<div class="top-meta meta-nature">大自然標記：<b>'+G.nature+'</b> 格</div>'+
+    '<div class="top-meta meta-you">'+esc(p.name)+'：<b>'+p.coins+'</b> 粒金幣 · 欠 <b>'+p.debt+'</b> 粒金幣 · 開心值 <b>'+p.happy+'</b> 格</div></div>'+
     (idx>=0?'<div class="phase-steps">'+steps+'</div>':"")+'</div>';
 }
 /* 圍枱座位：自己下方中央；對手按人數分上方、左方、右方。
@@ -3159,14 +3173,14 @@ function seatHTML(idx,slot){
   var p=G.players[idx],st=actionInfo().seats[idx];
   var pos=slot.indexOf("top")===0?"top":(slot.indexOf("left")===0?"left":"right");
   var stats=[[p.coins,"金幣",p.coins<=2,"coins"],[p.debt,"欠債",p.debt>0,"debt"],
-    [p.happy,"開心",p.happy<=9,"happy"],[p.buildings.length,"建築",false,"home"]]
+    [p.happy,"開心值",p.happy<=9,"happy"],[p.buildings.length,"建築",false,"home"]]
     .map(function(s){
       var ic=s[3]==="home"?'<span class="sic">'+icon("home")+'</span>':statIcon(s[3]);
       return '<span class="ss'+(s[2]?" warn":"")+'" title="'+s[1]+'" data-seat-stat="'+idx+"-"+s[3]+'">'+ic+
-        '<span class="ss-label">'+s[1]+'</span><b>'+s[0]+'</b></span>';
+        '<span class="ss-label">'+s[1]+'</span><b>'+s[0]+'</b><span class="ss-unit">'+({coins:"粒金幣",debt:"粒金幣",happy:"格",home:"座"}[s[3]]||"")+'</span></span>';
     }).join("");
-  var aria=esc(p.name)+"，金幣 "+p.coins+"，欠債 "+p.debt+"，開心 "+p.happy+
-    "，建築 "+p.buildings.length+"，"+statusText(st)+
+  var aria=esc(p.name)+"，"+p.coins+" 粒金幣，欠 "+p.debt+" 粒金幣，開心值 "+p.happy+" 格"+
+    "，建築 "+p.buildings.length+" 座，"+statusText(st)+
     (G.chair===idx?"，主席":"")+"，撳嚟睇家庭板";
   return '<button type="button" class="seat seat-'+(pos==="top"?"top":"side seat-"+pos)+
     ' is-'+st+(nearWin(p)?" near-win":"")+'" data-oppstrip="'+idx+'" data-seat-pos="'+slot+
@@ -3223,7 +3237,7 @@ function revealMiniHTML(who,card,idx){
   var attr=idx===undefined?"":' data-reveal-player="'+idx+'"';
   if(!card)return '<div class="reveal-mini"'+attr+'><div class="rm-who">'+esc(who)+'</div>'+
     '<div class="playcard"><div class="pchead" style="background:#3a6b5a"><span class="pcname">休息回復</span></div>'+
-    '<div class="pcbody"><div class="big">開心 +4</div></div></div></div>';
+    '<div class="pcbody"><div class="big">開心值 +4 格</div></div></div></div>';
   return '<div class="reveal-mini"'+attr+'><div class="rm-who">'+esc(who)+'</div>'+famCardHTML(card)+'</div>';
 }
 function cityHTML(){
@@ -3233,47 +3247,47 @@ function cityHTML(){
     cells+='<i class="'+cls+(i===G.nature?" cur":"")+'" data-v="'+i+'"></i>';
   }
   var zones=[
-    ["工廠區","#7d8a96",c.factory,"工廠 "+c.factory+" 間 · 底價 6 · 收入 4／年 · 大自然 −2 · SDG 13 氣候行動","factory"],
-    ["商業區","#d9a023",c.mall,"商場 "+c.mall+" 間 · 底價 6 · 收入 3／年 · 大自然 −1 · SDG 13 氣候行動","mall"],
-    ["綠化區","#4c9a35",c.park+c.farm,"公園 "+c.park+"（底價 4 · 收入 1 · 大自然 +2）· 農田 "+c.farm+"（底價 4 · 收入 2 · 大自然 +1）· SDG 15 陸地生態","park"],
-    ["生活區","#4682b4",c.home+c.school,"住宅 "+c.home+"（底價 5 · 收入 2 · 開心 +1）· 學校 "+c.school+"（底價 5 · 收入 1 · 開心 +1）· SDG 11 可持續城市","home"]
+    ["工廠區","#7d8a96",c.factory,"工廠 "+c.factory+" 座 · 底價 6 粒金幣 · 收入每年 4 粒金幣 · 大自然標記 −2 格 · SDG 13 氣候行動","factory"],
+    ["商業區","#d9a023",c.mall,"商場 "+c.mall+" 座 · 底價 6 粒金幣 · 收入每年 3 粒金幣 · 大自然標記 −1 格 · SDG 13 氣候行動","mall"],
+    ["綠化區","#4c9a35",c.park+c.farm,"公園 "+c.park+" 座（底價 4 粒金幣 · 收入每年 1 粒金幣 · 大自然標記 +2 格）· 農田 "+c.farm+" 座（底價 4 粒金幣 · 收入每年 2 粒金幣 · 大自然標記 +1 格）· SDG 15 陸地生態","park"],
+    ["生活區","#4682b4",c.home+c.school,"住宅 "+c.home+" 座（底價 5 粒金幣 · 收入每年 2 粒金幣 · 開心值 +1 格）· 學校 "+c.school+" 座（底價 5 粒金幣 · 收入每年 1 粒金幣 · 開心值 +1 格）· SDG 11 可持續城市","home"]
   ].map(function(z){
     return '<div class="zone" style="--zc:'+z[1]+'"><div class="zn"><span class="zic">'+icon(z[4])+'</span>'+z[0]+'</div><div class="zc2">'+z[2]+' 座</div><div class="zd">'+z[3]+'</div></div>';
   }).join("");
   var rls=redLineStatus().map(function(r){
     var warn=G.warnings[r.id],info=redLineInfo(r);
     return '<div class="rl'+(r.triggered?" hot":info.near?" near":"")+'" data-rl-card="'+r.id+'"><div><b>'+r.name+'</b>'+(warn?' <span class="chip red">警告牌</span>':"")+
-      '<span class="det">'+r.sdg+' · '+r.detail+' · '+info.gapText+' · 救城呢條 '+RESCUE_PER[G.n]+' 粒</span></div>'+
+      '<span class="det">'+r.sdg+' · '+r.detail+' · '+info.gapText+' · 救城呢條紅線要夾 '+RESCUE_PER[G.n]+' 粒金幣</span></div>'+
       '<div class="st '+(r.triggered?"bad":info.near?"near":"ok")+'">'+
-      (r.triggered?"⚠ 觸發咗":info.near?("接近，差 "+info.gap+" 爆"):"安全")+'</div></div>';
+      (r.triggered?"⚠ 觸發咗":info.near?("接近，差 "+info.gap+" "+info.unit+"爆"):"安全")+'</div></div>';
   }).join("");
-  return '<section class="card" id="cityCard"><h2>城市板</h2><p class="sub">大自然同四條紅線，全枱一齊承擔。救城金額每條紅線 '+RESCUE_PER[G.n]+' 粒（'+G.n+' 人局）。</p>'+
+  return '<section class="card" id="cityCard"><h2>城市板</h2><p class="sub">大自然標記同四條紅線，全枱一齊承擔。救城每條紅線要夾嘅金幣 '+RESCUE_PER[G.n]+' 粒金幣（'+G.n+' 人局）。</p>'+
     '<div class="ntrack" id="natureTrack">'+cells+'</div>'+
-    '<div class="nlabels"><span>0–5 物種消失紅線</span><span>8 或以下全體開心 −1</span><span>大自然而家 '+G.nature+'</span><span>15+ 空氣好，全體開心 +1</span></div>'+
-    compStrip(["污染門檻 <b>工廠 "+(G.n<=3?3:G.n<=5?4:5)+" 間</b>","物種消失 <b>大自然 ≤5</b>",
-      "城市失衡 <b>同類建築 ≥5 座</b>","大家唔開心 <b>開心總和 ≤"+(G.n*9)+"</b>",
-      "救城 <b>每條 "+RESCUE_PER[G.n]+" 粒</b>（"+G.n+" 人局）"])+
+    '<div class="nlabels"><span>0–5 格物種消失紅線</span><span>大自然標記 8 格或以下，全體開心值 −1 格</span><span>大自然標記而家 '+G.nature+' 格</span><span>大自然標記 15 格或以上，空氣好，全體開心值 +1 格</span></div>'+
+    compStrip(["污染門檻 <b>工廠 "+(G.n<=3?3:G.n<=5?4:5)+" 座</b>","物種消失 <b>大自然標記 ≤5 格</b>",
+      "城市失衡 <b>同類建築 ≥5 座</b>","大家開心值太低 <b>開心值總和 ≤"+(G.n*9)+" 格</b>",
+      "救城 <b>每條紅線要夾 "+RESCUE_PER[G.n]+" 粒金幣</b>（"+G.n+" 人局）"])+
     dioramaSVG(c)+'<div class="zones">'+zones+'</div><div class="redlines">'+rls+'</div></section>';
 }
 function meHTML(){
   var p=me(),id=identityOf(p),g=goalsOf(p);
-  var goalRow=function(label,text,val){
+  var goalRow=function(label,text,val,unit){
     var pct=clamp(Math.round(100*val[0]/val[1]),0,100);
-    return '<div class="goal"><div class="gtext"><span>'+label+'：'+text+'</span><span class="gv">'+val[0]+' / '+val[1]+(val[2]?" ✓":"")+'</span></div>'+
+    return '<div class="goal"><div class="gtext"><span>'+label+'：'+text+'</span><span class="gv">'+val[0]+' / '+val[1]+' '+unit+(val[2]?" ✓":"")+'</span></div>'+
       '<div class="bar"><i class="'+(val[2]?"done":"")+'" style="width:'+pct+'%"></i></div></div>';
   };
   var identity=G.hideIdentity
     ? '<div class="identity" style="--ic:#3a4a52"><div class="iname">秘密身份（已收埋）</div><p class="istory">撳下面個掣先睇返，唔好俾隔籬睇到。</p></div>'
     : '<div class="identity" style="--ic:'+id.color+'"><div class="iname">'+id.name+'</div><p class="istory">'+id.story+'</p>'+
-      goalRow("目標一",id.g1text(G.n),g[0])+goalRow("目標二",id.g2text(G.n),g[1])+
+      goalRow("目標一",id.g1text(G.n),g[0],goalUnit(p,0))+goalRow("目標二",id.g2text(G.n),g[1],goalUnit(p,1))+
       identityStripHTML(p)+
-      '<p class="istory" style="margin-top:10px">完成兩個目標、清債、紅線解除，先贏。'+(p.debt>0?"你仲欠 "+p.debt+" 粒債。":"你已經清債。")+
+      '<p class="istory" style="margin-top:10px">完成兩個目標、清債、紅線解除，先贏。'+(p.debt>0?"你仲欠 "+p.debt+" 粒金幣。":"你已經清債。")+
       ((p.freeRides||0)>0?" 搭便車記錄 "+p.freeRides+" 次，終局扣 "+(p.freeRides*2)+" 分。":"")+'</p></div>';
   var stats=[
-    [p.coins,"金幣",p.coins<=2,"coins"],[p.debt,"欠債",p.debt>0,"debt"],[p.happy,"開心",p.happy<=9,"happy"],
-    [p.insurance,"保險",false,"insurance"],[p.rescueTotal,"救城出資",false,"rescue"],[p.study,"進修標記",false,"study"]
+    [p.coins,"金幣",p.coins<=2,"coins"],[p.debt,"欠債",p.debt>0,"debt"],[p.happy,"開心值",p.happy<=9,"happy"],
+    [p.insurance,"保險",false,"insurance"],[p.rescueTotal,"救城夾金幣",false,"rescue"],[p.study,"進修標記",false,"study"]
   ].map(function(s){
-    return '<div class="stat'+(s[2]?" warn":"")+'">'+statIcon(s[3])+'<div class="sv" data-stat="'+s[3]+'">'+s[0]+'</div><div class="sl">'+s[1]+'</div></div>';
+    return '<div class="stat'+(s[2]?" warn":"")+'">'+statIcon(s[3])+'<div class="sv" data-stat="'+s[3]+'">'+s[0]+'<small class="du">'+({coins:"粒金幣",debt:"粒金幣",happy:"格",insurance:"個",rescue:"粒金幣",study:"個"}[s[3]]||"")+'</small></div><div class="sl">'+s[1]+'</div></div>';
   }).join("");
   var buildings=p.buildings.length
     ? '<div class="buildings" id="myBuildings">'+p.buildings.map(buildingChip).join("")+'</div>'
@@ -3298,15 +3312,15 @@ function oppsHTML(){
       (p.restThisYear?' <span class="chip red">休息年</span>':"")+catchUpBadge(p)+nearWinBadge(p)+'</div>'+
       '<div class="oid">'+(p.revealed?("身份公開："+identityOf(p).name):"秘密身份，未公開")+
       ((p.freeRides||0)>0?' · <span class="chip freeride">搭便車 '+p.freeRides+' 次 · 終局 −'+(p.freeRides*2)+' 分</span>':"")+'</div>'+
-      '<div class="ostats"><span>金幣 <b>'+p.coins+'</b></span><span>欠債 <b>'+p.debt+'</b></span><span>開心 <b>'+p.happy+'</b></span>'+
-      '<span>保險 <b>'+p.insurance+'</b></span><span>救城 <b>'+p.rescueTotal+'</b></span></div>'+
+      '<div class="ostats"><span><b>'+p.coins+'</b> 粒金幣</span><span>欠 <b>'+p.debt+'</b> 粒金幣</span><span>開心值 <b>'+p.happy+'</b> 格</span>'+
+      '<span>保險 <b>'+p.insurance+'</b> 個</span><span>救城夾金幣 <b>'+p.rescueTotal+'</b> 粒金幣</span></div>'+
       '<div class="ob">'+chips+'</div></div>';
   }).join("");
-  return '<section class="card"><h2>其他玩家</h2><p class="sub">睇佢哋起咩、換咩，估佢哋想完成咩目標。估中銀行俾 3 粒，估中接近勝利者俾 5 粒，估錯俾 2 粒俾對方。</p><div class="opps">'+cards+'</div></section>';
+  return '<section class="card"><h2>其他玩家</h2><p class="sub">睇佢哋起咩、換咩，估佢哋想完成咩目標。估中銀行俾 3 粒金幣，估中接近勝利者俾 5 粒金幣，估錯俾 2 粒金幣俾對方。</p><div class="opps">'+cards+'</div></section>';
 }
 function phaseName(ph){
   var map={reveal:"秘密身份",event:"今年大事",bid:"出價買地",trade:"同人交換",
-    family:"屋企選擇",settle:"數一數一齊救城市",rescue:"一齊出錢救城市",
+    family:"屋企選擇",settle:"數一數一齊救城市",rescue:"一齊夾金幣救城市",
     yearEnd:"今年完",over:"呢局完咗"};
   return map[ph]||ph||"";
 }
@@ -3365,7 +3379,7 @@ function actionInfo(){
   }
   if(G.phase==="settle")return info("全枱一齊：主席讀流程，全枱一齊數收入、還債同紅線","acting","acting");
   if(G.phase==="rescue"){
-    if(sub.result)return info("全枱已揭曉救城出資","revealed","revealed");
+    if(sub.result)return info("全枱已揭曉救城夾金幣","revealed","revealed");
     return info("而家到你：秘密揀出幾多救城，其他人同時出資","acting","waiting");
   }
   if(G.phase==="yearEnd")return info("下一步：睇今年結果，準備下一年","decided","decided");
@@ -3378,25 +3392,25 @@ function actionBarHTML(){
 }
 /* 紅線危險程度：唔只係數字，講明差幾多爆 */
 function redLineInfo(r){
-  var c=cityCounts(),n=G.n,gap=0,gapText="";
+  var c=cityCounts(),n=G.n,gap=0,gapText="",unit="格";
   if(r.id==="pollution"){
     var need=n<=3?3:n<=5?4:5;gap=need-c.factory;
-    gapText=r.triggered?"已經觸發":("工廠 "+c.factory+"／"+need+"，差 "+gap+" 間爆");
+    unit="座";gapText=r.triggered?"已經觸發":("工廠 "+c.factory+" 座／"+need+" 座，差 "+gap+" 座爆");
   }else if(r.id==="species"){
     gap=G.nature-5;
-    gapText=r.triggered?"已經觸發":("大自然 "+G.nature+"，再跌 "+gap+" 爆");
+    gapText=r.triggered?"已經觸發":("大自然標記 "+G.nature+" 格，再跌 "+gap+" 格爆");
   }else if(r.id==="imbalance"){
     var maxType=Math.max(c.factory,c.mall,c.park,c.farm,c.home,c.school);
     gap=5-maxType;
-    gapText=r.triggered?"已經觸發":("最多 "+maxType+"／5，差 "+gap+" 座爆");
+    unit="座";gapText=r.triggered?"已經觸發":("最多 "+maxType+" 座／5 座，差 "+gap+" 座爆");
   }else{
     var sum=G.players.reduce(function(s,p){return s+p.happy;},0);
     gap=sum-n*9;
-    gapText=r.triggered?"已經觸發":("開心總和 "+sum+"，再跌 "+gap+" 爆");
+    gapText=r.triggered?"已經觸發":("開心值總和 "+sum+" 格，再跌 "+gap+" 格爆");
   }
   var near=!r.triggered&&(r.id==="species"?gap<=3:r.id==="unhappy"?gap<=n:gap<=2);
-  return {near:near,hot:r.triggered,gap:gap,gapText:gapText,
-    short:r.triggered?"觸發咗":near?("差 "+gap+" 爆"):""};
+  return {near:near,hot:r.triggered,gap:gap,gapText:gapText,unit:unit,
+    short:r.triggered?"觸發咗":near?("差 "+gap+" "+unit+"爆"):""};
 }
 function redLineNear(r){return redLineInfo(r).near;}
 function cityBarHTML(){
@@ -3411,17 +3425,17 @@ function cityBarHTML(){
   }).join("");
   return '<button type="button" class="city-bar'+(anyHot?" has-hot":anyNear?" has-near":"")+
     '" id="cityBar" onclick="openSheet(\'city\')" aria-label="睇城市板同紅線">'+
-    '<span class="cb-nature">大自然 <b data-stat="nature">'+G.nature+'</b>'+
+    '<span class="cb-nature">大自然標記 <b data-stat="nature">'+G.nature+'</b> 格'+
     '<span class="cb-bar"><i style="left:'+(G.nature*5)+'%"></i></span></span>'+
     '<span class="rl-chips">'+chips+'</span></button>';
 }
 function dockHTML(){
   var p=me();
   var stats=[[p.coins,"金幣",p.coins<=2,"coins"],[p.debt,"欠債",p.debt>0,"debt"],
-    [p.happy,"開心",p.happy<=9,"happy"],[G.nature,"大自然",G.nature<=8,"nature"]]
+    [p.happy,"開心值",p.happy<=9,"happy"],[G.nature,"大自然標記",G.nature<=8,"nature"]]
     .map(function(s){
       return '<div class="dock-stat'+(s[2]?" warn":"")+'"><div class="dv" data-stat="'+s[3]+'">'+s[0]+
-        '</div><div class="dl">'+s[1]+'</div></div>';
+        '<small class="du">'+({coins:"粒金幣",debt:"粒金幣",happy:"格",nature:"格"}[s[3]]||"")+'</small></div><div class="dl">'+s[1]+'</div></div>';
     }).join("");
   var tabs=[["city","城市板"],["me","家庭板"],["opps","其他玩家"],["log","年誌"],["check","封版核對"]];
   var st=actionInfo().mine;
@@ -3433,15 +3447,15 @@ function dockHTML(){
       '<button type="button" class="gs-sound'+(SOUND.on?"":" off")+'" data-sound-toggle onclick="toggleSound()" aria-pressed="'+SOUND.on+'">'+(SOUND.on?"音效 開":"音效 關")+'</button></div>';
   }else{
     var id=identityOf(p),g=goalsOf(p);
-    var gsGoal=function(label,text,val){
+    var gsGoal=function(label,text,val,unit){
       var pct=clamp(Math.round(100*val[0]/val[1]),0,100);
       return '<span class="gs-goal" title="'+label+"："+text+'"><span class="gs-label">'+label+'</span>'+
         '<span class="gs-bar"><i class="'+(val[2]?"done":"")+'" style="width:'+pct+'%"></i></span>'+
-        '<span class="gs-val'+(val[2]?" done":"")+'">'+val[0]+"/"+val[1]+(val[2]?" ✓":"")+'</span></span>';
+        '<span class="gs-val'+(val[2]?" done":"")+'">'+val[0]+"/"+val[1]+" "+unit+(val[2]?" ✓":"")+'</span></span>';
     };
     goalStrip='<div class="goal-strip"><span class="gs-id">'+id.name+'</span>'+nearWinBadge(p)+
-      gsGoal("目標一",id.g1text(G.n),g[0])+gsGoal("目標二",id.g2text(G.n),g[1])+
-      '<span class="gs-debt'+(p.debt===0?" clear":"")+'">'+(p.debt===0?"已清債 ✓":"欠債 "+p.debt)+'</span>'+
+      gsGoal("目標一",id.g1text(G.n),g[0],goalUnit(p,0))+gsGoal("目標二",id.g2text(G.n),g[1],goalUnit(p,1))+
+      '<span class="gs-debt'+(p.debt===0?" clear":"")+'">'+(p.debt===0?"已清債 ✓":"欠 "+p.debt+" 粒金幣")+'</span>'+
       '<button type="button" class="gs-sound'+(SOUND.on?"":" off")+'" data-sound-toggle onclick="toggleSound()" aria-pressed="'+SOUND.on+'">'+(SOUND.on?"音效 開":"音效 關")+'</button></div>';
   }
   return '<div class="dock" id="myDock">'+goalStrip+'<div class="self-id">'+tokenHTML(p,G.chair===0)+
@@ -3460,11 +3474,11 @@ function oppDetailHTML(){
   if(!p||idx===0)return oppsHTML();
   var st=actionInfo().seats[idx];
   var stats=[[p.coins,"金幣",p.coins<=2,"coins"],[p.debt,"欠債",p.debt>0,"debt"],
-    [p.happy,"開心",p.happy<=9,"happy"],[p.insurance,"保險",false,"insurance"],
-    [p.rescueTotal,"救城出資",false,"rescue"],[p.study,"進修標記",false,"study"]]
+    [p.happy,"開心值",p.happy<=9,"happy"],[p.insurance,"保險",false,"insurance"],
+    [p.rescueTotal,"救城夾金幣",false,"rescue"],[p.study,"進修標記",false,"study"]]
     .map(function(s){
       return '<div class="stat'+(s[2]?" warn":"")+'">'+statIcon(s[3])+
-        '<div class="sv">'+s[0]+'</div><div class="sl">'+s[1]+'</div></div>';
+        '<div class="sv">'+s[0]+'<small class="du">'+({coins:"粒金幣",debt:"粒金幣",happy:"格",insurance:"個",rescue:"粒金幣",study:"個"}[s[3]]||"")+'</small></div><div class="sl">'+s[1]+'</div></div>';
     }).join("");
   var buildings=p.buildings.length
     ? '<div class="buildings">'+p.buildings.map(buildingChip).join("")+'</div>'
@@ -3514,9 +3528,9 @@ function simulateCard(card){
   if(fx.coins){if(fx.coins>0)coins+=fx.coins;else simPay(-fx.coins);}
   if(fx.happy)happy=clamp(happy+fx.happy,0,24);
   if(fx.nature)nature=clamp(nature+fx.nature,0,20);
-  if(fx.study)notes.push("進修標記 "+p.study+" → "+(p.study+fx.study));
-  if(fx.rescueCredit)notes.push((card.name==="社區幫手"?"救城＋社區幫手累計 ":"累計救城出資 ")+p.rescueTotal+" → "+(p.rescueTotal+fx.rescueCredit));
-  if(fx.discount)notes.push("下一年升級平 2 粒");
+  if(fx.study)notes.push("進修標記 "+p.study+" 個 → "+(p.study+fx.study)+" 個");
+  if(fx.rescueCredit)notes.push((card.name==="社區幫手"?"救城＋社區幫手累計夾金幣 ":"累計救城夾金幣 ")+p.rescueTotal+" 粒金幣 → "+(p.rescueTotal+fx.rescueCredit)+" 粒金幣");
+  if(fx.discount)notes.push("下一年升級平 2 粒金幣");
   if(fx.maint)simPay(Math.min(3,p.buildings.length));
   if(fx.noise)happy=clamp(happy+(hasType(p,"park")?-1:-2),0,24);
   return {coins:coins,debt:debt,happy:happy,nature:nature,notes:notes};
@@ -3532,7 +3546,7 @@ function redLineWarnings(natureAfter,happyAfter,extraType){
     {name:"污染太勁",trig:c.factory>=pollutionNeed,near:c.factory===pollutionNeed-1},
     {name:"物種消失",trig:natureAfter<=5,near:natureAfter>=6&&natureAfter<=8},
     {name:"城市失衡",trig:maxType>=5,near:maxType===4},
-    {name:"大家唔開心",trig:happySum<=n*9,near:happySum>n*9&&happySum<=n*9+n}
+    {name:"大家開心值太低",trig:happySum<=n*9,near:happySum>n*9&&happySum<=n*9+n}
   ];
   var cur={};redLineStatus().forEach(function(r){cur[r.name]=r.triggered;});
   var out=[];
@@ -3543,10 +3557,10 @@ function redLineWarnings(natureAfter,happyAfter,extraType){
   });
   return out;
 }
-function ghostChip(label,before,after,goodWhenUp){
+function ghostChip(label,before,after,goodWhenUp,unit){
   var d=after-before,cls=d===0?"":((d>0)===goodWhenUp?"up":"down");
-  return '<span class="g-chip '+cls+'">'+label+' '+before+' → '+after+
-    (d?"（"+(d>0?"+":"−")+Math.abs(d)+"）":"")+'</span>';
+  return '<span class="g-chip '+cls+'">'+label+' '+before+' '+unit+' → '+after+' '+unit+
+    (d?"（"+(d>0?"+":"−")+Math.abs(d)+" "+unit+"）":"")+'</span>';
 }
 function ghostHTML(title,sim,extraType,notes){
   var p=me();
@@ -3554,10 +3568,10 @@ function ghostHTML(title,sim,extraType,notes){
     return '<div class="'+(w.kind==="warn"?"g-warn":"g-near")+'">'+w.text+'</div>';
   }).join("");
   return '<div class="g-title">'+title+'</div><div class="g-chips">'+
-    ghostChip("金幣",p.coins,sim.coins,true)+
-    ghostChip("欠債",p.debt,sim.debt,false)+
-    ghostChip("開心",p.happy,sim.happy,true)+
-    ghostChip("大自然",G.nature,sim.nature,true)+'</div>'+
+    ghostChip("金幣",p.coins,sim.coins,true,"粒金幣")+
+    ghostChip("欠債",p.debt,sim.debt,false,"粒金幣")+
+    ghostChip("開心值",p.happy,sim.happy,true,"格")+
+    ghostChip("大自然標記",G.nature,sim.nature,true,"格")+'</div>'+
     (notes&&notes.length?'<div class="g-note">'+notes.join(" · ")+'</div>':"")+warns;
 }
 function cardGhostHTML(card){
@@ -3568,21 +3582,21 @@ function cardGhostHTML(card){
 }
 function bidPreviewHTML(){
   var sub=G.sub,card=sub.cards[sub.idx],t=TYPES[card.type],p=me(),amt=sub.bidAmt;
-  if(amt<=0)return '<div class="g-title">出牌前預覽</div><div class="g-note">唔出價，唔使俾錢，金幣 '+p.coins+' 唔變。</div>';
-  if(amt<landBase(card))return '<div class="g-title">出牌前預覽</div><div class="g-note">未到底價 '+landBase(card)+' 粒，買唔到，唔使俾錢，金幣 '+p.coins+' 唔變。</div>';
+  if(amt<=0)return '<div class="g-title">出牌前預覽</div><div class="g-note">唔出價，唔使俾錢，手上 '+p.coins+' 粒金幣唔變。</div>';
+  if(amt<landBase(card))return '<div class="g-title">出牌前預覽</div><div class="g-note">未到底價 '+landBase(card)+' 粒金幣，買唔到，唔使俾錢，手上 '+p.coins+' 粒金幣唔變。</div>';
   var sim={coins:p.coins-amt,debt:p.debt,
     happy:clamp(p.happy+t.happy,0,24),nature:clamp(G.nature+t.nat,0,20)};
-  return ghostHTML("出牌前預覽：出價 "+amt+" 粒",sim,card.type,
-    ["俾完剩 "+sim.coins+" 粒","若買到收入 +"+t.inc+"／年","買唔到唔使俾錢"]);
+  return ghostHTML("出牌前預覽：出價 "+amt+" 粒金幣",sim,card.type,
+    ["俾完剩 "+sim.coins+" 粒金幣","若買到收入加 "+t.inc+" 粒金幣／年","買唔到唔使俾錢"]);
 }
 function rescuePreviewHTML(){
   var sub=G.sub,p=me(),amt=sub.amt,left=sub.needed-amt;
   var sim={coins:p.coins-amt,debt:p.debt,happy:p.happy,nature:G.nature};
-  return ghostHTML("出牌前預覽：救城出 "+amt+" 粒",sim,null,
-    ["俾完剩 "+sim.coins+" 粒",
-     "救援盤至少 "+amt+"／"+sub.needed+" 粒",
-     left>0?("仲差 "+left+" 粒先夠，其他人秘密出資未揭"):"已經夠數，其他人出幾多都唔會退",
-     "累計救城出資 "+p.rescueTotal+" → "+(p.rescueTotal+amt)]);
+  return ghostHTML("出牌前預覽：救城夾 "+amt+" 粒金幣",sim,null,
+    ["俾完剩 "+sim.coins+" 粒金幣",
+     "救援盤至少 "+amt+"／"+sub.needed+" 粒金幣",
+     left>0?("仲差 "+left+" 粒金幣先夠，其他人秘密夾幾多粒金幣未揭"):"已經夠數，其他人夾幾多粒金幣都唔會退",
+     "累計救城夾金幣 "+p.rescueTotal+" 粒金幣 → "+(p.rescueTotal+amt)+" 粒金幣"]);
 }
 function updateGhost(idx){
   var el=$("ghostPreview");if(!el)return;
@@ -3599,12 +3613,12 @@ function landCardHTML(card,extraId){
   var t=TYPES[card.type],base=landBase(card);
   return '<div class="playcard"'+(extraId?' id="'+extraId+'"':"")+'><div class="pchead" style="background:'+t.color+'">'+
     '<span class="pcname">'+esc(card.name)+'</span><span class="pctype">'+t.name+' · '+t.zone+'</span></div>'+
-    '<div class="pcbody"><div class="big">底價 '+base+' 粒 · 每年收入 '+t.inc+' 粒'+
+    '<div class="pcbody"><div class="big">底價 '+base+' 粒金幣 · 每年收入 '+t.inc+' 粒金幣'+
     (card.discounted?' <span class="chip discount">流標重開，原底價 '+t.base+' −1</span>':"")+'</div>'+
     '<div>起咗即時：'+t.immediate+'。'+t.note+'。（'+t.sdg+'）</div>'+
-    compStrip(["底價 <b>"+base+" 粒</b>","收入 <b>"+t.inc+" 粒／年</b>",
-      "即時 <b>"+t.immediate+"</b>","賣樓拎 <b>"+Math.floor(t.base/2)+" 粒</b>",
-      "同人交易 <b>"+(t.base+1)+" 粒</b>",t.sdg])+'</div>'+
+    compStrip(["底價 <b>"+base+" 粒金幣</b>","收入 <b>"+t.inc+" 粒金幣／年</b>",
+      "即時 <b>"+t.immediate+"</b>","賣樓拎 <b>"+Math.floor(t.base/2)+" 粒金幣</b>",
+      "同人交易 <b>"+(t.base+1)+" 粒金幣</b>",t.sdg])+'</div>'+
     '<div class="pcfoot">'+t.sdg+' · 建築起咗之後，每年結算照樣有收入</div></div>';
 }
 function famCardHTML(card,onclick,extraClass){
@@ -3624,18 +3638,18 @@ function coinTrayHTML(kind,amt){
     '<div class="coin-side coin-pile" data-coin-src="'+kind+'" role="button" tabindex="0" aria-label="自己金幣堆，拖金幣入盤加">'+
     '<span class="coin-stack" aria-hidden="true"><i></i><i></i><i></i></span>'+
     '<span class="cs-text"><span class="cs-label">自己金幣堆</span><span class="cs-val" id="'+kind+'PileVal">'+
-    (me().coins-amt)+'<small> 粒剩</small></span></span></div>'+
+    (me().coins-amt)+'<small> 粒金幣剩</small></span></span></div>'+
     '<span class="coin-arrow" aria-hidden="true">⇄</span>'+
     '<div class="coin-side coin-pot" data-coin-pot="'+kind+'" role="button" tabindex="0" aria-label="'+potLabel+'，拖金幣出嚟減少">'+
     '<span class="coin-stack" aria-hidden="true"><i></i><i></i><i></i></span>'+
     '<span class="cs-text"><span class="cs-label">'+potLabel+'</span><span class="cs-val" id="'+kind+'PotVal">'+
-    amt+'<small> 粒</small></span></span></div></div>'+
+    amt+'<small> 粒金幣</small></span></span></div></div>'+
     '<div class="coin-hint">'+hint+'</div>';
 }
 function updateCoinTray(kind,amt){
   var pile=$(kind+"PileVal"),pot=$(kind+"PotVal");
-  if(pile)pile.innerHTML=(me().coins-amt)+tr("<small> 粒剩</small>");
-  if(pot)pot.innerHTML=amt+tr("<small> 粒</small>");
+  if(pile)pile.innerHTML=(me().coins-amt)+tr("<small> 粒金幣剩</small>");
+  if(pot)pot.innerHTML=amt+tr("<small> 粒金幣</small>");
   var slider=document.querySelector('.sticky-foot input[type=range]');
   if(slider)slider.value=amt;
 }
@@ -3643,19 +3657,19 @@ function stepperHTML(kind,amt,max,label){
   var stepFn=kind==="bid"?"bidStep":"rescueStep";
   var setFn=kind==="bid"?"setBid":"setRescue";
   return '<div class="stepper"><button onclick="'+stepFn+'(-1)" aria-label="減">−</button>'+
-    '<div class="amt"><div class="av" id="'+kind+'Val">'+amt+'</div><div class="al">'+label+'（你有 '+me().coins+' 粒）</div></div>'+
+    '<div class="amt"><div class="av" id="'+kind+'Val">'+amt+'</div><div class="al">'+label+'（你有 '+me().coins+' 粒金幣）</div></div>'+
     '<button onclick="'+stepFn+'(1)" aria-label="加">+</button></div>'+
     '<input type="range" min="0" max="'+max+'" step="1" value="'+amt+'" oninput="'+setFn+'(this.value)" aria-label="'+label+'">';
 }
 function setBid(v){G.sub.bidAmt=clamp(parseInt(v,10)||0,0,me().coins);
   var el=$("bidVal");if(el)el.textContent=G.sub.bidAmt;
-  var btn=$("bidConfirm");if(btn)btn.textContent=tr(G.sub.bidAmt===0?"唔出價，睇結果":"秘密出價 "+G.sub.bidAmt+" 粒");
+  var btn=$("bidConfirm");if(btn)btn.textContent=tr(G.sub.bidAmt===0?"唔出價，睇結果":"秘密出價 "+G.sub.bidAmt+" 粒金幣");
   updateCoinTray("bid",G.sub.bidAmt);
   updatePreviews();}
 function bidStep(d){var before=G.sub.bidAmt;setBid(G.sub.bidAmt+d);if(G.sub.bidAmt!==before)playSfx("coin");render();}
 function setRescue(v){G.sub.amt=clamp(parseInt(v,10)||0,0,me().coins);
   var el=$("rescueVal");if(el)el.textContent=G.sub.amt;
-  var btn=$("rescueConfirm");if(btn)btn.textContent=tr("秘密出 "+G.sub.amt+" 粒救城");
+  var btn=$("rescueConfirm");if(btn)btn.textContent=tr("秘密夾 "+G.sub.amt+" 粒金幣救城");
   updateCoinTray("rescue",G.sub.amt);
   updatePreviews();}
 function rescueStep(d){var before=G.sub.amt;setRescue(G.sub.amt+d);if(G.sub.amt!==before)playSfx("coin");render();}
@@ -3676,7 +3690,7 @@ function phaseHTML(){
       '<div class="goal"><div class="gtext"><span>目標一：'+id.g1text(G.n)+'</span></div></div>'+
       '<div class="goal"><div class="gtext"><span>目標二：'+id.g2text(G.n)+'</span></div></div>'+
       identityStripHTML(p)+
-      '<p class="istory" style="margin-top:10px">開局欠債 6 粒。目標設計喺第 6–8 年完成；完成兩個目標、清債、紅線解除，先贏。第一年邊玩邊教，主席照流程卡逐句讀，唔使背晒規則先開始。</p></div>'+
+      '<p class="istory" style="margin-top:10px">開局欠 6 粒金幣。目標設計喺第 6–8 年完成；完成兩個目標、清債、紅線解除，先贏。第一年邊玩邊教，主席照流程卡逐句讀，唔使背晒規則先開始。</p></div>'+
       chairFlowHTML()+
       '<div class="btn-row cta-row"><button class="btn primary wide" onclick="startYear()">記住喇，開始第 1 年</button></div></section>';
   }
@@ -3702,16 +3716,16 @@ function phaseHTML(){
     var card=sub.cards[sub.idx],t=TYPES[card.type];
     var head='<h2>出價買地（第 '+(sub.idx+1)+'／'+sub.cards.length+' 張）</h2>'+
       '<p class="sub">秘密出價，價高者得，每年最多買 1 張。</p>'+
-      compStrip([t.name+" 底價 <b>"+landBase(card)+" 粒</b>"+(card.discounted?"（流標重開）":""),"收入 <b>"+t.inc+" 粒／年</b>",
-        "即時 <b>"+t.immediate+"</b>","賣樓拎 <b>"+Math.floor(t.base/2)+" 粒</b>",
-        "同人交易 <b>"+(t.base+1)+" 粒</b>"])+
+      compStrip([t.name+" 底價 <b>"+landBase(card)+" 粒金幣</b>"+(card.discounted?"（流標重開）":""),"收入 <b>"+t.inc+" 粒金幣／年</b>",
+        "即時 <b>"+t.immediate+"</b>","賣樓拎 <b>"+Math.floor(t.base/2)+" 粒金幣</b>",
+        "同人交易 <b>"+(t.base+1)+" 粒金幣</b>"])+
       nextLandPreviewHTML();
     var body=deckHTML()+'<div class="play-zone">'+landCardHTML(card,"bidCard")+'</div>';
     if(sub.result){
       body+='<div class="rows">'+G.players.map(function(pl,i){
         var won=sub.result.winner===i;
         return '<div class="rowline'+(i===0?" me-row":"")+'" data-player="'+i+'"><span><b>'+esc(pl.name)+'</b>'+(won?' <span class="chip gold">買到</span>':"")+'</span>'+
-          '<span>出價 <b data-count="'+sub.result.bids[i]+'">'+sub.result.bids[i]+'</b> 粒</span></div>';
+          '<span>出價 <b data-count="'+sub.result.bids[i]+'">'+sub.result.bids[i]+'</b> 粒金幣</span></div>';
       }).join("")+'</div>'+
       sub.result.lines.map(function(l){return '<div class="msg good">'+esc(l)+'</div>';}).join("")+
       '<div class="btn-row cta-row"><button class="btn primary wide" onclick="nextBid()">'+
@@ -3720,11 +3734,11 @@ function phaseHTML(){
       body+='<div class="msg">你今年已經買到 1 張土地，呢張唔再出價，等其他人爭。</div>'+
         '<div class="btn-row cta-row"><button class="btn primary wide" onclick="resolveBid(0)">睇出價結果</button></div>';
     }else if(p.coins<landBase(card)){
-      body+='<div class="msg bad">你得返 '+p.coins+' 粒，唔夠底價 '+landBase(card)+' 粒，呢張出唔到價。</div>'+
+      body+='<div class="msg bad">你得返 '+p.coins+' 粒金幣，唔夠底價 '+landBase(card)+' 粒金幣，呢張出唔到價。</div>'+
         '<div class="btn-row cta-row"><button class="btn primary wide" onclick="resolveBid(0)">唔出價，睇結果</button></div>';
     }else{
       var quick=[0,landBase(card),landBase(card)+1,landBase(card)+2].filter(function(v,i,a){return v<=p.coins&&a.indexOf(v)===i;})
-        .map(function(v){return '<button class="'+(sub.bidAmt===v?"on":"")+'" onclick="setBid('+v+');render()">'+(v===0?"唔出價":v+" 粒")+'</button>';}).join("");
+        .map(function(v){return '<button class="'+(sub.bidAmt===v?"on":"")+'" onclick="setBid('+v+');render()">'+(v===0?"唔出價":v+" 粒金幣")+'</button>';}).join("");
       body+='<div class="sticky-foot">'+
         hintHTML("bid","↓","拖金幣入出價盤","拖入加價，拖出減少；秘密出價，價高者得",
           "出價提示：拖金幣入出價盤")+
@@ -3732,7 +3746,7 @@ function phaseHTML(){
         '<div class="quick">'+quick+'</div>'+
         '<div class="ghost" id="bidPreview">'+bidPreviewHTML()+'</div>'+
         '<div class="btn-row"><button class="btn primary wide" id="bidConfirm" onclick="resolveBid(G.sub.bidAmt)">'+
-        (sub.bidAmt===0?"唔出價，睇結果":"秘密出價 "+sub.bidAmt+" 粒")+'</button></div></div>';
+        (sub.bidAmt===0?"唔出價，睇結果":"秘密出價 "+sub.bidAmt+" 粒金幣")+'</button></div></div>';
     }
     return '<section class="card phase-card stage">'+head+body+'</section>';
   }
@@ -3747,26 +3761,26 @@ function phaseHTML(){
     var react=reactLines.length>0&&sub.actionsLeft>0&&!p.restThisYear;
     if(react)body2+='<div class="rl-banner" role="alert">⚠ 紅線接近：'+
       reactLines.map(function(x){return '<b>'+x.r.name+'</b>（'+x.info.gapText+'）';}).join("；")+
-      '。而家可以反應：同人交換買公園／農田、買保險、或者估接近勝利者身份（估中獎 5 粒）。發光嘅掣就係反應位。</div>';
+      '。而家可以反應：同人交換買公園／農田、買保險、或者估接近勝利者身份（估中獎 5 粒金幣）。發光嘅掣就係反應位。</div>';
     if(sub.msg)body2+='<div class="msg '+sub.msgKind+'">'+esc(sub.msg)+'</div>';
     if(sub.actionsLeft>0){
       var upCost=upgradeCost(p);
       body2+='<div class="action-grid">'+
-        '<button class="btn" onclick="setTradeMode(\'upgrade\')" '+(p.buildings.some(function(b){return b.up<2;})&&p.coins>=upCost?"":"disabled")+'>升級建築<small>俾 '+upCost+' 粒，收入 +1'+(p.discount?"（二手傢俬優惠）":"")+'</small></button>'+
-        '<button class="btn" onclick="setTradeMode(\'sell\')" '+(p.buildings.length?"":"disabled")+'>賣樓<small>銀行俾底價一半</small></button>'+
-        '<button class="btn'+(react?" react-glow":"")+'" data-drag-trade="insurance" onclick="doInsurance(this)" '+(p.coins>=3?"":"disabled")+'><span style="flex:none">買保險</span><span class="drag-grip" aria-hidden="true">拖</span><small>俾 3 粒，擋 1 次城市暗礁（而家 '+p.insurance+' 個）</small></button>'+
-        '<button class="btn" onclick="doBorrow(this)" '+(p.borrowed?"disabled":"")+'>借錢<small>拎 5 粒，欠債 +6'+(p.borrowed?"（今年借咗）":"")+'</small></button>'+
-        '<button class="btn'+(react?" react-glow":"")+'" onclick="setTradeMode(\'guess\')" '+(p.guessed?"disabled":"")+'>估身份<small>估中銀行俾 3 粒（接近勝利者 5 粒），估錯俾 2 粒俾對方'+(p.guessed?"（今年估咗）":"")+'</small></button>'+
-        '<button class="btn'+(react?" react-glow":"")+'" onclick="setTradeMode(\'trade\')">同人交易<small>用底價 +1 向對手買建築</small></button>'+
+        '<button class="btn" onclick="setTradeMode(\'upgrade\')" '+(p.buildings.some(function(b){return b.up<2;})&&p.coins>=upCost?"":"disabled")+'>升級建築<small>俾 '+upCost+' 粒金幣，收入加 1 粒金幣'+(p.discount?"（二手傢俬優惠）":"")+'</small></button>'+
+        '<button class="btn" onclick="setTradeMode(\'sell\')" '+(p.buildings.length?"":"disabled")+'>賣樓<small>銀行俾返底價一半嘅金幣</small></button>'+
+        '<button class="btn'+(react?" react-glow":"")+'" data-drag-trade="insurance" onclick="doInsurance(this)" '+(p.coins>=3?"":"disabled")+'><span style="flex:none">買保險</span><span class="drag-grip" aria-hidden="true">拖</span><small>俾 3 粒金幣，擋 1 次城市暗礁（而家 '+p.insurance+' 個）</small></button>'+
+        '<button class="btn" onclick="doBorrow(this)" '+(p.borrowed?"disabled":"")+'>借錢<small>拎 5 粒金幣，欠多 6 粒金幣'+(p.borrowed?"（今年借咗）":"")+'</small></button>'+
+        '<button class="btn'+(react?" react-glow":"")+'" onclick="setTradeMode(\'guess\')" '+(p.guessed?"disabled":"")+'>估身份<small>估中銀行俾 3 粒金幣（接近勝利者 5 粒金幣），估錯俾 2 粒金幣俾對方'+(p.guessed?"（今年估咗）":"")+'</small></button>'+
+        '<button class="btn'+(react?" react-glow":"")+'" onclick="setTradeMode(\'trade\')">同人交易<small>用底價加 1 粒金幣向對手買建築</small></button>'+
         '</div>';
       if(sub.mode==="upgrade"){
         body2+='<div class="trade-targets"><div class="my-buildings-target">'+
           '<div class="tt-label">自己建築（升級拖嚟呢度）</div><div class="buildings">'+
           p.buildings.map(function(b,i){return buildingChip(b,i);}).join("")+'</div></div></div>';
-        body2+='<h3>升級邊座？（俾 '+upCost+' 粒）</h3><div class="pick-list">'+
+        body2+='<h3>升級邊座？（俾 '+upCost+' 粒金幣）</h3><div class="pick-list">'+
           p.buildings.map(function(b,i){
             return '<button class="btn" data-drag-trade="upgrade" data-drag-idx="'+i+'" onclick="doUpgrade('+i+',this)" '+(b.up>=2||p.coins<upCost?"disabled":"")+'>'+
-              '<span>'+esc(b.name)+'（'+TYPES[b.type].name+'）'+(b.up?" ★".repeat(b.up):"")+'</span><span>收入 '+(TYPES[b.type].inc+b.up)+' → '+(TYPES[b.type].inc+b.up+1)+'</span><span class="drag-grip" aria-hidden="true">拖</span></button>';
+              '<span>'+esc(b.name)+'（'+TYPES[b.type].name+'）'+(b.up?" ★".repeat(b.up):"")+'</span><span>收入 '+(TYPES[b.type].inc+b.up)+' 粒金幣／年 → '+(TYPES[b.type].inc+b.up+1)+' 粒金幣／年</span><span class="drag-grip" aria-hidden="true">拖</span></button>';
           }).join("")+'</div>';
       }
       if(sub.mode==="sell"){
@@ -3775,7 +3789,7 @@ function phaseHTML(){
         body2+='<h3>賣邊座？</h3><div class="pick-list">'+
           p.buildings.map(function(b,i){
             return '<button class="btn" data-drag-trade="sell" data-drag-idx="'+i+'" onclick="doSell('+i+',this)"><span>'+esc(b.name)+'（'+TYPES[b.type].name+'）</span>'+
-              '<span>拎返 '+Math.floor(TYPES[b.type].base/2)+' 粒</span><span class="drag-grip" aria-hidden="true">拖</span></button>';
+              '<span>拎返 '+Math.floor(TYPES[b.type].base/2)+' 粒金幣</span><span class="drag-grip" aria-hidden="true">拖</span></button>';
           }).join("")+'</div>';
       }
       if(sub.mode==="guess"){
@@ -3783,11 +3797,11 @@ function phaseHTML(){
           body2+='<h3>估邊個嘅身份？</h3><div class="pick-list">'+
             G.players.map(function(pl,i){
               if(i===0||pl.revealed)return "";
-              return '<button class="btn'+(nearWin(pl)?" react-glow":"")+'" data-drag-trade="guessOpp" data-drag-opp="'+i+'" onclick="setGuessOpp('+i+')"><span>'+esc(pl.name)+' '+nearWinBadge(pl)+'</span><span>建築 '+pl.buildings.length+' 座 · 開心 '+pl.happy+' · 估中獎 '+(nearWin(pl)?5:3)+' 粒</span><span class="drag-grip" aria-hidden="true">拖</span></button>';
+              return '<button class="btn'+(nearWin(pl)?" react-glow":"")+'" data-drag-trade="guessOpp" data-drag-opp="'+i+'" onclick="setGuessOpp('+i+')"><span>'+esc(pl.name)+' '+nearWinBadge(pl)+'</span><span>建築 '+pl.buildings.length+' 座 · 開心值 '+pl.happy+' · 估中獎 '+(nearWin(pl)?5:3)+' 粒金幣</span><span class="drag-grip" aria-hidden="true">拖</span></button>';
             }).join("")+'</div>';
         }else{
           var target=G.players[sub.selOpp];
-          body2+='<h3>你估 '+esc(target.name)+' 係邊個？（估中獎 '+(nearWin(target)?5:3)+' 粒，估錯賠 2 粒）</h3><div class="pick-list">'+
+          body2+='<h3>你估 '+esc(target.name)+' 係邊個？（估中獎 '+(nearWin(target)?5:3)+' 粒金幣，估錯賠 2 粒金幣）</h3><div class="pick-list">'+
             IDENTITIES.filter(function(x){return x.id!==p.identity;}).map(function(x){
               return '<button class="btn" data-drag-trade="guessId" data-drag-guess="'+x.id+'" onclick="doGuess(\''+x.id+'\',this)"><span>'+x.name+'</span><span>'+x.story+'</span><span class="drag-grip" aria-hidden="true">拖</span></button>';
             }).join("")+'</div>';
@@ -3800,7 +3814,7 @@ function phaseHTML(){
           pl.buildings.forEach(function(b,j){
             var price=TYPES[b.type].base+1;
             offers.push('<button class="btn" data-drag-trade="tradeBuy" data-drag-opp="'+i+'" data-drag-idx="'+j+'" onclick="doTradeBuy('+i+','+j+',this)" '+(p.coins<price?"disabled":"")+'>'+
-              '<span>'+esc(pl.name)+' 嘅「'+esc(b.name)+'」（'+TYPES[b.type].name+'）</span><span>出 '+price+' 粒</span><span class="drag-grip" aria-hidden="true">拖</span></button>');
+              '<span>'+esc(pl.name)+' 嘅「'+esc(b.name)+'」（'+TYPES[b.type].name+'）</span><span>出 '+price+' 粒金幣</span><span class="drag-grip" aria-hidden="true">拖</span></button>');
           });
         });
         body2+='<h3>向對手買邊座？對方可以唔賣，傾唔成唔扣行動。</h3>'+
@@ -3808,10 +3822,10 @@ function phaseHTML(){
       }
     }
     if(p.debt>0&&p.coins>0){
-      body2+='<h3>還債（唔扣行動，而家欠 '+p.debt+' 粒）</h3><div class="btn-row">'+
-        '<button class="btn" onclick="doRepay(1,this)">還 1 粒</button>'+
-        '<button class="btn" onclick="doRepay(3,this)">還 3 粒</button>'+
-        '<button class="btn" onclick="doRepay(999,this)">還清（'+Math.min(p.coins,p.debt)+' 粒）</button></div>';
+      body2+='<h3>還債（唔扣行動，而家欠 '+p.debt+' 粒金幣）</h3><div class="btn-row">'+
+        '<button class="btn" onclick="doRepay(1,this)">還 1 粒金幣</button>'+
+        '<button class="btn" onclick="doRepay(3,this)">還 3 粒金幣</button>'+
+        '<button class="btn" onclick="doRepay(999,this)">還清（'+Math.min(p.coins,p.debt)+' 粒金幣）</button></div>';
     }
     body2+='<div class="btn-row cta-row">'+
       (p.restThisYear?"":hintHTML("trade","↑","撳行動，或者拖去目標",
@@ -3834,7 +3848,7 @@ function phaseHTML(){
         sub.result.map(function(l,i){return '<div class="rowline'+(i===0?" me-row":"")+'" data-famrow="'+i+'"><span>'+esc(l)+'</span></div>';}).join("")+
         '</div><div class="btn-row cta-row"><button class="btn primary wide" onclick="doSettle()">下一步：數一數一齊救城市</button></div>';
     }else if(sub.rest){
-      body3='<p class="sub">你開心跌到要休息，今年屋企選擇強制休息回復，開心 +4（最少去到 11）。</p>'+
+      body3='<p class="sub">你開心值跌到要休息，今年屋企選擇強制休息回復，開心值 +4 格（最少去到 11 格）。</p>'+
         '<div class="btn-row cta-row"><button class="btn primary wide" onclick="restFamily()">休息回復，一齊揭開</button></div>';
     }else if(sub.pending>=0){
       var pc=sub.hand[sub.pending];
@@ -3863,23 +3877,23 @@ function phaseHTML(){
   if(G.phase==="settle"){
     var rows=sub.lines.map(function(l){
       return '<div class="rowline'+(l.human?" me-row":"")+'" data-player="'+G.players.indexOf(G.players.filter(function(q){return q.name===l.name;})[0])+'"><span><b>'+esc(l.name)+'</b></span>'+
-        '<span class="rsub">收入 <b data-count="'+l.income+'">'+l.income+'</b> 粒，先還債 '+l.repay+' 粒</span>'+
-        '<span>金幣 <b>'+l.coins+'</b> · 欠債 <b>'+l.debt+'</b></span></div>';
+        '<span class="rsub">收入 <b data-count="'+l.income+'">'+l.income+'</b> 粒金幣，先還債 '+l.repay+' 粒金幣</span>'+
+        '<span><b>'+l.coins+'</b> 粒金幣 · 欠 <b>'+l.debt+'</b> 粒金幣</span></div>';
     }).join("");
     var notes=[];
-    notes.push("大自然："+(sub.drift>0?"公園農田夠多，+1":sub.drift<0?"工廠多過公園加農田，−1":"冇郁")+"，而家 "+G.nature+"。");
-    if(sub.air)notes.push("空氣影響：全體開心 "+(sub.air>0?"+1（大自然 15 或以上）":"−1（大自然 8 或以下）")+"。");
-    if(sub.restNames.length)notes.push(sub.restNames.join("、")+" 開心跌到 9 或以下（休息線試行），下一年要休息回復。");
+    notes.push("大自然標記："+(sub.drift>0?"公園農田夠多，+1 格":sub.drift<0?"工廠多過公園加農田，−1 格":"冇郁")+"，而家 "+G.nature+" 格。");
+    if(sub.air)notes.push("空氣影響：全體開心值 "+(sub.air>0?"+1 格（大自然標記 15 格或以上）":"−1 格（大自然標記 8 格或以下）")+"。");
+    if(sub.restNames.length)notes.push(sub.restNames.join("、")+" 開心值跌到 9 格或以下（休息線試行），下一年要休息回復。");
     if(sub.catchUpName)notes.push(sub.catchUpName+" 係第 5 年結算最後一名，拎公開追趕標記，第 6 年同人交換多 1 個行動。");
-    var body4='<p class="sub">主席 '+esc(G.players[G.chair].name)+' 讀住流程卡，全枱一齊數：收建築收入，收入先還債，推大自然同開心，休息檢查，最後查四條紅線。唔使心算，照標記推就得。</p>'+
+    var body4='<p class="sub">主席 '+esc(G.players[G.chair].name)+' 讀住流程卡，全枱一齊數：收建築收入，收入先還債，推大自然標記同開心值標記，休息檢查，最後查四條紅線。唔使心算，照標記推就得。</p>'+
       flowCardHTML()+settleBoardHTML(sub)+
       '<div class="rows">'+rows+'</div>'+
       notes.map(function(n){return '<div class="msg">'+esc(n)+'</div>';}).join("");
     if(sub.triggered.length){
       body4+='<div class="msg bad">紅線觸發：'+sub.triggered.map(function(r){return r.name+"（"+r.detail+"）";}).join("；")+
-        '。要一齊出錢救城，每條紅線 '+RESCUE_PER[G.n]+' 粒，一共 '+(RESCUE_PER[G.n]*sub.triggered.length)+' 粒。</div>'+
-        '<div class="pot" id="rescuePot"><span class="pv">'+(RESCUE_PER[G.n]*sub.triggered.length)+'</span><span class="pl">要湊嘅粒數</span></div>'+
-        '<div class="btn-row cta-row"><button class="btn primary wide" onclick="startRescue()">一齊出錢救城市</button></div>';
+        '。要一齊夾金幣救城，每條紅線要夾 '+RESCUE_PER[G.n]+' 粒金幣，一共要夾 '+(RESCUE_PER[G.n]*sub.triggered.length)+' 粒金幣。</div>'+
+        '<div class="pot" id="rescuePot"><span class="pv">'+(RESCUE_PER[G.n]*sub.triggered.length)+'</span><span class="pl">要夾嘅金幣總數（粒金幣）</span></div>'+
+        '<div class="btn-row cta-row"><button class="btn primary wide" onclick="startRescue()">一齊夾金幣救城市</button></div>';
     }else{
       body4+='<div class="msg good">四條紅線都安全，唔使救城。跟住查邊個完成目標、清債，可以贏。</div>'+
         '<div class="btn-row cta-row"><button class="btn primary wide" onclick="finishYear(true)">查邊個贏</button></div>';
@@ -3887,18 +3901,18 @@ function phaseHTML(){
     return '<section class="card phase-card"><h2>數一數一齊救城市</h2>'+body4+'</section>';
   }
   if(G.phase==="rescue"){
-    var head5='<h2>一齊出錢救城市</h2><p class="sub">觸發咗：'+
-      sub.triggered.map(function(r){return r.name;}).join("、")+'。每條紅線 '+RESCUE_PER[G.n]+
-      ' 粒，一共要湊 <b>'+sub.needed+'</b> 粒。每人秘密揀出幾多，同時公開放入救援盤；邊個冇出錢想搭便車，全枱睇到。平均每人約 '+Math.ceil(sub.needed/G.n)+' 粒。</p>';
-    var body5=compStrip(["每條紅線 <b>"+RESCUE_PER[G.n]+" 粒</b> × "+sub.triggered.length+" 條",
-      "一共要湊 <b>"+sub.needed+" 粒</b>","平均每人約 <b>"+Math.ceil(sub.needed/G.n)+" 粒</b>",
-      "出 0 記錄搭便車，終局 <b>−2 分</b>"])+
-      '<div class="pot" id="rescuePot"><span class="pv">'+(sub.result?('<span data-count="'+sub.result.total+'">'+sub.result.total+'</span>'):sub.needed)+'</span><span class="pl">'+(sub.result?"救援盤總數":"要湊嘅粒數")+'</span></div>';
+    var head5='<h2>一齊夾金幣救城市</h2><p class="sub">觸發咗：'+
+      sub.triggered.map(function(r){return r.name;}).join("、")+'。每條紅線要夾 '+RESCUE_PER[G.n]+
+      ' 粒金幣，一共要夾 <b>'+sub.needed+'</b> 粒金幣。每人秘密揀夾幾多粒金幣，同時公開放入救援盤；邊個冇夾金幣想搭便車，全枱睇到。平均每人夾約 '+Math.ceil(sub.needed/G.n)+' 粒金幣。</p>';
+    var body5=compStrip(["每條紅線要夾 <b>"+RESCUE_PER[G.n]+" 粒金幣</b> × "+sub.triggered.length+" 條",
+      "一共要夾 <b>"+sub.needed+" 粒金幣</b>","平均每人夾約 <b>"+Math.ceil(sub.needed/G.n)+" 粒金幣</b>",
+      "夾 0 粒金幣記錄搭便車，終局 <b>−2 分</b>"])+
+      '<div class="pot" id="rescuePot"><span class="pv">'+(sub.result?('<span data-count="'+sub.result.total+'">'+sub.result.total+'</span>'):sub.needed)+'</span><span class="pl">'+(sub.result?"救援盤金幣總數（粒金幣）":"要夾嘅金幣總數（粒金幣）")+'</span></div>';
     if(sub.result){
       body5+='<div class="rows">'+G.players.map(function(pl,i){
         return '<div class="rowline'+(i===0?" me-row":"")+'" data-player="'+i+'"><span><b>'+esc(pl.name)+'</b>'+
-          (sub.result.gives[i]===0?' <span class="chip freeride">冇出錢 · 搭便車累計 '+pl.freeRides+' 次 · 終局 −'+(pl.freeRides*2)+' 分</span>':"")+'</span>'+
-          '<span>出咗 <b data-count="'+sub.result.gives[i]+'">'+sub.result.gives[i]+'</b> 粒 · 累計救城 '+pl.rescueTotal+' 粒</span></div>';
+          (sub.result.gives[i]===0?' <span class="chip freeride">冇夾金幣 · 搭便車累計 '+pl.freeRides+' 次 · 終局 −'+(pl.freeRides*2)+' 分</span>':"")+'</span>'+
+          '<span>出咗 <b data-count="'+sub.result.gives[i]+'">'+sub.result.gives[i]+'</b> 粒金幣 · 累計夾金幣救城 '+pl.rescueTotal+' 粒金幣</span></div>';
       }).join("")+'</div>'+
       sub.result.lines.map(function(l){
         return '<div class="msg '+(sub.result.success?"good":"bad")+'">'+esc(l)+'</div>';}).join("")+
@@ -3906,13 +3920,13 @@ function phaseHTML(){
       (sub.result.allLose?"睇結局":sub.result.success?"紅線解除，查邊個贏":"繼續")+'</button></div>';
     }else{
       body5+='<div class="sticky-foot">'+
-        hintHTML("rescue","↓","拖金幣入救援盤","拖入加，拖出減少；唔出錢全枱會知",
-          "救城提示：拖金幣入救援盤，唔出錢全枱會知")+
-        coinTrayHTML("rescue",sub.amt)+stepperHTML("rescue",sub.amt,p.coins,"你秘密出幾多救城")+
+        hintHTML("rescue","↓","拖金幣入救援盤","拖入加，拖出減少；唔夾金幣全枱會知",
+          "救城提示：拖金幣入救援盤，唔夾金幣全枱會知")+
+        coinTrayHTML("rescue",sub.amt)+stepperHTML("rescue",sub.amt,p.coins,"你秘密夾幾多粒金幣救城")+
         '<div class="quick">'+[0,Math.ceil(sub.needed/G.n),Math.ceil(sub.needed/G.n)+2].filter(function(v,i,a){return v<=p.coins&&a.indexOf(v)===i;})
-          .map(function(v){return '<button class="'+(sub.amt===v?"on":"")+'" onclick="setRescue('+v+');render()">'+(v===0?"唔出錢":v+" 粒")+'</button>';}).join("")+'</div>'+
+          .map(function(v){return '<button class="'+(sub.amt===v?"on":"")+'" onclick="setRescue('+v+');render()">'+(v===0?"唔夾金幣":v+" 粒金幣")+'</button>';}).join("")+'</div>'+
         '<div class="ghost" id="rescuePreview">'+rescuePreviewHTML()+'</div>'+
-        '<div class="btn-row"><button class="btn primary wide" id="rescueConfirm" onclick="resolveRescue(G.sub.amt)">秘密出 '+sub.amt+' 粒救城</button></div>'+
+        '<div class="btn-row"><button class="btn primary wide" id="rescueConfirm" onclick="resolveRescue(G.sub.amt)">秘密夾 '+sub.amt+' 粒金幣救城</button></div>'+
         '<p class="sub" style="margin-top:8px">唔好等其他人俾，因為人人都等，城市救唔返，最後邊個都贏唔到。</p></div>';
     }
     return '<section class="card phase-card rescue-card">'+head5+body5+'</section>';
@@ -3920,14 +3934,14 @@ function phaseHTML(){
   if(G.phase==="yearEnd"){
     var g=goalsOf(p),id=identityOf(p);
     var warnList=Object.keys(G.warnings).filter(function(k){return G.warnings[k];});
-    var warnNames={pollution:"污染太勁",species:"物種消失",imbalance:"城市失衡",unhappy:"大家唔開心"};
+    var warnNames={pollution:"污染太勁",species:"物種消失",imbalance:"城市失衡",unhappy:"大家開心值太低"};
     return '<section class="card phase-card"><h2>第 '+G.year+' 年完</h2>'+
       '<p class="sub">'+(sub.redCleared?"紅線解除咗，但未有人同時完成目標兼清債，未有贏家。":"紅線未解除，今年冇人可以贏。")+
       '主席牌順時針傳俾 '+esc(G.players[G.year%G.n].name)+'。</p>'+
       '<div class="rows">'+
-      '<div class="rowline me-row"><span>你嘅目標一：'+id.g1text(G.n)+'</span><span><b>'+g[0][0]+' / '+g[0][1]+'</b>'+(g[0][2]?" ✓":"")+'</span></div>'+
-      '<div class="rowline me-row"><span>你嘅目標二：'+id.g2text(G.n)+'</span><span><b>'+g[1][0]+' / '+g[1][1]+'</b>'+(g[1][2]?" ✓":"")+'</span></div>'+
-      '<div class="rowline"><span>欠債</span><span><b>'+p.debt+'</b> 粒'+(p.debt===0?"（已清債）":"")+'</span></div>'+
+      '<div class="rowline me-row"><span>你嘅目標一：'+id.g1text(G.n)+'</span><span><b>'+g[0][0]+' / '+g[0][1]+' '+goalUnit(p,0)+'</b>'+(g[0][2]?" ✓":"")+'</span></div>'+
+      '<div class="rowline me-row"><span>你嘅目標二：'+id.g2text(G.n)+'</span><span><b>'+g[1][0]+' / '+g[1][1]+' '+goalUnit(p,1)+'</b>'+(g[1][2]?" ✓":"")+'</span></div>'+
+      '<div class="rowline"><span>欠債</span><span><b>'+p.debt+'</b> 粒金幣'+(p.debt===0?"（已清債）":"")+'</span></div>'+
       (warnList.length?'<div class="rowline"><span>警告牌</span><span>'+warnList.map(function(k){return warnNames[k];}).join("、")+'——下一年再觸發又救唔到就全枱輸</span></div>':"")+
       G.players.filter(function(pl){return pl.catchUpNext;}).map(function(pl){
         return '<div class="rowline"><span>追趕標記</span><span><b>'+esc(pl.name)+'</b> 第 6 年同人交換多 1 個行動</span></div>';}).join("")+
@@ -3949,13 +3963,13 @@ function phaseHTML(){
         .sort(function(x,y){return y.s.total-x.s.total||y.s.goal-x.s.goal||y.p.happy-x.p.happy||y.p.rescueTotal-x.p.rescueTotal;});
       var topScore=scored[0];
       body6='<div class="end-banner"><div class="et">玩足 8 年，計分定勝負</div>'+
-        '<div class="es">'+(over.redCleared?"冇人完成目標兼清債":"紅線未解除，冇人即贏")+'，用計分紙計：目標進度、開心、錢、大自然貢獻、救城貢獻。最高分係 '+esc(topScore.p.name)+'。</div></div>'+
+        '<div class="es">'+(over.redCleared?"冇人完成目標兼清債":"紅線未解除，冇人即贏")+'，用計分紙計：目標進度、開心值、錢、大自然貢獻、救城貢獻。最高分係 '+esc(topScore.p.name)+'。</div></div>'+
         scored.map(function(x,i){
           return '<div class="score-card'+(i===0?" winner":"")+'"><div class="score-head">'+
             '<b>'+(i+1)+'. '+esc(x.p.name)+'（'+identityOf(x.p).name+'）'+(i===0?' <span class="chip gold">贏家</span>':"")+'</b>'+
             '<span class="score-total">'+x.s.total+' 分</span></div>'+
-            '<div class="score-parts"><span class="chip">目標進度 '+x.s.goal+'</span><span class="chip">開心 '+x.s.happy+'</span>'+
-            '<span class="chip">錢 '+x.s.money+'</span><span class="chip">大自然貢獻 '+x.s.nature+'</span><span class="chip">救城貢獻 '+x.s.rescue+'</span>'+
+            '<div class="score-parts"><span class="chip">目標進度 '+x.s.goal+' 分</span><span class="chip">開心值 '+x.s.happy+' 分</span>'+
+            '<span class="chip">錢 '+x.s.money+' 分</span><span class="chip">大自然貢獻 '+x.s.nature+' 分</span><span class="chip">救城貢獻 '+x.s.rescue+' 分</span>'+
             (x.s.freePenalty?'<span class="chip freeride">搭便車扣分 −'+x.s.freePenalty+'</span>':"")+
             '</div></div>';
         }).join("");
@@ -3964,8 +3978,8 @@ function phaseHTML(){
       body6+='<h3>揭開所有身份</h3><div class="rows">'+G.players.map(function(pl,i){
         var g2=goalsOf(pl);
         return '<div class="rowline'+(i===0?" me-row":"")+'"><span><b>'+esc(pl.name)+'</b> 係「'+identityOf(pl).name+'」</span>'+
-          '<span class="rsub">目標一 '+g2[0][0]+"/"+g2[0][1]+(g2[0][2]?" ✓":"")+' · 目標二 '+g2[1][0]+"/"+g2[1][1]+(g2[1][2]?" ✓":"")+
-          ' · 金幣 '+pl.coins+' · 欠債 '+pl.debt+' · 開心 '+pl.happy+'</span></div>';
+          '<span class="rsub">目標一 '+g2[0][0]+"/"+g2[0][1]+" "+goalUnit(pl,0)+(g2[0][2]?" ✓":"")+' · 目標二 '+g2[1][0]+"/"+g2[1][1]+" "+goalUnit(pl,1)+(g2[1][2]?" ✓":"")+
+          ' · '+pl.coins+' 粒金幣 · 欠 '+pl.debt+' 粒金幣 · 開心值 '+pl.happy+' 格</span></div>';
       }).join("")+'</div>';
     }
     body6+='<p class="sub" style="margin-top:14px">玩完傾下：邊個選擇最似現實嘅自己？發展本身唔係壞事，問題係只顧一邊。</p>'+
@@ -4414,7 +4428,9 @@ function statTarget(idx,kind){
   return document.querySelector('[data-seat-stat="'+idx+"-"+kind+'"]')||seatEl(idx);
 }
 function deltaText(label,d){
-  return label+" "+(d>0?"+":"−")+Math.abs(d);
+  var unit=label==="金幣"||label==="欠債"?"粒金幣":"格";
+  if(label==="金幣")return (d>0?"+":"−")+Math.abs(d)+" "+unit;
+  return label+" "+(d>0?"+":"−")+Math.abs(d)+" "+unit;
 }
 /* 一張屋企／命運卡嘅效果，逐樣飛去主人嘅數字同大自然軌 */
 function cardFxFlights(cardEl,idx,card,baseDelay){
@@ -4427,15 +4443,15 @@ function cardFxFlights(cardEl,idx,card,baseDelay){
     step++;
   }
   go("coins","金幣",fx.coins);
-  go("happy","開心",fx.happy);
-  go("nature","大自然",fx.nature);
-  if(fx.study)flyFx(cardEl,seatEl(idx),"study","進修標記 +"+fx.study,baseDelay+step*180,false),step++;
-  if(fx.rescueCredit)flyFx(cardEl,seatEl(idx),"rescue","累計救城出資 +"+fx.rescueCredit,baseDelay+step*180,false),step++;
+  go("happy","開心值",fx.happy);
+  go("nature","大自然標記",fx.nature);
+  if(fx.study)flyFx(cardEl,seatEl(idx),"study","進修標記 +"+fx.study+" 個",baseDelay+step*180,false),step++;
+  if(fx.rescueCredit)flyFx(cardEl,seatEl(idx),"rescue","累計救城夾金幣 +"+fx.rescueCredit+" 粒金幣",baseDelay+step*180,false),step++;
   if(fx.maint){
     var m=Math.min(3,G.players[idx].buildings.length);
     if(m)go("coins","金幣",-m);
   }
-  if(fx.noise)go("happy","開心",hasType(G.players[idx],"park")?-1:-2);
+  if(fx.noise)go("happy","開心值",hasType(G.players[idx],"park")?-1:-2);
 }
 /* 紅線接近／觸發：對應 chip 放大警告，唔只係數字 */
 function redLineAlertFlights(fromEl,baseDelay,important){
@@ -4446,7 +4462,7 @@ function redLineAlertFlights(fromEl,baseDelay,important){
     if(!chip)return;
     animTimeout(function(){
       popTarget(chip);
-      floatDelta(chip,r.triggered?"⚠ 觸發咗":("差 "+info.gap+" 爆"),
+      floatDelta(chip,r.triggered?"⚠ 觸發咗":("差 "+info.gap+" "+info.unit+"爆"),
         r.triggered?"#ff9d99":"#ffe9ad",0,important);
     },baseDelay+i*160,important);
   });
@@ -4519,12 +4535,12 @@ function animateAfterRender(){
   /* 今年大事因果：邊個數字變咗，圖示由大事卡飛去嗰度 */
   if(G.phase==="event"&&G.sub.result&&ev&&prev){
     var step=0;
-    [["coins","金幣"],["happy","開心"],["debt","欠債"]].forEach(function(k){
+    [["coins","金幣"],["happy","開心值"],["debt","欠債"]].forEach(function(k){
       var d=snap[k[0]]-prev[k[0]];
       if(d)flyFx(ev,statTarget(0,k[0]),k[0],deltaText(k[1],d),700+step++*200,false);
     });
     var dn=snap.nature-prev.nature;
-    if(dn)flyFx(ev,statTarget(0,"nature"),"nature",deltaText("大自然",dn),700+step++*200,false);
+    if(dn)flyFx(ev,statTarget(0,"nature"),"nature",deltaText("大自然標記",dn),700+step++*200,false);
     redLineAlertFlights(ev,1100,false);
   }
   /* 抽卡滑入：土地卡 / 手牌 stagger */
@@ -4552,13 +4568,13 @@ function animateAfterRender(){
   countUps(document.querySelector(".phase-card"),important);
   var city=$("cityCard");
   /* 出價揭曉因果：邊個俾錢（金幣由座位飛入土地卡）→
-     卡入贏家家庭板 → 即時效果飛去大自然／開心 → 紅線警告 */
+     卡入贏家家庭板 → 即時效果飛去大自然標記／開心值標記 → 紅線警告 */
   if(G.phase==="bid"&&G.sub.result){
     var res=G.sub.result;
     G.players.forEach(function(p,i){
       if(res.bids[i]>0){
         flyCoins(seatEl(i),bid,res.bids[i],i*90);
-        if(i===res.winner)floatDelta(statTarget(i,"coins"),"金幣 −"+res.bids[i],"#ff9d99",500+i*90);
+        if(i===res.winner)floatDelta(statTarget(i,"coins"),"−"+res.bids[i]+" 粒金幣","#ff9d99",500+i*90);
       }
     });
     if(res.winner>=0){
@@ -4566,9 +4582,9 @@ function animateAfterRender(){
       var t=TYPES[G.sub.cards[G.sub.idx].type];
       animTimeout(function(){flyCardTo(bid,target);},60);
       if(t.nat)flyFx(bid,statTarget(res.winner,"nature"),"nature",
-        deltaText("大自然",t.nat),1250,false);
+        deltaText("大自然標記",t.nat),1250,false);
       if(t.happy)flyFx(bid,statTarget(res.winner,"happy"),"happy",
-        deltaText("開心",t.happy),1400,false);
+        deltaText("開心值",t.happy),1400,false);
       redLineAlertFlights(bid,1650,false);
     }else if(bid&&$("deckPile")){
       animTimeout(function(){flyCardTo(bid,$("deckPile"));},60);
@@ -4581,9 +4597,9 @@ function animateAfterRender(){
     G.players.forEach(function(p,i){
       if(rr.gives[i]>0){
         flyCoins(seatEl(i),pot,rr.gives[i],i*110,true);
-        floatDelta(statTarget(i,"coins"),"金幣 −"+rr.gives[i],"#ff9d99",650+i*110,true);
+        floatDelta(statTarget(i,"coins"),"−"+rr.gives[i]+" 粒金幣","#ff9d99",650+i*110,true);
       }else{
-        floatDelta(seatEl(i),"冇出錢","#ff9d99",650+i*110,true);
+        floatDelta(seatEl(i),"冇夾金幣","#ff9d99",650+i*110,true);
       }
     });
     if(pot)animTimeout(function(){pot.classList.add("anim-pot");popTarget(pot);},520,true);
@@ -4591,7 +4607,7 @@ function animateAfterRender(){
       if(city){city.classList.add(rr.success?"anim-warm":"anim-dim");
         if(!rr.success)city.classList.add("anim-shake");}
       if(phaseCard)phaseCard.classList.add(rr.success?"anim-warm":"anim-dim");
-      if(pot)floatDelta(pot,rr.total+"／"+G.sub.needed+" 粒",
+      if(pot)floatDelta(pot,rr.total+"／"+G.sub.needed+" 粒金幣",
         rr.success?"#bfe3bf":"#ff9d99",0,true);
     },560,true);
     if(rr.success){
@@ -4611,14 +4627,14 @@ function animateAfterRender(){
     G.sub.lines.forEach(function(line,i){
       var row=document.querySelector('[data-player="'+i+'"]');
       if(line.income>0)flyCoins(row||$("cityBar"),seatEl(i),line.income,150+i*120,important);
-      if(line.repay>0)flyFx(row,statTarget(i,"debt"),"debt","還債 −"+line.repay,650+i*120,important);
-      if(line.income>0)floatDelta(statTarget(i,"coins"),"收入 +"+line.income,"#ffe9ad",700+i*120,important);
+      if(line.repay>0)flyFx(row,statTarget(i,"debt"),"debt","還債 −"+line.repay+" 粒金幣",650+i*120,important);
+      if(line.income>0)floatDelta(statTarget(i,"coins"),"收入 +"+line.income+" 粒金幣","#ffe9ad",700+i*120,important);
     });
     if(G.sub.drift)flyFx($("cityBar"),statTarget(0,"nature"),"nature",
-      deltaText("大自然",G.sub.drift),900,important);
+      deltaText("大自然標記",G.sub.drift),900,important);
     if(G.sub.air)G.players.forEach(function(p,i){
       flyFx($("cityBar"),statTarget(i,"happy"),"happy",
-        deltaText("開心",G.sub.air),1150+i*110,important);
+        deltaText("開心值",G.sub.air),1150+i*110,important);
     });
     redLineAlertFlights($("cityBar"),1500,important);
     if(G.sub.triggered.length&&city){
@@ -4642,7 +4658,7 @@ function animateAfterRender(){
   }
   /* 交換／其他：自己數字變咗就原位跳＋浮動提示 */
   if(prev&&G.phase!=="family"&&G.phase!=="event"){
-    [["coins","金幣"],["happy","開心"],["debt","欠債"]].forEach(function(k){
+    [["coins","金幣"],["happy","開心值"],["debt","欠債"]].forEach(function(k){
       var d=snap[k[0]]-prev[k[0]];
       if(d){
         var el=statTarget(0,k[0]);
@@ -4712,7 +4728,7 @@ function attachCoinDrag(){
         document.body.appendChild(ghost);
         document.body.classList.add("dragging-coin");
       }
-      /* 拖去目標方向愈遠，一次加減愈多（每 64px 多 1 粒，最多 5） */
+      /* 拖去目標方向愈遠，一次加減愈多（每 64px 多 1 粒金幣，最多 5） */
       var toward=fromPile?over(pot,e.clientX,e.clientY):!over(pot,e.clientX,e.clientY);
       steps=toward?clamp(1+Math.floor(Math.max(0,dist-40)/64),1,5):0;
       var delta=fromPile?steps:-steps;
